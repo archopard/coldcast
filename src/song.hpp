@@ -3,10 +3,12 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 #include <taglib/fileref.h>
 
 class Song {
 	public:
+		Song() {}
 		Song(const char *path, std::string artist_splitters = "");
 		Song(const std::string path, std::string artist_splitters = "");
 
@@ -58,5 +60,6 @@ class Library {
 		std::string _artist_splitters;
 		std::vector<std::string> _paths;
 		std::vector<Song> _songs;
+		std::unordered_map<std::string, long> _known_song_paths;
 };
 #endif

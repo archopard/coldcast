@@ -40,5 +40,8 @@ int main(int argc, char *argv[]) {
 		for (auto artist : a.artists())
 			std::cout << artist << ", ";
 	}
-	std::cout << std::endl;
+	std::cout << std::endl << std::endl << "Here is the list of the song paths loaded:" << std::endl;
+	for (auto song : library.songs()) {
+		std::cout << song.path() << std::endl;
+	}
 }

@@ -86,10 +86,19 @@ void Library::RefreshPath(std::string path) {
 	for (auto const &entry : std::filesystem::recursive_directory_iterator{libpath}) {
 		if (!entry.is_regular_file())
 			continue;
-		Song song(entry.path(), _artist_splitters);
+
+		auto path = entry.path();
+		Song song(path, _artist_splitters);
 		if (!song.is_loaded())
 			continue;
-		_songs.push_back(song);
+
+		auto known_index = _known_song_paths.find(path);
+		if (known_index == _known_song_paths.end()) {
+			_known_song_paths[path] = _songs.size();
+			_songs.push_back(song);
+		} else {
+			_songs[known_index->second] = song;
+		}
 	}
 }
 

@@ -30,28 +30,34 @@ std::vector<std::string> split_by_char(std::string str, std::string delims) {
 	return out;
 }
 
+std::string emptyelse(std::string str, std::string fallback) {
+	if (str.empty())
+		return fallback;
+	return str;
+}
+
 void Song::LoadDetails(std::string artist_splitters) {
-	TagLib::FileRef _fref = TagLib::FileRef(_path.c_str());
-	TagLib::AudioProperties* _audio = _fref.audioProperties();
-	if (_audio == nullptr) {
+	TagLib::FileRef fileref(_path.c_str());
+	TagLib::AudioProperties* audioprops = fileref.audioProperties();
+	if (audioprops == nullptr) {
 		std::cerr << "[warn] Failed to load song file: " << _path << std::endl;
 		return;
 	}
 
-	TagLib::Tag* _tag = _fref.tag();
+	TagLib::Tag* tag = fileref.tag();
 
-	_duration = (float)_audio->lengthInMilliseconds() / 1000.0;
-	_artists = split_by_char(_tag->artist().to8Bit(true), artist_splitters);
+	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
 
-	_title = _tag->title().to8Bit(true);
-	_album = _tag->album().to8Bit(true);
+	_artists = split_by_char(emptyelse(tag->artist().to8Bit(true), "[no artist]"), artist_splitters);
+	_title = emptyelse(tag->title().to8Bit(true), "[no title]");
+	_album = emptyelse(tag->album().to8Bit(true), "[no album]");
 
-	_track = _tag->track();
-	_year = _tag->year();
+	_track = tag->track();
+	_year = tag->year();
 
-	_bitrate = _audio->bitrate();
-	_sampleRate = _audio->sampleRate();
-	_channels = _audio->channels();
+	_bitrate = audioprops->bitrate();
+	_sampleRate = audioprops->sampleRate();
+	_channels = audioprops->channels();
 
 	_is_loaded = true;
 }

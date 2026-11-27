@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
 	if (library.songs().size() > 0) {
 		std::cout << " Details of the first one is:" << std::endl;
 		Song a = library.songs().back();
-		std::cout << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
+		std::cout << "path = " << a.path() << std::endl << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
 		for (auto artist : a.artists())
 			std::cout << artist << ", ";
 	}

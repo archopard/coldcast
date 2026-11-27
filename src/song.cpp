@@ -87,14 +87,21 @@ void Library::RefreshPath(std::string path) {
 		if (!entry.is_regular_file())
 			continue;
 
-		auto path = entry.path();
-		Song song(path, _artist_splitters);
+		std::filesystem::path path = entry.path();
+		std::filesystem::path real_path;
+		try {
+			real_path = std::filesystem::canonical(path);
+		} catch (const std::exception &err) {
+			std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
+			continue;
+		}
+		Song song(real_path, _artist_splitters);
 		if (!song.is_loaded())
 			continue;
 
-		auto known_index = _known_song_paths.find(path);
+		auto known_index = _known_song_paths.find(real_path);
 		if (known_index == _known_song_paths.end()) {
-			_known_song_paths[path] = _songs.size();
+			_known_song_paths[real_path] = _songs.size();
 			_songs.push_back(song);
 		} else {
 			_songs[known_index->second] = song;

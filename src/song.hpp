@@ -8,9 +8,11 @@
 
 class Song {
 	public:
-		Song() {}
+		Song() : _is_loaded(false) {}
 		Song(const char *path, std::string artist_splitters = "");
 		Song(const std::string path, std::string artist_splitters = "");
+		void Load(const char *path, std::string artist_splitters = "");
+		void Load(const std::string path, std::string artist_splitters = "");
 
 #define PROTO(type, field) type field() const { return _##field; }
 #define VPROTO(type, field) PROTO(const std::vector<type>&, field)

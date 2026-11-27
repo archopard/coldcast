@@ -37,6 +37,8 @@ std::string emptyelse(std::string str, std::string fallback) {
 }
 
 void Song::LoadDetails(std::string artist_splitters) {
+	_is_loaded = false;
+
 	TagLib::FileRef fileref(_path.c_str());
 	TagLib::AudioProperties* audioprops = fileref.audioProperties();
 	if (audioprops == nullptr) {
@@ -46,8 +48,6 @@ void Song::LoadDetails(std::string artist_splitters) {
 
 	TagLib::Tag* tag = fileref.tag();
 
-	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
-
 	_artists = split_by_char(emptyelse(tag->artist().to8Bit(true), "[no artist]"), artist_splitters);
 	_title = emptyelse(tag->title().to8Bit(true), "[no title]");
 	_album = emptyelse(tag->album().to8Bit(true), "[no album]");
@@ -55,6 +55,7 @@ void Song::LoadDetails(std::string artist_splitters) {
 	_track = tag->track();
 	_year = tag->year();
 
+	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
 	_bitrate = audioprops->bitrate();
 	_sampleRate = audioprops->sampleRate();
 	_channels = audioprops->channels();
@@ -76,6 +77,15 @@ Song::Song(const std::string path, std::string artist_splitters) :
 	LoadDetails(artist_splitters);
 }
 
+void Song::Load(const char *path, std::string artist_splitters) {
+	_path = std::string(path);
+	LoadDetails(artist_splitters);
+}
+
+void Song::Load(const std::string path, std::string artist_splitters) {
+	_path = path;
+	LoadDetails(artist_splitters);
+}
 
 void Library::RefreshPath(std::string path) {
 	const std::filesystem::path libpath{path};

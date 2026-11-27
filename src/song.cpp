@@ -31,16 +31,27 @@ std::vector<std::string> split_by_char(std::string str, std::string delims) {
 }
 
 void Song::LoadDetails(std::string artist_splitters) {
-	_fref = TagLib::FileRef(_path.c_str());
-	_audio = _fref.audioProperties();
+	TagLib::FileRef _fref = TagLib::FileRef(_path.c_str());
+	TagLib::AudioProperties* _audio = _fref.audioProperties();
 	if (_audio == nullptr) {
 		std::cerr << "[warn] Failed to load song file: " << _path << std::endl;
 		return;
 	}
 
-	_tag = _fref.tag();
+	TagLib::Tag* _tag = _fref.tag();
+
 	_duration = (float)_audio->lengthInMilliseconds() / 1000.0;
 	_artists = split_by_char(_tag->artist().to8Bit(true), artist_splitters);
+
+	_title = _tag->title().to8Bit(true);
+	_album = _tag->album().to8Bit(true);
+
+	_track = _tag->track();
+	_year = _tag->year();
+
+	_bitrate = _audio->bitrate();
+	_sampleRate = _audio->sampleRate();
+	_channels = _audio->channels();
 
 	_is_loaded = true;
 }

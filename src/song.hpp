@@ -12,32 +12,34 @@ class Song {
 
 #define PROTO(type, field) type field() const { return _##field; }
 #define VPROTO(type, field) PROTO(const std::vector<type>&, field)
-#define TPROTO(type, field) type field() const { return _tag->field(); }
-#define TAPROTO(type, field) type field() const { return _audio->field(); }
-#define TCPROTO(type, field, conv) type field() const { return _tag->field().conv; }
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
 
-		TCPROTO(std::string, title, to8Bit(true))
+		PROTO(std::string, title)
 		VPROTO(std::string, artists)
-		TCPROTO(std::string, album, to8Bit(true))
-		TPROTO(unsigned int, track)
-		TPROTO(unsigned int, year)
+		PROTO(std::string, album)
+		PROTO(unsigned int, track)
+		PROTO(unsigned int, year)
 		PROTO(float, duration)
-		TAPROTO(int, bitrate)
-		TAPROTO(int, sampleRate)
-		TAPROTO(int, channels)
+		PROTO(int, bitrate)
+		PROTO(int, sampleRate)
+		PROTO(int, channels)
 
 	private:
 		bool _is_loaded;
 
-		TagLib::FileRef _fref;
-		TagLib::Tag* _tag;
-		TagLib::AudioProperties* _audio;
-
 		std::string _path;
+
+		std::string _title;
 		std::vector<std::string> _artists;
+		std::string _album;
+		unsigned int _track;
+		unsigned int _year;
+
 		float _duration;
+		int _bitrate;
+		int _sampleRate;
+		int _channels;
 
 		void LoadDetails(std::string artist_splitters);
 };

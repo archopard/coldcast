@@ -1,10 +1,15 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.10)
 
 project(coldcast LANGUAGES C CXX)
+
 
 find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
+
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED On)
+set(CMAKE_CXX_EXTENSIONS Off)
 
 add_executable(coldcast)
 target_sources(coldcast

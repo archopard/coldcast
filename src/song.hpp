@@ -10,11 +10,11 @@ class Song {
 		Song(const char *path, std::string artist_splitters = "");
 		Song(const std::string path, std::string artist_splitters = "");
 
-#define PROTO(type, field) type field() { return _##field; }
-#define VPROTO(type, field) std::vector<type> field() { return std::vector(_##field); }
-#define TPROTO(type, field) type field() { return _tag->field(); }
-#define TAPROTO(type, field) type field() { return _audio->field(); }
-#define TCPROTO(type, field, conv) type field() { return _tag->field().conv; }
+#define PROTO(type, field) type field() const { return _##field; }
+#define VPROTO(type, field) PROTO(const std::vector<type>&, field)
+#define TPROTO(type, field) type field() const { return _tag->field(); }
+#define TAPROTO(type, field) type field() const { return _audio->field(); }
+#define TCPROTO(type, field, conv) type field() const { return _tag->field().conv; }
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
 

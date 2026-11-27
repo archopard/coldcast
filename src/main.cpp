@@ -25,6 +25,8 @@ int main(int argc, char *argv[]) {
 	try {
 		std::ifstream jsonfile(argparser.get("config"));
 		config = nlohmann::json::parse(jsonfile);
+		auto libs = config["libraries"];
+		auto mounts = config["mountpoints"];
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to load configuration: " << err.what() << std::endl;
 		return 1;

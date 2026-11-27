@@ -46,6 +46,15 @@ void Song::LoadDetails(std::string artist_splitters) {
 		return;
 	}
 
+	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
+	_bitrate = audioprops->bitrate();
+	_sampleRate = audioprops->sampleRate();
+	_channels = audioprops->channels();
+	if (_channels < 1 || _sampleRate < 1 || _duration < 0.01f) {
+		std::cerr << "[warn] Refusing to load song with unknown channels, sample rate or duration: " << _path << std::endl;
+		return;
+	}
+
 	TagLib::Tag* tag = fileref.tag();
 
 	_artists = split_by_char(emptyelse(tag->artist().to8Bit(true), "[no artist]"), artist_splitters);
@@ -54,11 +63,6 @@ void Song::LoadDetails(std::string artist_splitters) {
 
 	_track = tag->track();
 	_year = tag->year();
-
-	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
-	_bitrate = audioprops->bitrate();
-	_sampleRate = audioprops->sampleRate();
-	_channels = audioprops->channels();
 
 	_is_loaded = true;
 }

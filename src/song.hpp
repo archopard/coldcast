@@ -7,8 +7,8 @@
 
 class Song {
 	public:
-		Song(const char *path);
-		Song(const std::string path);
+		Song(const char *path, std::string artist_splitters = "");
+		Song(const std::string path, std::string artist_splitters = "");
 
 #define PROTO(type, field) type field() { return _##field; }
 #define VPROTO(type, field) std::vector<type> field() { return std::vector(_##field); }
@@ -19,7 +19,7 @@ class Song {
 		PROTO(std::string, path)
 
 		TCPROTO(std::string, title, to8Bit(true))
-		// VPROTO(std::string, artists)
+		VPROTO(std::string, artists)
 		TCPROTO(std::string, album, to8Bit(true))
 		TPROTO(unsigned int, track)
 		TPROTO(unsigned int, year)
@@ -27,7 +27,6 @@ class Song {
 		TAPROTO(int, bitrate)
 		TAPROTO(int, sampleRate)
 		TAPROTO(int, channels)
-		// std::vector<std::string> artists();
 
 	private:
 		bool _is_loaded;
@@ -38,14 +37,9 @@ class Song {
 
 		std::string _path;
 		std::vector<std::string> _artists;
-		long _disc;
-
 		float _duration;
-		float _bitrate;
-		long _sample_rate;
-		long _channels;
 
-		void LoadDetails();
+		void LoadDetails(std::string artist_splitters);
 };
 
 #endif

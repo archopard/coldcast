@@ -31,6 +31,9 @@ int main(int argc, char *argv[]) {
 	}
 
 	std::cout << "Please wait, scanning song directories first..." << std::endl;
-	Song a = Song(config["song"].get<std::string>());
-	std::cout << a.title() << std::endl;
+	Song a = Song(config["song"].get<std::string>(), ",;&/");
+	std::cout << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
+	for (auto artist : a.artists())
+		std::cout << artist << ", ";
+	std::cout << std::endl;
 }

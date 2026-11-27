@@ -7,7 +7,7 @@ find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED On)
 set(CMAKE_CXX_EXTENSIONS Off)
 

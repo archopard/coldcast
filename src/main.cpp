@@ -31,9 +31,14 @@ int main(int argc, char *argv[]) {
 	}
 
 	std::cout << "Please wait, scanning song directories first..." << std::endl;
-	Song a = Song(config["song"].get<std::string>(), ",;&/");
-	std::cout << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
-	for (auto artist : a.artists())
-		std::cout << artist << ", ";
+	Library library(config["libraries"]);
+	std::cout << "Loaded " << library.songs().size() << " songs.";
+	if (library.songs().size() > 0) {
+		std::cout << " Details of the first one is:" << std::endl;
+		Song a = library.songs().back();
+		std::cout << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
+		for (auto artist : a.artists())
+			std::cout << artist << ", ";
+	}
 	std::cout << std::endl;
 }

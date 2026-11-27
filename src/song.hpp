@@ -42,4 +42,19 @@ class Song {
 		void LoadDetails(std::string artist_splitters);
 };
 
+class Library {
+	public:
+		Library(std::vector<std::string> paths, std::string artist_splitters = "");
+		void AddDirectory(std::string);
+		void RefreshPath(std::string);
+		void Refresh();
+
+		VPROTO(std::string, paths);
+		VPROTO(Song, songs);
+
+	private:
+		std::string _artist_splitters;
+		std::vector<std::string> _paths;
+		std::vector<Song> _songs;
+};
 #endif

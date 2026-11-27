@@ -3,11 +3,11 @@
 #include <nlohmann/json.hpp>
 #include <argparse/argparse.hpp>
 
+#include "song.hpp"
+
 #define VERSION "0.0.0"
 
 int main(int argc, char *argv[]) {
-	std::cout << "Hello world!" << std::endl;
-
 	argparse::ArgumentParser argparser("coldcast", VERSION);
 	argparser.add_argument("-c", "--config")
 		.required()
@@ -26,10 +26,11 @@ int main(int argc, char *argv[]) {
 		std::ifstream jsonfile(argparser.get("config"));
 		config = nlohmann::json::parse(jsonfile);
 	} catch (const std::exception &err) {
-		std::cerr << "[err] Failed to load configuration: " << err.what()
-			<< std::endl << std::endl << argparser;
+		std::cerr << "[err] Failed to load configuration: " << err.what() << std::endl;
 		return 1;
 	}
 
-	std::cout << "Loaded JSON document of: " << config << std::endl;
+	std::cout << "Please wait, scanning song directories first..." << std::endl;
+	Song a = Song(config["song"].get<std::string>());
+	std::cout << a.title() << std::endl;
 }

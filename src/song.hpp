@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <taglib/fileref.h>
 
 class Song {
 	public:
@@ -11,24 +12,33 @@ class Song {
 
 #define PROTO(type, field) type field() { return _##field; }
 #define VPROTO(type, field) std::vector<type> field() { return std::vector(_##field); }
+#define TPROTO(type, field) type field() { return _tag->field(); }
+#define TAPROTO(type, field) type field() { return _audio->field(); }
+#define TCPROTO(type, field, conv) type field() { return _tag->field().conv; }
+		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
-		PROTO(std::string, title)
-		VPROTO(std::string, artists)
-		PROTO(std::string, album)
-		PROTO(long, disc)
-		PROTO(long, track)
+
+		TCPROTO(std::string, title, to8Bit(true))
+		// VPROTO(std::string, artists)
+		TCPROTO(std::string, album, to8Bit(true))
+		TPROTO(unsigned int, track)
+		TPROTO(unsigned int, year)
 		PROTO(float, duration)
-		PROTO(float, bitrate)
-		PROTO(long, sample_rate)
-		PROTO(long, channels)
+		TAPROTO(int, bitrate)
+		TAPROTO(int, sampleRate)
+		TAPROTO(int, channels)
+		// std::vector<std::string> artists();
 
 	private:
+		bool _is_loaded;
+
+		TagLib::FileRef _fref;
+		TagLib::Tag* _tag;
+		TagLib::AudioProperties* _audio;
+
 		std::string _path;
-		std::string _title;
 		std::vector<std::string> _artists;
-		std::string _album;
 		long _disc;
-		long _track;
 
 		float _duration;
 		float _bitrate;

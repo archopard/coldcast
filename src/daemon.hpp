@@ -16,6 +16,8 @@ class Daemon {
 		Daemon(std::string config_path);
 		~Daemon();
 
+		int Reconnect();
+
 		int Start();
 		int Pause();
 		int Resume();

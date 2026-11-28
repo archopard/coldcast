@@ -1,3 +1,5 @@
+#include <chrono>
+#include <thread>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -9,6 +11,7 @@ void dblog(void *_, int error, char *err) {
 }
 
 Daemon::Daemon(std::string config_path) :
+	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
 {
@@ -63,6 +66,41 @@ Daemon::~Daemon() {
 	sqlite3_close_v2(_db);
 }
 
+int Daemon::Reconnect() {
+	// this will be used in the sndfile callback
+	// so let's try to avoid sending exceptions outside
+	try {
+		if (_icy)
+			shout_close(_icy);
+		_icy = shout_new();
+		if (_icy == NULL)
+			return 0;
+#define DOSHOUT(what, ...) \
+	if (shout_set_##what(_icy, __VA_ARGS__) != SHOUTERR_SUCCESS) { \
+		std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl; \
+		return 0; \
+	}
+
+		DOSHOUT(host, _host.c_str());
+		DOSHOUT(port, _port);
+		if (_user) {
+			DOSHOUT(user, (*_user).c_str());
+		}
+		DOSHOUT(password, _pass.c_str());
+		DOSHOUT(mount, _path.c_str());
+		DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
+
+		if (shout_open(_icy) != SHOUTERR_SUCCESS) {
+			std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl;
+			return 0;
+		}
+		return 1;
+	} catch (...) {
+		std::cerr << "Failed to (re)connect to Icecast: [unknown reason]" << std::endl;
+		return 0;
+	}
+}
+
 int Daemon::Start() {
 	if (_is_running)
 		return 1;
@@ -71,21 +109,8 @@ int Daemon::Start() {
 	if (_icy == NULL)
 		return 0;
 
-#define DOSHOUT(what, ...) \
-	if (shout_set_##what(_icy, __VA_ARGS__) != SHOUTERR_SUCCESS) \
-		throw shout_get_error(_icy)
-
-	DOSHOUT(host, _host.c_str());
-	DOSHOUT(port, _port);
-	if (_user) {
-		DOSHOUT(user, (*_user).c_str());
-	}
-	DOSHOUT(password, _pass.c_str());
-	DOSHOUT(mount, _path.c_str());
-	DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
-
-	if (shout_open(_icy) != SHOUTERR_SUCCESS)
-		throw shout_get_error(_icy);
+	if (!Reconnect())
+		throw "Failed to connect!";
 
 	_is_running = 1;
 	return ServerLoop();
@@ -102,27 +127,27 @@ int Daemon::Stop() {
 }
 
 int Daemon::Pause() {
-	if (_is_paused)
-		return 1;
-
 	_is_paused = 1;
 	return 1;
 }
 
 int Daemon::Resume() {
-	if (!_is_paused)
-		return 1;
-
 	_is_paused = 0;
 	return 1;
 }
 
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
-	int ret = shout_send(_icy, (const unsigned char*)audio, length);
-	if (ret != SHOUTERR_SUCCESS) {
-		std::cerr << "Shout failed, aborting: " << shout_get_error(_icy);
-		std::abort(); // FIXME connection problems should be fixed
+	while (true) {
+		int ret = shout_send(_icy, (const unsigned char*)audio, length);
+		if (ret == SHOUTERR_SUCCESS)
+			break;
+		using namespace std::chrono_literals;
+		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy);
+		std::this_thread::sleep_for(50ms);
+		Reconnect();
+		// FIXME not signalling a refresh to sndfile writer
+		// can cause raw data with no format details to be sent aka garbage
 	}
 	shout_sync(_icy);
 	return length;
@@ -172,9 +197,13 @@ int Daemon::ServerLoop() {
 
 	while (!stop_signalled) {
 		if (currentSong == -1) {
-			currentSong = _library.GetRandomSongIndex();
-			song = _library.songs()[currentSong];
-			reader = song.Open();
+			while (true) {
+				currentSong = _library.GetRandomSongIndex();
+				song = _library.songs()[currentSong];
+				reader = song.Open();
+				if (reader.channels() > 0)
+					break;
+			}
 			available_frames = 16384 / reader.channels();
 			writer = SndfileHandle(
 				virtualsound,
@@ -202,10 +231,10 @@ int Daemon::ServerLoop() {
 		sf_count_t ret;
 		if (_is_paused) {
 			// fill the buffer with zeroes
-			// 100ms for 48k streams, about the same for 44.1k ones
-			for (long i = 0; i < 4800; i++)
+			// 100ms for 48k2ch streams, about the same for 44.1k ones
+			for (long i = 0; i < 9600; i++)
 				buffer[i] = 0.0;
-			ret = 4800 / song.channels();
+			ret = 9600 / song.channels();
 		} else {
 			ret = reader.readf(buffer.data(), available_frames);
 			if (ret < 1) {

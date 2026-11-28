@@ -10,6 +10,7 @@ find_package(PkgConfig REQUIRED)
 find_package(SndFile REQUIRED)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
+pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED On)
@@ -19,6 +20,7 @@ add_executable(coldcast)
 target_sources(coldcast
 	PRIVATE
 	src/daemon.cpp
+	src/http.cpp
 	src/main.cpp
 	src/song.cpp
 )
@@ -29,6 +31,7 @@ target_link_libraries(coldcast
 	TagLib::TagLib
 	PkgConfig::LibShout
 	PkgConfig::SQLite3
+	PkgConfig::CppHTTPLib
 	SndFile::sndfile
 )
 

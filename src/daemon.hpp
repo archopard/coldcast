@@ -3,8 +3,11 @@
 
 #include <string>
 #include <vector>
-#include <shout/shout.h>
+#include <thread>
+#include <optional>
 
+#include <shout/shout.h>
+#include <httplib.h>
 #include <sqlite3.h>
 
 #include "song.hpp"
@@ -25,11 +28,15 @@ class Daemon {
 		int Stop();
 
 		int SendToIcecast(const void *audio, sf_count_t length);
+		void SignalSwitch();
+		void SignalPause();
 
 		PROTO(int, is_running);
 		PROTO(int, is_paused);
 
 		PROTO(Library, library);
+
+		OPROTO(int, http_port);
 
 		PROTO(std::string, host);
 		PROTO(int, port);
@@ -50,11 +57,17 @@ class Daemon {
 
 	private:
 		int ServerLoop();
+		void HTTPServerLoop();
+
+		std::optional<std::thread> _http_thread;
+		// std::optional<[]()> _http_server_stop;
 
 		int _is_running;
 		int _is_paused;
 
 		Library _library;
+
+		std::optional<int> _http_port;
 
 		std::string _host;
 		int _port;
@@ -69,6 +82,8 @@ class Daemon {
 		std::optional<std::string> _stream_genre;
 		std::optional<std::string> _stream_url;
 
+		Song *_current_song;
+		double _current_pos;
 		shout_t *_icy;
 		sqlite3* _db;
 };

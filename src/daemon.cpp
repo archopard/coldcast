@@ -1,5 +1,4 @@
 #include <chrono>
-#include <thread>
 #include <csignal>
 #include <fstream>
 #include <iostream>
@@ -28,6 +27,8 @@ void sighand(int signum) {
 }
 
 Daemon::Daemon(std::string config_path) :
+	_http_thread(std::nullopt),
+	// _http_server_stop(std::nullopt),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
@@ -72,6 +73,7 @@ Daemon::Daemon(std::string config_path) :
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
 	_user = OPTSET(jsonfile.count("user") > 0, jsonfile["user"]);
+	_http_port = OPTSET(jsonfile.count("http_port") > 0, jsonfile["http_port"]);
 	_pass = jsonfile["pass"];
 	_path = jsonfile["path"];
 	_stream_name = jsonfile["stream_name"];
@@ -147,6 +149,10 @@ int Daemon::Start() {
 	std::signal(SIGUSR1, sighand);
 	std::signal(SIGUSR2, sighand);
 
+	if (_http_port) {
+		_http_thread = std::thread([this] { HTTPServerLoop(); });
+	}
+
 	_is_running = 1;
 	return ServerLoop();
 }
@@ -156,6 +162,10 @@ int Daemon::Stop() {
 		return 1;
 
 	stop_signalled = true;
+	if (_http_thread) {
+		// _http_server_stop();
+		// (*_http_thread).join();
+	}
 	shout_close(_icy);
 
 	_is_running = 0;
@@ -178,6 +188,13 @@ int Daemon::TogglePause() {
 	_is_paused = !_is_paused;
 	std::cerr << (_is_paused ? "Stream paused." : "Stream resumed.") << std::endl;
 	return 1;
+}
+
+void Daemon::SignalSwitch() {
+	global_switch_signalled = true;
+}
+void Daemon::SignalPause() {
+	global_pause_signalled = true;
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
@@ -265,6 +282,8 @@ int Daemon::ServerLoop() {
 				if (reader.channels() > 0)
 					break;
 			}
+			_current_song = &song;
+			_current_pos = 0.0;
 			available_frames = 16384 / reader.channels();
 			writer = SndfileHandle(
 				virtualsound,
@@ -309,6 +328,7 @@ int Daemon::ServerLoop() {
 					continue;
 				buffer[i] += ditherer(_randeng);
 			}
+			_current_pos += (double)ret / reader.samplerate();
 		}
 		writer.writef(buffer.data(), ret);
 	}

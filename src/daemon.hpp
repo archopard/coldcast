@@ -20,6 +20,7 @@ class Daemon {
 
 		int Start();
 		int Pause();
+		int TogglePause();
 		int Resume();
 		int Stop();
 

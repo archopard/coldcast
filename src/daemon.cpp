@@ -12,6 +12,7 @@ void dblog(void *_, int error, char *err) {
 }
 
 static bool global_stop_signalled = false;
+static bool global_pause_signalled = false;
 static bool global_switch_signalled = false;
 
 void sighand(int signum) {
@@ -20,6 +21,9 @@ void sighand(int signum) {
 	}
 	if (signum == SIGUSR1) {
 		global_switch_signalled = true;
+	}
+	if (signum == SIGUSR2) {
+		global_pause_signalled = true;
 	}
 }
 
@@ -129,6 +133,7 @@ int Daemon::Start() {
 	std::signal(SIGINT, sighand);
 	std::signal(SIGTERM, sighand);
 	std::signal(SIGUSR1, sighand);
+	std::signal(SIGUSR2, sighand);
 
 	_is_running = 1;
 	return ServerLoop();
@@ -147,14 +152,21 @@ int Daemon::Stop() {
 
 int Daemon::Pause() {
 	_is_paused = 1;
+	std::cerr << "Stream paused." << std::endl;
 	return 1;
 }
 
 int Daemon::Resume() {
 	_is_paused = 0;
+	std::cerr << "Stream resumed." << std::endl;
 	return 1;
 }
 
+int Daemon::TogglePause() {
+	_is_paused = !_is_paused;
+	std::cerr << (_is_paused ? "Stream paused." : "Stream resumed.") << std::endl;
+	return 1;
+}
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	while (true) {
@@ -215,8 +227,13 @@ int Daemon::ServerLoop() {
 
 	std::array<double, 16384> buffer;
 	long available_frames = -1;
+	int is_climbing = 1;
 
 	while (!global_stop_signalled) {
+		if (global_pause_signalled) {
+			TogglePause();
+			global_pause_signalled = false;
+		}
 		if (global_switch_signalled) {
 			std::cout << "Song switch requested." << std::endl;
 			currentSong = -1;
@@ -248,9 +265,11 @@ int Daemon::ServerLoop() {
 				std::cout << song.path();
 			} else {
 				nlohmann::json title = song.title();
+				nlohmann::json album = song.album();
 				std::cout << title.dump() << " by ";
 				for (auto s : song.artists())
 					std::cout << s << ", ";
+				std::cout << "from " << album.dump();
 			}
 			std::cout << std::endl;
 		}
@@ -259,8 +278,9 @@ int Daemon::ServerLoop() {
 			// fill the buffer with zeroes
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
 			for (long i = 0; i < 9600; i++)
-				buffer[i] = 0.0;
-			ret = 9600 / song.channels();
+				buffer[is_climbing ? i : (9599 - i)] = (double)i / 96000.0;
+			is_climbing = !is_climbing;
+			ret = 9600 / reader.channels();
 		} else {
 			ret = reader.readf(buffer.data(), available_frames);
 			if (ret < 1) {

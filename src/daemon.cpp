@@ -1,5 +1,6 @@
 #include <chrono>
 #include <thread>
+#include <csignal>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -8,6 +9,18 @@
 
 void dblog(void *_, int error, char *err) {
 	std::cerr << "sqlite error " << error << ": " << err << std::endl;
+}
+
+static bool global_stop_signalled = false;
+static bool global_switch_signalled = false;
+
+void sighand(int signum) {
+	if (signum == SIGINT || signum == SIGTERM) {
+		global_stop_signalled = true;
+	}
+	if (signum == SIGUSR1) {
+		global_switch_signalled = true;
+	}
 }
 
 Daemon::Daemon(std::string config_path) :
@@ -112,6 +125,10 @@ int Daemon::Start() {
 	if (!Reconnect())
 		throw "Failed to connect!";
 
+	std::signal(SIGINT, sighand);
+	std::signal(SIGTERM, sighand);
+	std::signal(SIGUSR1, sighand);
+
 	_is_running = 1;
 	return ServerLoop();
 }
@@ -120,6 +137,7 @@ int Daemon::Stop() {
 	if (!_is_running)
 		return 1;
 
+	stop_signalled = true;
 	shout_close(_icy);
 
 	_is_running = 0;
@@ -139,9 +157,12 @@ int Daemon::Resume() {
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	while (true) {
+		if (stop_signalled) break;
 		int ret = shout_send(_icy, (const unsigned char*)audio, length);
-		if (ret == SHOUTERR_SUCCESS)
+		if (ret == SHOUTERR_SUCCESS) {
+			shout_sync(_icy);
 			break;
+		}
 		using namespace std::chrono_literals;
 		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy);
 		std::this_thread::sleep_for(50ms);
@@ -149,7 +170,6 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 		// FIXME not signalling a refresh to sndfile writer
 		// can cause raw data with no format details to be sent aka garbage
 	}
-	shout_sync(_icy);
 	return length;
 }
 
@@ -195,7 +215,12 @@ int Daemon::ServerLoop() {
 	std::array<double, 16384> buffer;
 	long available_frames = -1;
 
-	while (!stop_signalled) {
+	while (!global_stop_signalled) {
+		if (global_switch_signalled) {
+			std::cout << "Song switch requested." << std::endl;
+			currentSong = -1;
+			global_switch_signalled = false;
+		}
 		if (currentSong == -1) {
 			while (true) {
 				currentSong = _library.GetRandomSongIndex();

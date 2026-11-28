@@ -199,10 +199,19 @@ int Daemon::ServerLoop() {
 			}
 			std::cout << std::endl;
 		}
-		sf_count_t ret = reader.readf(buffer.data(), available_frames);
-		if (ret < 1) {
-			currentSong = -1;
-			continue;
+		sf_count_t ret;
+		if (_is_paused) {
+			// fill the buffer with zeroes
+			// 100ms for 48k streams, about the same for 44.1k ones
+			for (long i = 0; i < 4800; i++)
+				buffer[i] = 0.0;
+			ret = 4800 / song.channels();
+		} else {
+			ret = reader.readf(buffer.data(), available_frames);
+			if (ret < 1) {
+				currentSong = -1;
+				continue;
+			}
 		}
 		writer.writef(buffer.data(), ret);
 	}

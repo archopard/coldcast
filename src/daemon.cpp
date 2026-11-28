@@ -196,6 +196,9 @@ void Daemon::SignalSwitch() {
 void Daemon::SignalPause() {
 	global_pause_signalled = true;
 }
+void Daemon::SignalStop() {
+	stop_signalled = true;
+}
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	while (true) {
@@ -260,7 +263,7 @@ int Daemon::ServerLoop() {
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.001, 0.001);
 
-	while (!global_stop_signalled) {
+	while (!stop_signalled && !global_stop_signalled) {
 		if (global_pause_signalled) {
 			TogglePause();
 			global_pause_signalled = false;

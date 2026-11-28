@@ -30,6 +30,7 @@ class Daemon {
 		int SendToIcecast(const void *audio, sf_count_t length);
 		void SignalSwitch();
 		void SignalPause();
+		void SignalStop();
 
 		PROTO(int, is_running);
 		PROTO(int, is_paused);

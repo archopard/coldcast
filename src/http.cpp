@@ -35,6 +35,10 @@ void Daemon::HTTPServerLoop() {
 		res.status = httplib::StatusCode::Found_302;
 		res.set_content("Redirecting...", "text/plain");
 	});
+	srv.Get("/stop", [this](const httplib::Request& req, httplib::Response& res) {
+		SignalStop();
+		res.set_content("Server stop signalled.", "text/plain");
+	});
 	srv.Get("/", [this](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {
@@ -70,7 +74,11 @@ void Daemon::HTTPServerLoop() {
 		contents += std::to_string(_current_pos);
 		contents += " / ";
 		contents += std::to_string(current_song->duration());
-		contents += "</p><p><a href=\"/switch\">click to signal song switching</a><br><br><a href=\"/pause\">click to signal stream pause toggling</a></body></html>";
+		contents += "</p><p>"
+			"<a href=\"/switch\">click to signal song switching</a><br><br>"
+			"<a href=\"/pause\">click to signal stream pause toggling</a><br><br>"
+			"<a href=\"/stop\">click to signal server stop</a><br><br>"
+			"</body></html>";
 		res.set_content(contents, "text/html");
 	});
 

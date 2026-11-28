@@ -74,5 +74,6 @@ void Daemon::HTTPServerLoop() {
 		res.set_content(contents, "text/html");
 	});
 
+	_http_server = &srv;
 	srv.listen("127.0.0.1", (*_http_port));
 }

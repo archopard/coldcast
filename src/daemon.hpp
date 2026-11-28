@@ -60,6 +60,7 @@ class Daemon {
 		void HTTPServerLoop();
 
 		std::optional<std::thread> _http_thread;
+		httplib::Server *_http_server;
 		// std::optional<[]()> _http_server_stop;
 
 		int _is_running;

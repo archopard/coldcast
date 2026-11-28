@@ -163,8 +163,8 @@ int Daemon::Stop() {
 
 	stop_signalled = true;
 	if (_http_thread) {
-		// _http_server_stop();
-		// (*_http_thread).join();
+		_http_server->stop();
+		(*_http_thread).join();
 	}
 	shout_close(_icy);
 

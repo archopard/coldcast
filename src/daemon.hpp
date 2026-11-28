@@ -7,6 +7,7 @@
 
 #include <sqlite3.h>
 
+#include "song.hpp"
 #include "util.hpp"
 
 class Daemon {
@@ -23,7 +24,7 @@ class Daemon {
 		PROTO(int, is_running);
 		PROTO(int, is_paused);
 
-		VPROTO(std::string, libraries);
+		PROTO(Library, library);
 
 		PROTO(std::string, host);
 		PROTO(int, port);
@@ -38,11 +39,13 @@ class Daemon {
 
 		PROTO(sqlite3*, db);
 
+		bool stop_signalled = false;
+
 	private:
 		int _is_running;
 		int _is_paused;
 
-		std::vector<std::string> _libraries;
+		Library _library;
 
 		std::string _host;
 		int _port;

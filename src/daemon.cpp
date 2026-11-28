@@ -41,13 +41,15 @@ Daemon::Daemon(std::string config_path) {
 	if (sqret != SQLITE_OK)
 		throw sqerr;
 
+	_library = Library(_db);
 	for (std::string libpath : jsonfile["libraries"])
-		_libraries.push_back(libpath);
+		_library.AddDirectory(libpath);
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
 	_user = OPTSET(jsonfile.count("user") > 0, jsonfile["user"]);
 	_pass = jsonfile["pass"];
+	_path = jsonfile["path"];
 	_stream_name = jsonfile["stream_name"];
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
 }
@@ -66,8 +68,21 @@ int Daemon::Start() {
 	if (_icy == NULL)
 		return 0;
 
+#define DOSHOUT(what, ...) \
+	if (shout_set_##what(_icy, __VA_ARGS__) != SHOUTERR_SUCCESS) \
+		throw shout_get_error(_icy)
+
+	DOSHOUT(host, _host.c_str());
+	DOSHOUT(port, _port);
+	if (_user) {
+		DOSHOUT(user, (*_user).c_str());
+	}
+	DOSHOUT(password, _pass.c_str());
+	DOSHOUT(mount, _path.c_str());
+	DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
+
 	_is_running = 1;
-	return 1;
+	return 0;
 }
 
 int Daemon::Stop() {

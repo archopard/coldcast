@@ -25,22 +25,14 @@ int main(int argc, char *argv[]) {
 	try {
 		Daemon daemon(argparser.get("config"));
 		std::cout << "Please wait, scanning song directories first..." << std::endl;
-		Library library(daemon.libraries(), daemon.db());
 
 		shout_init();
 
-		std::cout << "Loaded " << library.songs().size() << " songs.";
-		if (library.songs().size() > 0) {
-			std::cout << " Details of the first one is:" << std::endl;
-			Song a = library.songs().back();
-			std::cout << "path = " << a.path() << std::endl << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
-			for (auto artist : a.artists())
-				std::cout << artist << ", ";
-		}
-		std::cout << std::endl << std::endl << "Here is the list of the song paths loaded:" << std::endl;
-		for (auto song : library.songs()) {
-			std::cout << song.path() << std::endl;
-		}
+		Library library = daemon.library();
+		std::cout << "Loaded " << library.songs().size() << " songs." << std::endl;
+		if (library.songs().size() < 1)
+			return 1;
+		return daemon.Start();
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to run daemon: " << err.what() << std::endl;
 		return 1;

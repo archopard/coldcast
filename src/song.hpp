@@ -53,6 +53,8 @@ class Song {
 
 class Library {
 	public:
+		Library() : _db(nullptr), _artist_splitters(",;&/") {}
+		Library(sqlite3 *db) : _db(db), _artist_splitters(",;&/") {}
 		Library(std::vector<std::string> paths, sqlite3 *dbhand, std::string artist_splitters = ",;&/");
 		void AddDirectory(std::string);
 		void RefreshPath(std::string);

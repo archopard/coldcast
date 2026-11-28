@@ -227,7 +227,9 @@ int Daemon::ServerLoop() {
 
 	std::array<double, 16384> buffer;
 	long available_frames = -1;
-	int is_climbing = 1;
+	std::random_device dev;
+	std::mt19937 _randeng(dev());
+	std::uniform_real_distribution<> ditherer(-0.001, 0.001);
 
 	while (!global_stop_signalled) {
 		if (global_pause_signalled) {
@@ -278,14 +280,18 @@ int Daemon::ServerLoop() {
 			// fill the buffer with zeroes
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
 			for (long i = 0; i < 9600; i++)
-				buffer[is_climbing ? i : (9599 - i)] = (double)i / 96000.0;
-			is_climbing = !is_climbing;
+				buffer[i] = ditherer(_randeng);
 			ret = 9600 / reader.channels();
 		} else {
 			ret = reader.readf(buffer.data(), available_frames);
 			if (ret < 1) {
 				currentSong = -1;
 				continue;
+			}
+			for (long i = 0; i < ret * reader.channels(); i++) {
+				if (i >= 0.990f || i <= -0.990f)
+					continue;
+				buffer[i] += ditherer(_randeng);
 			}
 		}
 		writer.writef(buffer.data(), ret);

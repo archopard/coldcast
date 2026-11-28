@@ -6,10 +6,10 @@
 
 #include "util.hpp"
 
-class Config {
+class Daemon {
 	public:
-		Config() {}
-		Config(std::string config_path);
+		Daemon() {}
+		Daemon(std::string config_path);
 
 		VPROTO(std::string, libraries);
 

@@ -14,8 +14,8 @@ set(CMAKE_CXX_EXTENSIONS Off)
 add_executable(coldcast)
 target_sources(coldcast
 	PRIVATE
-	src/config.cpp
 	src/main.cpp
+	src/daemon.cpp
 	src/song.cpp
 )
 target_link_libraries(coldcast
@@ -24,3 +24,5 @@ target_link_libraries(coldcast
 	argparse::argparse
 	TagLib::TagLib
 )
+
+install(TARGETS coldcast DESTINATION /usr/bin)

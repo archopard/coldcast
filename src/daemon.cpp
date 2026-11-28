@@ -1,9 +1,9 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-#include "config.hpp"
+#include "daemon.hpp"
 
-Config::Config(std::string config_path) {
+Daemon::Daemon(std::string config_path) {
 	nlohmann::json jsonfile = nlohmann::json::parse(std::ifstream(config_path));
 
 	for (std::string libpath : jsonfile["libraries"])

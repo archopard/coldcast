@@ -2,7 +2,7 @@
 #include <iostream>
 #include <argparse/argparse.hpp>
 
-#include "config.hpp"
+#include "daemon.hpp"
 #include "song.hpp"
 
 #define VERSION "0.0.0"
@@ -21,16 +21,16 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
-	Config config;
+	Daemon daemon;
 	try {
-		config = Config(argparser.get("config"));
+		daemon = Daemon(argparser.get("config"));
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to load configuration: " << err.what() << std::endl;
 		return 1;
 	}
 
 	std::cout << "Please wait, scanning song directories first..." << std::endl;
-	Library library(config.libraries());
+	Library library(daemon.libraries());
 	std::cout << "Loaded " << library.songs().size() << " songs.";
 	if (library.songs().size() > 0) {
 		std::cout << " Details of the first one is:" << std::endl;

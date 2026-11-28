@@ -179,10 +179,33 @@ void Library::Refresh() {
 		RefreshPath(path);
 }
 
-Library::Library(std::vector<std::string> paths, sqlite3 *db, std::string artist_splitters) :
-	_artist_splitters(artist_splitters),
-	_db(db)
+long Library::GetRandomSongIndex() {
+	if (_songs.size() < 1)
+		return -1;
+	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
+	return songselector(_randeng);
+}
+
+Library::Library() :
+	_db(nullptr),
+	_artist_splitters(",;&/")
 {
+	std::random_device dev;
+	_randeng = std::mt19937(dev());
+}
+Library::Library(sqlite3 *db) :
+	_db(db),
+	_artist_splitters(",;&/")
+{
+	std::random_device dev;
+	_randeng = std::mt19937(dev());
+}
+Library::Library(std::vector<std::string> paths, sqlite3 *db, std::string artist_splitters) :
+	_db(db),
+	_artist_splitters(artist_splitters)
+{
+	std::random_device dev;
+	_randeng = std::mt19937(dev());
 	for (auto path : paths)
 		AddDirectory(path);
 }

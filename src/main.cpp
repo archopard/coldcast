@@ -29,9 +29,14 @@ int main(int argc, char *argv[]) {
 		shout_init();
 
 		Library library = daemon.library();
-		std::cout << "Loaded " << library.songs().size() << " songs." << std::endl;
+		const std::vector<Song> &songs = library.songs();
+		std::cout << "Loaded " << songs.size() << " songs." << std::endl;
 		if (library.songs().size() < 1)
 			return 1;
+		std::cout << "Randomly selected first 10 tracks:" << std::endl;
+		for (int i = 1; i < 11; i++) {
+			std::cout << "#" << i << ": " << songs[library.GetRandomSongIndex()].path() << std::endl;
+		}
 		return daemon.Start();
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to run daemon: " << err.what() << std::endl;

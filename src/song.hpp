@@ -1,6 +1,7 @@
 #ifndef SONG_HPP
 #define SONG_HPP
 
+#include <random>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -53,12 +54,13 @@ class Song {
 
 class Library {
 	public:
-		Library() : _db(nullptr), _artist_splitters(",;&/") {}
-		Library(sqlite3 *db) : _db(db), _artist_splitters(",;&/") {}
+		Library();
+		Library(sqlite3 *db);
 		Library(std::vector<std::string> paths, sqlite3 *dbhand, std::string artist_splitters = ",;&/");
 		void AddDirectory(std::string);
 		void RefreshPath(std::string);
 		void Refresh();
+		long GetRandomSongIndex();
 
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
@@ -70,5 +72,7 @@ class Library {
 		std::unordered_map<std::string, long> _known_song_paths;
 
 		sqlite3 *_db;
+
+		std::mt19937 _randeng;
 };
 #endif

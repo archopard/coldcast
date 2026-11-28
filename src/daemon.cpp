@@ -8,7 +8,10 @@ void dblog(void *_, int error, char *err) {
 	std::cerr << "sqlite error " << error << ": " << err << std::endl;
 }
 
-Daemon::Daemon(std::string config_path) {
+Daemon::Daemon(std::string config_path) :
+	_is_running(0),
+	_is_paused(0)
+{
 	nlohmann::json jsonfile = nlohmann::json::parse(std::ifstream(config_path));
 
 	int sqret = sqlite3_open_v2(
@@ -81,7 +84,7 @@ int Daemon::Start() {
 	DOSHOUT(mount, _path.c_str());
 	DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
 
-	_is_running = 1;
+	// _is_running = 1;
 	return 0;
 }
 

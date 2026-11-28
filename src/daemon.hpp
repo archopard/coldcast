@@ -3,13 +3,23 @@
 
 #include <string>
 #include <vector>
+#include <shout/shout.h>
 
 #include "util.hpp"
 
 class Daemon {
 	public:
-		Daemon() {}
+		Daemon() : _is_running(0) {}
 		Daemon(std::string config_path);
+		~Daemon();
+
+		int Start();
+		int Pause();
+		int Resume();
+		int Stop();
+
+		PROTO(int, is_running);
+		PROTO(int, is_paused);
 
 		VPROTO(std::string, libraries);
 
@@ -25,6 +35,9 @@ class Daemon {
 		OPROTO(std::string, stream_desc);
 
 	private:
+		int _is_running;
+		int _is_paused;
+
 		std::vector<std::string> _libraries;
 
 		std::string _host;

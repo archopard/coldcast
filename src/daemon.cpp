@@ -16,3 +16,39 @@ Daemon::Daemon(std::string config_path) {
 	_stream_name = jsonfile["stream_name"];
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
 }
+
+Daemon::~Daemon() {
+	Stop();
+}
+
+int Daemon::Start() {
+	if (_is_running)
+		return 1;
+
+	_is_running = 1;
+	return 1;
+}
+
+int Daemon::Stop() {
+	if (!_is_running)
+		return 1;
+
+	_is_running = 0;
+	return 1;
+}
+
+int Daemon::Pause() {
+	if (_is_paused)
+		return 1;
+
+	_is_paused = 1;
+	return 1;
+}
+
+int Daemon::Resume() {
+	if (!_is_paused)
+		return 1;
+
+	_is_paused = 0;
+	return 1;
+}

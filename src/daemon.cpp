@@ -6,6 +6,34 @@
 Daemon::Daemon(std::string config_path) {
 	nlohmann::json jsonfile = nlohmann::json::parse(std::ifstream(config_path));
 
+	int sqret = sqlite3_open_v2(
+		std::string(jsonfile["database"]).c_str(),
+		&_db,
+		SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_EXRESCODE
+		| SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw "SQLite database failed to open!";
+
+	char *sqerr = NULL;
+	sqret = sqlite3_exec(
+		_db,
+		"CREATE TABLE IF NOT EXISTS song (\n"
+		"	path TEXT NOT NULL,\n"
+		"	title TEXT, artists TEXT, album TEXT,\n"
+		"	track INTEGER, year INTEGER,\n"
+		"	duration REAL, bitrate INTEGER,\n"
+		"	sampleRate INTEGER, channels INTEGER,\n"
+		"	PRIMARY KEY (path)\n"
+		")",
+		NULL,
+		NULL,
+		&sqerr
+	);
+	if (sqret != SQLITE_OK)
+		throw sqerr;
+
 	for (std::string libpath : jsonfile["libraries"])
 		_libraries.push_back(libpath);
 
@@ -19,6 +47,7 @@ Daemon::Daemon(std::string config_path) {
 
 Daemon::~Daemon() {
 	Stop();
+	sqlite3_close_v2(_db);
 }
 
 int Daemon::Start() {

@@ -5,6 +5,8 @@
 #include <vector>
 #include <shout/shout.h>
 
+#include <sqlite3.h>
+
 #include "util.hpp"
 
 class Daemon {
@@ -34,6 +36,8 @@ class Daemon {
 		PROTO(std::string, stream_name);
 		OPROTO(std::string, stream_desc);
 
+		PROTO(sqlite3*, db);
+
 	private:
 		int _is_running;
 		int _is_paused;
@@ -52,6 +56,7 @@ class Daemon {
 		std::optional<std::string> _stream_desc;
 
 		shout_t *_icy;
+		sqlite3* _db;
 };
 
 #endif

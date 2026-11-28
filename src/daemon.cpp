@@ -120,14 +120,11 @@ int Daemon::Resume() {
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	int ret = shout_send(_icy, (const unsigned char*)audio, length);
-	std::cerr << "Sending to Icecast " << length << " bytes of data... ";
 	if (ret != SHOUTERR_SUCCESS) {
 		std::cerr << "Shout failed, aborting: " << shout_get_error(_icy);
 		std::abort(); // FIXME connection problems should be fixed
 	}
-	std::cerr << "syncing... ";
 	shout_sync(_icy);
-	std::cerr << "done." << std::endl;
 	return length;
 }
 
@@ -140,6 +137,18 @@ sf_count_t _tell(void *_) {
 }
 sf_count_t _seek(sf_count_t _a, int _b, void *_) {
 	return 0;
+}
+
+void CopyMetadataToWriter(SndfileHandle &reader, SndfileHandle &writer) {
+	const char *acc;
+#define COPYTHIS(field) \
+	if (acc = reader.getString(SF_STR_##field)) \
+		writer.setString(SF_STR_##field, acc)
+	COPYTHIS(TITLE);
+	COPYTHIS(ALBUM);
+	COPYTHIS(ARTIST);
+	COPYTHIS(DATE);
+	COPYTHIS(TRACKNUMBER);
 }
 
 int Daemon::ServerLoop() {
@@ -177,6 +186,7 @@ int Daemon::ServerLoop() {
 			);
 			int val = SF_BITRATE_MODE_CONSTANT;
 			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
+			CopyMetadataToWriter(reader, writer);
 
 			std::cout << "Now streaming: ";
 			if (song.title() == "[no title]") {

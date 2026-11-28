@@ -9,6 +9,7 @@ find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(SndFile REQUIRED)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
+pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED On)
@@ -27,6 +28,7 @@ target_link_libraries(coldcast
 	argparse::argparse
 	TagLib::TagLib
 	PkgConfig::LibShout
+	PkgConfig::SQLite3
 	SndFile::sndfile
 )
 

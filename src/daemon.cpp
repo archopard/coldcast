@@ -25,6 +25,10 @@ int Daemon::Start() {
 	if (_is_running)
 		return 1;
 
+	_icy = shout_new();
+	if (_icy == NULL)
+		return 0;
+
 	_is_running = 1;
 	return 1;
 }
@@ -32,6 +36,8 @@ int Daemon::Start() {
 int Daemon::Stop() {
 	if (!_is_running)
 		return 1;
+
+	shout_close(_icy);
 
 	_is_running = 0;
 	return 1;

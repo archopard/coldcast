@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 #include <argparse/argparse.hpp>
+#include <shout/shout.h>
 
 #include "daemon.hpp"
 #include "song.hpp"
@@ -31,6 +32,9 @@ int main(int argc, char *argv[]) {
 
 	std::cout << "Please wait, scanning song directories first..." << std::endl;
 	Library library(daemon.libraries());
+
+	shout_init();
+
 	std::cout << "Loaded " << library.songs().size() << " songs.";
 	if (library.songs().size() > 0) {
 		std::cout << " Details of the first one is:" << std::endl;

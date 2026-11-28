@@ -50,6 +50,8 @@ class Daemon {
 
 		std::string _stream_name;
 		std::optional<std::string> _stream_desc;
+
+		shout_t *_icy;
 };
 
 #endif

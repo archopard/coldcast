@@ -76,6 +76,8 @@ Daemon::Daemon(std::string config_path) :
 	_path = jsonfile["path"];
 	_stream_name = jsonfile["stream_name"];
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
+	_stream_url = OPTSET(jsonfile.count("stream_url") > 0, jsonfile["stream_url"]);
+	_stream_genre = OPTSET(jsonfile.count("stream_genre") > 0, jsonfile["stream_genre"]);
 }
 
 Daemon::~Daemon() {
@@ -107,6 +109,16 @@ int Daemon::Reconnect() {
 		DOSHOUT(password, _pass.c_str());
 		DOSHOUT(mount, _path.c_str());
 		DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
+		DOSHOUT(meta, SHOUT_META_NAME, _stream_name.c_str());
+		if (_stream_desc) {
+			DOSHOUT(meta, SHOUT_META_DESCRIPTION, (*_stream_desc).c_str());
+		}
+		if (_stream_url) {
+			DOSHOUT(meta, SHOUT_META_URL, (*_stream_url).c_str());
+		}
+		if (_stream_genre) {
+			DOSHOUT(meta, SHOUT_META_GENRE, (*_stream_genre).c_str());
+		}
 
 		if (shout_open(_icy) != SHOUTERR_SUCCESS) {
 			std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl;

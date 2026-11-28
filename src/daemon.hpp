@@ -41,6 +41,8 @@ class Daemon {
 
 		PROTO(std::string, stream_name);
 		OPROTO(std::string, stream_desc);
+		OPROTO(std::string, stream_url);
+		OPROTO(std::string, stream_genre);
 
 		PROTO(sqlite3*, db);
 
@@ -64,6 +66,8 @@ class Daemon {
 
 		std::string _stream_name;
 		std::optional<std::string> _stream_desc;
+		std::optional<std::string> _stream_genre;
+		std::optional<std::string> _stream_url;
 
 		shout_t *_icy;
 		sqlite3* _db;

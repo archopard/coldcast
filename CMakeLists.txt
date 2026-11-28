@@ -7,6 +7,7 @@ find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(SndFile REQUIRED)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -26,6 +27,7 @@ target_link_libraries(coldcast
 	argparse::argparse
 	TagLib::TagLib
 	PkgConfig::LibShout
+	SndFile::sndfile
 )
 
 install(TARGETS coldcast DESTINATION /usr/bin)

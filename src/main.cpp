@@ -6,7 +6,7 @@
 #include "daemon.hpp"
 #include "song.hpp"
 
-#define VERSION "0.0.0"
+#define VERSION "0.0.1"
 
 int main(int argc, char *argv[]) {
 	argparse::ArgumentParser argparser("coldcast", VERSION);

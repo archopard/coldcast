@@ -232,7 +232,7 @@ sf_count_t _seek(sf_count_t _a, int _b, void *_) {
 void CopyMetadataToWriter(SndfileHandle &reader, SndfileHandle &writer) {
 	const char *acc;
 #define COPYTHIS(field) \
-	if (acc = reader.getString(SF_STR_##field)) \
+	if ((acc = reader.getString(SF_STR_##field))) \
 		writer.setString(SF_STR_##field, acc)
 	COPYTHIS(TITLE);
 	COPYTHIS(ALBUM);

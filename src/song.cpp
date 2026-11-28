@@ -141,7 +141,7 @@ void Song::CommitToDB(sqlite3 *db) {
 	INTBIND(9, _sampleRate);
 	INTBIND(10, _channels);
 
-	sqret == sqlite3_step(stmt);
+	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {
 		_mainStart = sqlite3_column_double(stmt, 1);
 		_realStart = sqlite3_column_double(stmt, 1);

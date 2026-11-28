@@ -21,6 +21,8 @@ class Daemon {
 		int Resume();
 		int Stop();
 
+		int SendToIcecast(const void *audio, sf_count_t length);
+
 		PROTO(int, is_running);
 		PROTO(int, is_paused);
 
@@ -42,6 +44,8 @@ class Daemon {
 		bool stop_signalled = false;
 
 	private:
+		int ServerLoop();
+
 		int _is_running;
 		int _is_paused;
 

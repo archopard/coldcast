@@ -7,6 +7,7 @@
 #include <unordered_map>
 
 #include <sqlite3.h>
+#include <sndfile.hh>
 
 #include "util.hpp"
 
@@ -17,6 +18,8 @@ class Song {
 		Song(const std::string path, std::string artist_splitters = ",;&/");
 		void Load(const char *path, std::string artist_splitters = ",;&/");
 		void Load(const std::string path, std::string artist_splitters = ",;&/");
+
+		SndfileHandle Open();
 
 		void CommitToDB(sqlite3 *db);
 

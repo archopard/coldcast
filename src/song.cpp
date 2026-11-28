@@ -136,6 +136,10 @@ void Song::CommitToDB(sqlite3 *db) {
 		throw sqlite3_errmsg(db);
 }
 
+SndfileHandle Song::Open() {
+	return SndfileHandle(_path);
+}
+
 void Library::RefreshPath(std::string path) {
 	const std::filesystem::path libpath{path};
 	if (!libpath.is_absolute()) {

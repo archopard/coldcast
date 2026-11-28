@@ -84,8 +84,11 @@ int Daemon::Start() {
 	DOSHOUT(mount, _path.c_str());
 	DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
 
-	// _is_running = 1;
-	return 0;
+	if (shout_open(_icy) != SHOUTERR_SUCCESS)
+		throw shout_get_error(_icy);
+
+	_is_running = 1;
+	return ServerLoop();
 }
 
 int Daemon::Stop() {
@@ -112,4 +115,88 @@ int Daemon::Resume() {
 
 	_is_paused = 0;
 	return 1;
+}
+
+
+int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
+	int ret = shout_send(_icy, (const unsigned char*)audio, length);
+	std::cerr << "Sending to Icecast " << length << " bytes of data... ";
+	if (ret != SHOUTERR_SUCCESS) {
+		std::cerr << "Shout failed, aborting: " << shout_get_error(_icy);
+		std::abort(); // FIXME connection problems should be fixed
+	}
+	std::cerr << "syncing... ";
+	shout_sync(_icy);
+	std::cerr << "done." << std::endl;
+	return length;
+}
+
+sf_count_t SndfileCallback(const void *audio, sf_count_t length, void *_classhand) {
+	Daemon *hand = (Daemon*)_classhand;
+	return hand->SendToIcecast(audio, length);
+}
+sf_count_t _tell(void *_) {
+	return 0;
+}
+sf_count_t _seek(sf_count_t _a, int _b, void *_) {
+	return 0;
+}
+
+int Daemon::ServerLoop() {
+	// we are now interacting with the server
+
+	SF_VIRTUAL_IO virtualsound = {
+		.get_filelen = _tell,
+		.seek = _seek,
+		.read = nullptr,
+		.write = SndfileCallback,
+		.tell = _tell,
+	};
+
+	long currentSong = -1;
+	Song song;
+	SndfileHandle reader;
+	SndfileHandle writer;
+
+	std::array<double, 16384> buffer;
+	long available_frames = -1;
+
+	while (!stop_signalled) {
+		if (currentSong == -1) {
+			currentSong = _library.GetRandomSongIndex();
+			song = _library.songs()[currentSong];
+			reader = song.Open();
+			available_frames = 16384 / reader.channels();
+			writer = SndfileHandle(
+				virtualsound,
+				this,
+				SFM_WRITE,
+				SF_FORMAT_OGG | SF_FORMAT_VORBIS,
+				reader.channels(),
+				reader.samplerate()
+			);
+			int val = SF_BITRATE_MODE_CONSTANT;
+			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
+
+			std::cout << "Now streaming: ";
+			if (song.title() == "[no title]") {
+				std::cout << song.path();
+			} else {
+				nlohmann::json title = song.title();
+				std::cout << title.dump() << " by ";
+				for (auto s : song.artists())
+					std::cout << s << ", ";
+			}
+			std::cout << std::endl;
+		}
+		sf_count_t ret = reader.readf(buffer.data(), available_frames);
+		if (ret < 1) {
+			currentSong = -1;
+			continue;
+		}
+		writer.writef(buffer.data(), ret);
+	}
+
+	Stop();
+	return 0;
 }

@@ -22,29 +22,30 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
-	Daemon daemon;
 	try {
-		daemon = Daemon(argparser.get("config"));
+		Daemon daemon(argparser.get("config"));
+		std::cout << "Please wait, scanning song directories first..." << std::endl;
+		Library library(daemon.libraries(), daemon.db());
+
+		shout_init();
+
+		std::cout << "Loaded " << library.songs().size() << " songs.";
+		if (library.songs().size() > 0) {
+			std::cout << " Details of the first one is:" << std::endl;
+			Song a = library.songs().back();
+			std::cout << "path = " << a.path() << std::endl << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
+			for (auto artist : a.artists())
+				std::cout << artist << ", ";
+		}
+		std::cout << std::endl << std::endl << "Here is the list of the song paths loaded:" << std::endl;
+		for (auto song : library.songs()) {
+			std::cout << song.path() << std::endl;
+		}
 	} catch (const std::exception &err) {
-		std::cerr << "[err] Failed to load configuration: " << err.what() << std::endl;
+		std::cerr << "[err] Failed to run daemon: " << err.what() << std::endl;
 		return 1;
-	}
-
-	std::cout << "Please wait, scanning song directories first..." << std::endl;
-	Library library(daemon.libraries());
-
-	shout_init();
-
-	std::cout << "Loaded " << library.songs().size() << " songs.";
-	if (library.songs().size() > 0) {
-		std::cout << " Details of the first one is:" << std::endl;
-		Song a = library.songs().back();
-		std::cout << "path = " << a.path() << std::endl << "title = " << a.title() << std::endl << "album = " << a.album() << std::endl << "artists = ";
-		for (auto artist : a.artists())
-			std::cout << artist << ", ";
-	}
-	std::cout << std::endl << std::endl << "Here is the list of the song paths loaded:" << std::endl;
-	for (auto song : library.songs()) {
-		std::cout << song.path() << std::endl;
+	} catch (const char *err) {
+		std::cerr << "[err] Failed to run daemon: " << err << std::endl;
+		return 1;
 	}
 }

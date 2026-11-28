@@ -2,6 +2,7 @@
 #include <iostream>
 #include <filesystem>
 #include <taglib/fileref.h>
+#include <nlohmann/json.hpp>
 
 #include "song.hpp"
 
@@ -92,6 +93,49 @@ void Song::Load(const std::string path, std::string artist_splitters) {
 	LoadDetails(artist_splitters);
 }
 
+void Song::CommitToDB(sqlite3 *db) {
+	sqlite3_stmt *stmt = NULL;
+	int sqret = sqlite3_prepare_v3(
+		db,
+		"INSERT OR REPLACE INTO song "
+		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels) "
+		"VALUES "
+		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?)",
+		-1,
+		0,
+		&stmt,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+
+#define TEXTBIND(idx, str) \
+	if (sqlite3_bind_text(stmt, idx, str.c_str(), -1, NULL) != SQLITE_OK) \
+		throw sqlite3_errmsg(db)
+#define INTBIND(idx, num) \
+	if (sqlite3_bind_int(stmt, idx, num) != SQLITE_OK) \
+		throw sqlite3_errmsg(db)
+	TEXTBIND(1, _path);
+	TEXTBIND(2, _title);
+	nlohmann::json artist_json = _artists;
+	std::string artist_str = artist_json.dump();
+	TEXTBIND(3, artist_str);
+	TEXTBIND(4, _album);
+	INTBIND(5, _track);
+	INTBIND(6, _year);
+	if (sqlite3_bind_double(stmt, 7, _duration) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+	INTBIND(8, _bitrate);
+	INTBIND(9, _sampleRate);
+	INTBIND(10, _channels);
+
+	if (sqlite3_step(stmt) != SQLITE_DONE)
+		throw sqlite3_errmsg(db);
+
+	if (sqlite3_finalize(stmt) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+}
+
 void Library::RefreshPath(std::string path) {
 	const std::filesystem::path libpath{path};
 	if (!libpath.is_absolute()) {
@@ -113,6 +157,7 @@ void Library::RefreshPath(std::string path) {
 		Song song(real_path, _artist_splitters);
 		if (!song.is_loaded())
 			continue;
+		song.CommitToDB(_db);
 
 		auto known_index = _known_song_paths.find(real_path);
 		if (known_index == _known_song_paths.end()) {
@@ -134,8 +179,9 @@ void Library::Refresh() {
 		RefreshPath(path);
 }
 
-Library::Library(std::vector<std::string> paths, std::string artist_splitters) :
-	_artist_splitters(artist_splitters)
+Library::Library(std::vector<std::string> paths, sqlite3 *db, std::string artist_splitters) :
+	_artist_splitters(artist_splitters),
+	_db(db)
 {
 	for (auto path : paths)
 		AddDirectory(path);

@@ -5,15 +5,19 @@
 #include <vector>
 #include <unordered_map>
 
+#include <sqlite3.h>
+
 #include "util.hpp"
 
 class Song {
 	public:
 		Song() : _is_loaded(false) {}
-		Song(const char *path, std::string artist_splitters = "");
-		Song(const std::string path, std::string artist_splitters = "");
-		void Load(const char *path, std::string artist_splitters = "");
-		void Load(const std::string path, std::string artist_splitters = "");
+		Song(const char *path, std::string artist_splitters = ",;&/");
+		Song(const std::string path, std::string artist_splitters = ",;&/");
+		void Load(const char *path, std::string artist_splitters = ",;&/");
+		void Load(const std::string path, std::string artist_splitters = ",;&/");
+
+		void CommitToDB(sqlite3 *db);
 
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
@@ -49,7 +53,7 @@ class Song {
 
 class Library {
 	public:
-		Library(std::vector<std::string> paths, std::string artist_splitters = "");
+		Library(std::vector<std::string> paths, sqlite3 *dbhand, std::string artist_splitters = ",;&/");
 		void AddDirectory(std::string);
 		void RefreshPath(std::string);
 		void Refresh();
@@ -62,5 +66,7 @@ class Library {
 		std::vector<std::string> _paths;
 		std::vector<Song> _songs;
 		std::unordered_map<std::string, long> _known_song_paths;
+
+		sqlite3 *_db;
 };
 #endif

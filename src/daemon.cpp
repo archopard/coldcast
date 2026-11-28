@@ -1,7 +1,12 @@
 #include <fstream>
+#include <iostream>
 #include <nlohmann/json.hpp>
 
 #include "daemon.hpp"
+
+void dblog(void *_, int error, char *err) {
+	std::cerr << "sqlite error " << error << ": " << err << std::endl;
+}
 
 Daemon::Daemon(std::string config_path) {
 	nlohmann::json jsonfile = nlohmann::json::parse(std::ifstream(config_path));
@@ -14,6 +19,8 @@ Daemon::Daemon(std::string config_path) {
 		NULL
 	);
 	if (sqret != SQLITE_OK)
+		throw "SQLite database failed to open!";
+	if (sqlite3_config(SQLITE_CONFIG_LOG, dblog, NULL) != SQLITE_OK)
 		throw "SQLite database failed to open!";
 
 	char *sqerr = NULL;
@@ -46,6 +53,7 @@ Daemon::Daemon(std::string config_path) {
 }
 
 Daemon::~Daemon() {
+	std::cerr << "Destroying daemon..." << std::endl;
 	Stop();
 	sqlite3_close_v2(_db);
 }

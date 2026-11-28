@@ -257,7 +257,11 @@ int Daemon::ServerLoop() {
 			while (true) {
 				currentSong = _library.GetRandomSongIndex();
 				song = _library.songs()[currentSong];
-				reader = song.Open();
+				try {
+					reader = song.Open();
+				} catch (...) {
+					continue;
+				}
 				if (reader.channels() > 0)
 					break;
 			}

@@ -97,10 +97,22 @@ void Song::CommitToDB(sqlite3 *db) {
 	sqlite3_stmt *stmt = NULL;
 	int sqret = sqlite3_prepare_v3(
 		db,
-		"INSERT OR REPLACE INTO song "
+		"INSERT INTO song "
 		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels) "
 		"VALUES "
-		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?)",
+		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?) "
+		"ON CONFLICT(path) DO UPDATE SET "
+		" title     =excluded.title     , "
+		" artists   =excluded.artists   , "
+		" album     =excluded.album     , "
+		" track     =excluded.track     , "
+		" year      =excluded.year      , "
+		" duration  =excluded.duration  , "
+		" bitrate   =excluded.bitrate   , "
+		" sampleRate=excluded.sampleRate, "
+		" channels  =excluded.channels "
+		"RETURNING "
+		" mainStart, realStart, mainEnd, realEnd",
 		-1,
 		0,
 		&stmt,
@@ -129,6 +141,13 @@ void Song::CommitToDB(sqlite3 *db) {
 	INTBIND(9, _sampleRate);
 	INTBIND(10, _channels);
 
+	sqret == sqlite3_step(stmt);
+	if (sqret == SQLITE_ROW) {
+		_mainStart = sqlite3_column_double(stmt, 1);
+		_realStart = sqlite3_column_double(stmt, 1);
+		_mainEnd = sqlite3_column_double(stmt, 1);
+		_realEnd = sqlite3_column_double(stmt, 1);
+	}
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);
 

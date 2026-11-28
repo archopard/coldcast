@@ -51,6 +51,7 @@ Daemon::Daemon(std::string config_path) :
 		"	track INTEGER, year INTEGER,\n"
 		"	duration REAL, bitrate INTEGER,\n"
 		"	sampleRate INTEGER, channels INTEGER,\n"
+		"	mainStart REAL, realStart REAL, mainEnd REAL, realEnd REAL,\n"
 		"	PRIMARY KEY (path)\n"
 		")",
 		NULL,

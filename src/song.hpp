@@ -31,11 +31,15 @@ class Song {
 		PROTO(std::string, album)
 		PROTO(unsigned int, track)
 		PROTO(unsigned int, year)
-		PROTO(float, duration)
+		PROTO(double, duration)
 		PROTO(int, bitrate)
 		PROTO(int, sampleRate)
 		PROTO(int, channels)
 
+		PROTO(double, mainStart);
+		PROTO(double, realStart);
+		PROTO(double, mainEnd);
+		PROTO(double, realEnd);
 	private:
 		bool _is_loaded;
 
@@ -47,10 +51,15 @@ class Song {
 		unsigned int _track;
 		unsigned int _year;
 
-		float _duration;
+		double _duration;
 		int _bitrate;
 		int _sampleRate;
 		int _channels;
+
+		double _mainStart;
+		double _realStart;
+		double _mainEnd;
+		double _realEnd;
 
 		void LoadDetails(std::string artist_splitters);
 };

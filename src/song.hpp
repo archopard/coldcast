@@ -4,7 +4,8 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
-#include <taglib/fileref.h>
+
+#include "util.hpp"
 
 class Song {
 	public:
@@ -14,8 +15,6 @@ class Song {
 		void Load(const char *path, std::string artist_splitters = "");
 		void Load(const std::string path, std::string artist_splitters = "");
 
-#define PROTO(type, field) type field() const { return _##field; }
-#define VPROTO(type, field) PROTO(const std::vector<type>&, field)
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
 

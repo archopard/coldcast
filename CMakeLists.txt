@@ -14,6 +14,7 @@ set(CMAKE_CXX_EXTENSIONS Off)
 add_executable(coldcast)
 target_sources(coldcast
 	PRIVATE
+	src/config.cpp
 	src/main.cpp
 	src/song.cpp
 )

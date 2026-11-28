@@ -1,8 +1,8 @@
 #include <fstream>
 #include <iostream>
-#include <nlohmann/json.hpp>
 #include <argparse/argparse.hpp>
 
+#include "config.hpp"
 #include "song.hpp"
 
 #define VERSION "0.0.0"
@@ -21,19 +21,16 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
-	nlohmann::json config;
+	Config config;
 	try {
-		std::ifstream jsonfile(argparser.get("config"));
-		config = nlohmann::json::parse(jsonfile);
-		auto libs = config["libraries"];
-		auto mounts = config["mountpoints"];
+		config = Config(argparser.get("config"));
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to load configuration: " << err.what() << std::endl;
 		return 1;
 	}
 
 	std::cout << "Please wait, scanning song directories first..." << std::endl;
-	Library library(config["libraries"]);
+	Library library(config.libraries());
 	std::cout << "Loaded " << library.songs().size() << " songs.";
 	if (library.songs().size() > 0) {
 		std::cout << " Details of the first one is:" << std::endl;

@@ -1,6 +1,7 @@
 #include <cstring>
 #include <iostream>
 #include <filesystem>
+#include <taglib/fileref.h>
 
 #include "song.hpp"
 

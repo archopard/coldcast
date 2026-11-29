@@ -16,11 +16,13 @@ std::vector<std::string> split_by_char(std::string str, std::string delims) {
 	for (auto chr : str) {
 		if (delims.find(chr) != std::string::npos) {
 			std::string last = out.back();
-			while (std::isspace(last.back())) {
+			while (!last.empty() && std::isspace(last.back())) {
 				last.erase(last.end() - 1);
 			}
-			out.back() = last;
-			out.push_back(std::string());
+			if (!last.empty()) {
+				out.back() = last;
+				out.push_back(std::string());
+			}
 			no_white = true;
 			continue;
 		}

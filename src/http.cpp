@@ -80,7 +80,7 @@ void Daemon::HTTPServerLoop() {
 					"artist: {{ artist }}<br>"
 					"album: {{ album }}<br>"
 					"track number: {{ track }}<br>"
-					"position: {{ position }} / {{ duration }}<br>"
+					"position: {{ round(position, 2) }} / {{ round(duration, 2) }}<br>"
 				"</p>"
 				"<p>"
 					"<a href=\"/switch\">click to signal song switching</a><br><br>"

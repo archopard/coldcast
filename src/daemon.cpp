@@ -351,7 +351,18 @@ int Daemon::ServerLoop() {
 			}
 			_current_pos += (double)ret / reader.samplerate();
 		}
-		writer.writef(buffer.data(), ret);
+		sf_count_t offset = 0;
+		sf_count_t remaining = ret;
+		while (remaining) {
+			ret = writer.writef(buffer.data() + (offset * sizeof(double) * reader.channels()), remaining);
+			std::cout << "Wrote " << ret << " frames, remaining frames " << remaining << std::endl;
+			if (ret < 0) {
+				std::cerr << "Failed to read: " << writer.strError() << std::endl;
+				currentSong = -1;
+			}
+			offset += ret;
+			remaining -= ret;
+		}
 	}
 
 	Stop();

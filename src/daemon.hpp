@@ -13,6 +13,12 @@
 #include "song.hpp"
 #include "util.hpp"
 
+enum StreamFormat {
+	Vorbis,
+	Opus,
+	MP3
+};
+
 class Daemon {
 	public:
 		Daemon() : _is_running(0) {}
@@ -48,6 +54,8 @@ class Daemon {
 		PROTO(std::string, path);
 
 		PROTO(std::string, stream_name);
+		PROTO(enum StreamFormat, stream_fmt);
+		PROTO(int, stream_fmt_sf);
 		OPROTO(std::string, stream_desc);
 		OPROTO(std::string, stream_url);
 		OPROTO(std::string, stream_genre);
@@ -80,6 +88,8 @@ class Daemon {
 		std::string _path;
 
 		std::string _stream_name;
+		enum StreamFormat _stream_fmt;
+		int _stream_fmt_sf;
 		std::optional<std::string> _stream_desc;
 		std::optional<std::string> _stream_genre;
 		std::optional<std::string> _stream_url;

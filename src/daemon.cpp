@@ -83,6 +83,22 @@ Daemon::Daemon(std::string config_path) :
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
 	_stream_url = OPTSET(jsonfile.count("stream_url") > 0, jsonfile["stream_url"]);
 	_stream_genre = OPTSET(jsonfile.count("stream_genre") > 0, jsonfile["stream_genre"]);
+	if (jsonfile.count("stream_fmt") > 0) {
+		auto stream = jsonfile["stream_fmt"];
+		if (stream == "vorbis") {
+			_stream_fmt = Vorbis;
+			_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
+		} else if (stream == "opus") {
+			_stream_fmt = Opus;
+			_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_OPUS;
+		} else if (stream == "mp3") {
+			_stream_fmt = MP3;
+			_stream_fmt_sf = SF_FORMAT_MPEG | SF_FORMAT_MPEG_LAYER_III;
+		} else
+			throw "Unsupported stream format!";
+	} else {
+		_stream_fmt = Vorbis;
+	}
 }
 
 Daemon::~Daemon() {
@@ -113,7 +129,7 @@ int Daemon::Reconnect() {
 		}
 		DOSHOUT(password, _pass.c_str());
 		DOSHOUT(mount, _path.c_str());
-		DOSHOUT(content_format, SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
+		DOSHOUT(content_format, _stream_fmt == MP3 ? SHOUT_FORMAT_MP3 : SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
 		DOSHOUT(meta, SHOUT_META_NAME, _stream_name.c_str());
 		if (_stream_desc) {
 			DOSHOUT(meta, SHOUT_META_DESCRIPTION, (*_stream_desc).c_str());
@@ -295,7 +311,7 @@ int Daemon::ServerLoop() {
 				virtualsound,
 				this,
 				SFM_WRITE,
-				SF_FORMAT_OGG | SF_FORMAT_VORBIS,
+				_stream_fmt_sf,
 				reader.channels(),
 				reader.samplerate()
 			);

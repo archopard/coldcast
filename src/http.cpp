@@ -46,9 +46,9 @@ void Daemon::HTTPServerLoop() {
 	srv.Get("/", [this, &httpenv](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {
-			status = "<p>song switching is signalled. refresh to see any changes.</p>";
+			status = "song switching is signalled. refresh to see any changes.";
 		} else if (req.has_param("pausesignal")) {
-			status = "<p>stream pause toggling is signalled. refresh to see any changes.</p>";
+			status = "stream pause toggling is signalled. refresh to see any changes.";
 		}
 
 		Song *current_song = _current_song;
@@ -72,7 +72,7 @@ void Daemon::HTTPServerLoop() {
 				"</head>"
 				"<body>"
 				"<h1>coldcast status page</h1>"
-				"{{ status }}"
+				"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"
 				"<h3>now streaming: {{ path }}</h3>"
 				"<p>"
 					"stream paused: {{ is_paused }}<br>"

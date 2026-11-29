@@ -355,7 +355,6 @@ int Daemon::ServerLoop() {
 		sf_count_t remaining = ret;
 		while (remaining) {
 			ret = writer.writef(buffer.data() + (offset * sizeof(double) * reader.channels()), remaining);
-			std::cout << "Wrote " << ret << " frames, remaining frames " << remaining << std::endl;
 			if (ret < 0) {
 				std::cerr << "Failed to read: " << writer.strError() << std::endl;
 				currentSong = -1;

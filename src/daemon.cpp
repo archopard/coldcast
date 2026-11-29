@@ -285,10 +285,19 @@ int Daemon::ServerLoop() {
 	SndfileHandle writer;
 
 	std::array<double, 16384> buffer;
+	std::array<float, 16384> rate_input;
+	std::array<float, 16384> rate_output;
 	long available_frames = -1;
+	long source_sample_rate = -1;
+	long _target_sample_rate = _stream_rate;
+	long target_sample_rate = _stream_rate;
+	long frame_adjustment = 0;
 	std::random_device dev;
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.001, 0.001);
+
+	int rate_error;
+	SRC_STATE *rate_engine;
 
 	while (!_stop_signalled && !global_stop_signalled) {
 		if (global_pause_signalled) {
@@ -301,6 +310,9 @@ int Daemon::ServerLoop() {
 			global_switch_signalled = false;
 		}
 		if (currentSong == -1) {
+			if (rate_engine) {
+				src_delete(rate_engine);
+			}
 			while (true) {
 				currentSong = _library.GetRandomSongIndex();
 				song = _library.songs()[currentSong];
@@ -315,13 +327,27 @@ int Daemon::ServerLoop() {
 			_current_song = &song;
 			_current_pos = 0.0;
 			available_frames = 16384 / reader.channels();
+			source_sample_rate = reader.samplerate();
+			target_sample_rate = _target_sample_rate;
+			rate_engine = NULL;
+			frame_adjustment = 0;
+			if (source_sample_rate != target_sample_rate) {
+				// sample rate conversion is needed here
+				rate_engine = src_new(SRC_SINC_MEDIUM_QUALITY, reader.channels(), &rate_error);
+				if (rate_engine) {
+					frame_adjustment = available_frames * (1 - (source_sample_rate * 0.9)/target_sample_rate);
+				} else {
+					std::cerr << "[err] Failed to initialize libsamplerate engine, will stream mismatching sample rates for this song: " << src_strerror(rate_error) << std::endl;
+					target_sample_rate = reader.samplerate();
+				}
+			}
 			writer = SndfileHandle(
 				virtualsound,
 				this,
 				SFM_WRITE,
 				_stream_fmt_sf,
 				reader.channels(),
-				reader.samplerate()
+				target_sample_rate
 			);
 			int val = SF_BITRATE_MODE_CONSTANT;
 			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
@@ -331,10 +357,10 @@ int Daemon::ServerLoop() {
 			double secondsToSkip = 0.0;
 			if (_respect_main_start_ends && song.mainStart() > 0.0) {
 				secondsToSkip = song.mainStart();
-				_framesToSkip = framesToSkip = song.mainStart() * reader.samplerate();
+				_framesToSkip = framesToSkip = song.mainStart() * source_sample_rate;
 			} else if (_respect_real_start_ends && song.realStart() > 0.0) {
 				secondsToSkip = song.realStart();
-				_framesToSkip = framesToSkip = song.realStart() * reader.samplerate();
+				_framesToSkip = framesToSkip = song.realStart() * source_sample_rate;
 			}
 			sf_count_t ret;
 			while (framesToSkip > 0) {
@@ -364,14 +390,18 @@ int Daemon::ServerLoop() {
 			std::cout << std::endl;
 		}
 		sf_count_t ret;
+		double *output_buffer;
+		long output_length;
 		if (_is_paused) {
 			// fill the buffer with zeroes
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
 			for (long i = 0; i < 9600; i++)
 				buffer[i] = ditherer(_randeng);
 			ret = 9600 / reader.channels();
+			output_buffer = buffer.data();
+			output_length = ret;
 		} else {
-			ret = reader.readf(buffer.data(), available_frames);
+			ret = reader.readf(buffer.data(), available_frames - frame_adjustment);
 			if (ret < 1) {
 				currentSong = -1;
 				continue;
@@ -381,12 +411,36 @@ int Daemon::ServerLoop() {
 					continue;
 				buffer[i] += ditherer(_randeng);
 			}
+			output_buffer = buffer.data();
+			output_length = ret;
+			if (rate_engine) {
+				// oh no
+				for (long n = 0; n < buffer.size(); n++)
+					rate_input[n] = (float)buffer[n]; // thx libsamplerate
+				SRC_DATA sampdata = {
+					.data_in = rate_input.data(),
+					.data_out = rate_output.data(),
+					.input_frames = ret,
+					.output_frames = available_frames,
+					.end_of_input = ret < (available_frames - frame_adjustment),
+					.src_ratio = (double)target_sample_rate / (double)source_sample_rate
+				};
+				rate_error = src_process(rate_engine, &sampdata);
+				if (rate_error == 0) {
+					// FIXME not all input frames can be consumed, this will skip them
+					for (long n = 0; n < sampdata.output_frames_gen * reader.channels(); n++)
+						buffer[n] = (double)rate_output[n];
+					output_length = sampdata.output_frames_gen;
+				} else {
+					std::cerr << "[err] Failed to process audio via libsampledata, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
+				}
+			}
 			_current_pos += (double)ret / reader.samplerate();
 		}
 		sf_count_t offset = 0;
-		sf_count_t remaining = ret;
+		sf_count_t remaining = output_length;
 		while (remaining) {
-			ret = writer.writef(buffer.data() + (offset * sizeof(double) * reader.channels()), remaining);
+			ret = writer.writef(output_buffer + (offset * sizeof(double) * reader.channels()), remaining);
 			if (ret < 0) {
 				std::cerr << "Failed to read: " << writer.strError() << std::endl;
 				currentSong = -1;

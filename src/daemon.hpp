@@ -60,6 +60,7 @@ class Daemon {
 		OPROTO(std::string, stream_desc);
 		OPROTO(std::string, stream_url);
 		OPROTO(std::string, stream_genre);
+		OPROTO(std::string, stream_lang);
 		PROTO(long, stream_rate);
 		PROTO(int, stream_fmt_sf);
 
@@ -95,6 +96,7 @@ class Daemon {
 		std::optional<std::string> _stream_desc;
 		std::optional<std::string> _stream_genre;
 		std::optional<std::string> _stream_url;
+		std::optional<std::string> _stream_lang;
 		long _stream_rate;
 		int _stream_fmt_sf;
 

@@ -84,6 +84,7 @@ Daemon::Daemon(std::string config_path) :
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
 	_stream_url = OPTSET(jsonfile.count("stream_url") > 0, jsonfile["stream_url"]);
 	_stream_genre = OPTSET(jsonfile.count("stream_genre") > 0, jsonfile["stream_genre"]);
+	_stream_lang = OPTSET(jsonfile.count("stream_lang") > 0, jsonfile["stream_lang"]);
 	_stream_rate = jsonfile.count("stream_rate") ? jsonfile.count("stream_rate") : 48000;
 	if (_stream_rate < 1200)
 		throw "Denying improper stream sample rate!";
@@ -148,6 +149,9 @@ int Daemon::Reconnect() {
 		}
 		if (_stream_genre) {
 			DOSHOUT(meta, SHOUT_META_GENRE, (*_stream_genre).c_str());
+		}
+		if (_stream_lang) {
+			DOSHOUT(content_language, (*_stream_lang).c_str());
 		}
 
 		if (shout_open(_icy) != SHOUTERR_SUCCESS) {

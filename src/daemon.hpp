@@ -42,6 +42,8 @@ class Daemon {
 		PROTO(int, is_paused);
 
 		PROTO(Library, library);
+		PROTO(bool, respect_real_start_ends);
+		PROTO(bool, respect_main_start_ends);
 
 		OPROTO(int, http_port);
 
@@ -62,8 +64,6 @@ class Daemon {
 
 		PROTO(sqlite3*, db);
 
-		bool stop_signalled = false;
-
 	private:
 		int ServerLoop();
 		void HTTPServerLoop();
@@ -76,6 +76,8 @@ class Daemon {
 		int _is_paused;
 
 		Library _library;
+		bool _respect_real_start_ends;
+		bool _respect_main_start_ends;
 
 		std::optional<int> _http_port;
 
@@ -98,6 +100,7 @@ class Daemon {
 		double _current_pos;
 		shout_t *_icy;
 		sqlite3* _db;
+		bool _stop_signalled = false;
 };
 
 #endif

@@ -69,6 +69,9 @@ Daemon::Daemon(std::string config_path) :
 	if (sqret != SQLITE_OK)
 		throw sqerr;
 
+	_respect_main_start_ends = jsonfile.count("respect_main_start_ends") ? !!jsonfile["respect_main_start_ends"] : false;
+	_respect_real_start_ends = jsonfile.count("respect_real_start_ends") ? !!jsonfile["respect_real_start_ends"] : false;
+
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
 	_user = OPTSET(jsonfile.count("user") > 0, jsonfile["user"]);
@@ -178,7 +181,7 @@ int Daemon::Stop() {
 	if (!_is_running)
 		return 1;
 
-	stop_signalled = true;
+	_stop_signalled = true;
 	if (_http_thread) {
 		_http_server->stop();
 		(*_http_thread).join();
@@ -215,12 +218,12 @@ void Daemon::SignalPause() {
 	global_pause_signalled = true;
 }
 void Daemon::SignalStop() {
-	stop_signalled = true;
+	_stop_signalled = true;
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	while (true) {
-		if (stop_signalled) break;
+		if (_stop_signalled) break;
 		int ret = shout_send(_icy, (const unsigned char*)audio, length);
 		if (ret == SHOUTERR_SUCCESS) {
 			shout_sync(_icy);
@@ -282,7 +285,7 @@ int Daemon::ServerLoop() {
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.001, 0.001);
 
-	while (!stop_signalled && !global_stop_signalled) {
+	while (!_stop_signalled && !global_stop_signalled) {
 		if (global_pause_signalled) {
 			TogglePause();
 			global_pause_signalled = false;
@@ -318,6 +321,29 @@ int Daemon::ServerLoop() {
 			int val = SF_BITRATE_MODE_CONSTANT;
 			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
 			CopyMetadataToWriter(reader, writer);
+
+			long framesToSkip = -1, _framesToSkip = -1;
+			double secondsToSkip = 0.0;
+			if (_respect_main_start_ends && song.mainStart() > 0.0) {
+				secondsToSkip = song.mainStart();
+				_framesToSkip = framesToSkip = song.mainStart() * reader.samplerate();
+			} else if (_respect_real_start_ends && song.realStart() > 0.0) {
+				secondsToSkip = song.realStart();
+				_framesToSkip = framesToSkip = song.realStart() * reader.samplerate();
+			}
+			sf_count_t ret;
+			while (framesToSkip > 0) {
+				ret = reader.readf(buffer.data(), framesToSkip > available_frames ? available_frames : framesToSkip);
+				if (ret < 1) {
+					std::cerr
+						<< "[warn] Attempted to skip to the defined start point but start point is past the song's length." << std::endl
+						<< "[warn] Start point: " << secondsToSkip << ", frames supposed to be skipped: " << _framesToSkip << std::endl
+						<< "[warn] Song path: " << song.path() << std::endl;
+					currentSong = -1;
+					continue;
+				}
+				framesToSkip -= ret;
+			}
 
 			std::cout << "Now streaming: ";
 			if (song.title() == "[no title]") {

@@ -4,6 +4,7 @@
 #include <random>
 #include <string>
 #include <vector>
+#include <filesystem>
 #include <unordered_map>
 
 #include <sqlite3.h>
@@ -62,6 +63,11 @@ class Song {
 		double _realEnd;
 
 		void LoadDetails(std::string artist_splitters);
+		void LoadDetailsFromDB(
+			std::string artist_splitters,
+			sqlite3 *db,
+			std::filesystem::file_time_type modify_check
+		);
 };
 
 class Library {

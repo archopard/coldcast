@@ -71,6 +71,29 @@ void Song::LoadDetails(std::string artist_splitters) {
 	_is_loaded = true;
 }
 
+void Song::LoadDetailsFromDB(
+	std::string artist_splitters,
+	sqlite3 *db,
+	std::filesystem::file_time_type modify_check
+) {
+	_is_loaded = false;
+
+	sqlite3_stmt *stmt = NULL;
+	int sqret = sqlite3_prepare_v3(
+		db,
+		"SELECT rowid FROM song WHERE path = ? AND last_modify = ?",
+		-1,
+		0,
+		&stmt,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+
+	if (sqlite3_finalize(stmt) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+}
+
 Song::Song(const char *path, std::string artist_splitters) :
 	_path(std::string(path)),
 	_is_loaded(false)

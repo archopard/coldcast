@@ -94,6 +94,7 @@ Daemon::Daemon(std::string config_path) :
 			throw "Unsupported stream format!";
 	} else {
 		_stream_fmt = Vorbis;
+		_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 	}
 
 	_library = Library(jsonfile["libraries"], _db);

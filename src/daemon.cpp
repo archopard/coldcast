@@ -109,8 +109,10 @@ int Daemon::Reconnect() {
 	// this will be used in the sndfile callback
 	// so let's try to avoid sending exceptions outside
 	try {
-		if (_icy)
+		if (_icy) {
 			shout_close(_icy);
+			shout_free(_icy);
+		}
 		_icy = shout_new();
 		if (_icy == NULL)
 			return 0;
@@ -154,10 +156,7 @@ int Daemon::Start() {
 	if (_is_running)
 		return 1;
 
-	_icy = shout_new();
-	if (_icy == NULL)
-		return 0;
-
+	_icy = NULL;
 	if (!Reconnect())
 		throw "Failed to connect!";
 
@@ -184,6 +183,7 @@ int Daemon::Stop() {
 		(*_http_thread).join();
 	}
 	shout_close(_icy);
+	shout_free(_icy);
 
 	_is_running = 0;
 	return 1;
@@ -226,7 +226,8 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 			break;
 		}
 		using namespace std::chrono_literals;
-		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy);
+
+		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;
 		std::this_thread::sleep_for(50ms);
 		Reconnect();
 		// FIXME not signalling a refresh to sndfile writer

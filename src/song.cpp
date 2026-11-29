@@ -135,9 +135,11 @@ void Song::LoadDetailsFromDB(
 		_origArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 13)));
 		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
 		_is_loaded = _fromDB = true;
-	} else if (sqret == SQLITE_DONE)
+	} else if (sqret == SQLITE_DONE) {
+		if (sqlite3_finalize(stmt) != SQLITE_OK)
+			throw sqlite3_errmsg(db);
 		return LoadDetails(artist_splitters);
-	else
+	} else
 		throw sqlite3_errmsg(db);
 
 	if (sqlite3_finalize(stmt) != SQLITE_OK)

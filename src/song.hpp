@@ -47,6 +47,8 @@ class Song {
 
 		PROTO(std::string, title)
 		VPROTO(std::string, artists)
+		PROTO(std::string, origArtists)
+		PROTO(std::string, commaSepArtists)
 		PROTO(std::string, album)
 		PROTO(unsigned int, track)
 		PROTO(unsigned int, year)
@@ -67,6 +69,8 @@ class Song {
 
 		std::string _title;
 		std::vector<std::string> _artists;
+		std::string _commaSepArtists;
+		std::string _origArtists;
 		std::string _album;
 		unsigned int _track;
 		unsigned int _year;

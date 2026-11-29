@@ -62,7 +62,11 @@ void Song::LoadDetails(std::string artist_splitters) {
 
 	TagLib::Tag* tag = fileref.tag();
 
-	_artists = split_by_char(emptyelse(tag->artist().to8Bit(true), "[no artist]"), artist_splitters);
+	_origArtists = emptyelse(tag->artist().to8Bit(true), "[no artist]");
+	_artists = split_by_char(_origArtists, artist_splitters);
+	for (auto s : _artists)
+		_commaSepArtists += s + ", ";
+	_commaSepArtists.erase(_commaSepArtists.end() - 2, _commaSepArtists.end());
 	_title = emptyelse(tag->title().to8Bit(true), "[no title]");
 	_album = emptyelse(tag->album().to8Bit(true), "[no album]");
 
@@ -93,7 +97,8 @@ void Song::LoadDetailsFromDB(
 		"SELECT "
 		" duration, bitrate, sampleRate, channels,"
 		" title, artists, album, track, year, "
-		" mainStart, realStart, mainEnd, realEnd "
+		" mainStart, realStart, mainEnd, realEnd, "
+		" origArtists, commaSepArtists "
 		"FROM song "
 		"WHERE "
 		" path = ? AND lastModify = ?",
@@ -127,6 +132,8 @@ void Song::LoadDetailsFromDB(
 		_realStart = sqlite3_column_double(stmt, 10);
 		_mainEnd = sqlite3_column_double(stmt, 11);
 		_realEnd = sqlite3_column_double(stmt, 12);
+		_origArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 13)));
+		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE)
 		return LoadDetails(artist_splitters);
@@ -197,12 +204,14 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 	int sqret = sqlite3_prepare_v3(
 		db,
 		"INSERT INTO song "
-		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify) "
+		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify, origArtists, commaSepArtists) "
 		"VALUES "
-		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?) "
+		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?,          ?,            ?) "
 		"ON CONFLICT(path) DO UPDATE SET "
 		" title     =excluded.title     , "
 		" artists   =excluded.artists   , "
+		" origArtists=excluded.origArtists, "
+		" commaSepArtists=excluded.commaSepArtists, "
 		" album     =excluded.album     , "
 		" track     =excluded.track     , "
 		" year      =excluded.year      , "
@@ -236,6 +245,8 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 	INTBIND(10, _channels);
 	if (sqlite3_bind_double(stmt, 11, lastModify) != SQLITE_OK)
 		throw sqlite3_errmsg(db);
+	TEXTBIND(12, _origArtists);
+	TEXTBIND(13, _commaSepArtists);
 
 	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {

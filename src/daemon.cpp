@@ -52,7 +52,8 @@ Daemon::Daemon(std::string config_path) :
 		_db,
 		"CREATE TABLE IF NOT EXISTS song (\n"
 		"	path TEXT NOT NULL,\n"
-		"	title TEXT, artists TEXT, album TEXT,\n"
+		"	title TEXT, album TEXT,\n"
+		"	artists TEXT, commaSepArtists TEXT, origArtists TEXT,\n"
 		"	track INTEGER, year INTEGER,\n"
 		"	duration REAL, bitrate INTEGER,\n"
 		"	sampleRate INTEGER, channels INTEGER,\n"

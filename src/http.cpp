@@ -50,20 +50,14 @@ void Daemon::HTTPServerLoop() {
 		} else if (req.has_param("pausesignal")) {
 			status = "<p>stream pause toggling is signalled. refresh to see any changes.</p>";
 		}
-		Song *current_song = _current_song;
-		auto artists = current_song->artists();
-		std::string artist = "";
-		std::vector<std::string>::iterator iter;
-		for (iter = artists.begin(); iter != artists.end(); iter++)
-			artist += *iter + ", ";
-		artist.erase(artist.end() - 2);
 
+		Song *current_song = _current_song;
 		nlohmann::json args;
 		args["status"] = status;
 		args["path"] = current_song->path();
 		args["is_paused"] = _is_paused ? "yes" : "no";
 		args["title"] = current_song->title();
-		args["artist"] = artist;
+		args["artist"] = current_song->commaSepArtists();
 		args["album"] = current_song->album();
 		args["track"] = current_song->track();
 		args["position"] = _current_pos;

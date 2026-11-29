@@ -1,5 +1,7 @@
-#include "daemon.hpp"
 #include <string>
+#include <inja/inja.hpp>
+
+#include "daemon.hpp"
 
 std::string httpEscape(std::string str) {
 	std::string newstr;
@@ -22,6 +24,8 @@ std::string httpEscape(std::string str) {
 
 void Daemon::HTTPServerLoop() {
 	httplib::Server srv;
+	inja::Environment httpenv;
+	httpenv.set_html_autoescape(true);
 
 	srv.Get("/switch", [this](const httplib::Request& req, httplib::Response& res) {
 		SignalSwitch();
@@ -39,7 +43,7 @@ void Daemon::HTTPServerLoop() {
 		SignalStop();
 		res.set_content("Server stop signalled.", "text/plain");
 	});
-	srv.Get("/", [this](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/", [this, &httpenv](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {
 			status = "<p>song switching is signalled. refresh to see any changes.</p>";
@@ -54,31 +58,45 @@ void Daemon::HTTPServerLoop() {
 			artist += *iter + ", ";
 		artist.erase(artist.end() - 2);
 
-		std::string contents = "<!DOCTYPE html><html lang=\"en\">"
-		"<head>"
-		"<title>coldcast page</title>"
-		"<meta charset=\"UTF-8\">"
-		"<meta http-equiv=\"refresh\" content=\"5; url=/\">"
-		"</head>"
-		"<body>"
-		"<h1>coldcast status page</h1>" + status +
-		"<h3>now streaming: " + httpEscape(current_song->path()) + "</h3>"
-		"<p>"
-		"stream paused: " + (_is_paused ? "yes" : "no") + "<br>"
-		"title: " + httpEscape(current_song->title()) + "<br>"
-		"artist: " + httpEscape(artist) + "<br>"
-		"album: " + httpEscape(current_song->album()) + "<br>"
-		"track number: ";
-		contents += std::to_string(current_song->track());
-		contents += "<br>position: ";
-		contents += std::to_string(_current_pos);
-		contents += " / ";
-		contents += std::to_string(current_song->duration());
-		contents += "</p><p>"
-			"<a href=\"/switch\">click to signal song switching</a><br><br>"
-			"<a href=\"/pause\">click to signal stream pause toggling</a><br><br>"
-			"<a href=\"/stop\">click to signal server stop</a><br><br>"
-			"</body></html>";
+		nlohmann::json args;
+		args["status"] = status;
+		args["path"] = current_song->path();
+		args["is_paused"] = _is_paused ? "yes" : "no";
+		args["title"] = current_song->title();
+		args["artist"] = artist;
+		args["album"] = current_song->album();
+		args["track"] = current_song->track();
+		args["position"] = _current_pos;
+		args["duration"] = current_song->duration();
+		std::string contents = httpenv.render(
+			"<!DOCTYPE html>"
+			"<html lang=\"en\">"
+				"<head>"
+					"<title>coldcast page</title>"
+					"<meta charset=\"UTF-8\">"
+					"<meta http-equiv=\"refresh\" content=\"5; url=/\">"
+				"</head>"
+				"<body>"
+				"<h1>coldcast status page</h1>"
+				"{{ status }}"
+				"<h3>now streaming: {{ path }}</h3>"
+				"<p>"
+					"stream paused: {{ is_paused }}<br>"
+					"title: {{ title }}<br>"
+					"artist: {{ artist }}<br>"
+					"album: {{ album }}<br>"
+					"track number: {{ track }}<br>"
+					"position: {{ position }} / {{ duration }}<br>"
+				"</p>"
+				"<p>"
+					"<a href=\"/switch\">click to signal song switching</a><br><br>"
+					"<a href=\"/pause\">click to signal stream pause toggling</a><br><br>"
+					"<a href=\"/stop\">click to signal server stop</a><br><br>"
+				"</p>"
+				"</body>"
+			"</html>",
+			args
+		);
 		res.set_content(contents, "text/html");
 	});
 

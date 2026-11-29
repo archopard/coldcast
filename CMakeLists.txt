@@ -7,6 +7,7 @@ find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(inja REQUIRED)
 pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
@@ -30,6 +31,7 @@ target_sources(coldcast
 )
 target_link_libraries(coldcast
 	PRIVATE
+	pantor::inja
 	nlohmann_json::nlohmann_json
 	argparse::argparse
 	TagLib::TagLib

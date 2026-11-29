@@ -69,10 +69,6 @@ Daemon::Daemon(std::string config_path) :
 	if (sqret != SQLITE_OK)
 		throw sqerr;
 
-	_library = Library(_db);
-	for (std::string libpath : jsonfile["libraries"])
-		_library.AddDirectory(libpath);
-
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
 	_user = OPTSET(jsonfile.count("user") > 0, jsonfile["user"]);
@@ -99,6 +95,10 @@ Daemon::Daemon(std::string config_path) :
 	} else {
 		_stream_fmt = Vorbis;
 	}
+
+	_library = Library(_db);
+	for (std::string libpath : jsonfile["libraries"])
+		_library.AddDirectory(libpath);
 }
 
 Daemon::~Daemon() {

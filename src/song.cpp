@@ -199,7 +199,7 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 		"INSERT INTO song "
 		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify) "
 		"VALUES "
-		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?) "
+		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?) "
 		"ON CONFLICT(path) DO UPDATE SET "
 		" title     =excluded.title     , "
 		" artists   =excluded.artists   , "

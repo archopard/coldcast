@@ -110,23 +110,23 @@ void Song::LoadDetailsFromDB(
 	sqret = sqlite3_step(stmt);
 
 	if (sqret == SQLITE_ROW) {
-		_duration = sqlite3_column_double(stmt, 1);
-		_bitrate = sqlite3_column_int(stmt, 2);
-		_sampleRate = sqlite3_column_int(stmt, 3);
-		_channels = sqlite3_column_int(stmt, 4);
-		_title = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
+		_duration = sqlite3_column_double(stmt, 0);
+		_bitrate = sqlite3_column_int(stmt, 1);
+		_sampleRate = sqlite3_column_int(stmt, 2);
+		_channels = sqlite3_column_int(stmt, 3);
+		_title = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4)));
 		nlohmann::json artists = nlohmann::json::parse(
-			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6)))
+			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)))
 		);
 		_artists = artists;
 		// artists
-		_album = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7)));
-		_track = sqlite3_column_int(stmt, 8);
-		_year = sqlite3_column_int(stmt, 9);
-		_mainStart = sqlite3_column_double(stmt, 10);
-		_realStart = sqlite3_column_double(stmt, 11);
-		_mainEnd = sqlite3_column_double(stmt, 12);
-		_realEnd = sqlite3_column_double(stmt, 13);
+		_album = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6)));
+		_track = sqlite3_column_int(stmt, 7);
+		_year = sqlite3_column_int(stmt, 8);
+		_mainStart = sqlite3_column_double(stmt, 9);
+		_realStart = sqlite3_column_double(stmt, 10);
+		_mainEnd = sqlite3_column_double(stmt, 11);
+		_realEnd = sqlite3_column_double(stmt, 12);
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE)
 		return LoadDetails(artist_splitters);
@@ -239,10 +239,10 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 
 	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {
-		_mainStart = sqlite3_column_double(stmt, 1);
+		_mainStart = sqlite3_column_double(stmt, 0);
 		_realStart = sqlite3_column_double(stmt, 1);
-		_mainEnd = sqlite3_column_double(stmt, 1);
-		_realEnd = sqlite3_column_double(stmt, 1);
+		_mainEnd = sqlite3_column_double(stmt, 2);
+		_realEnd = sqlite3_column_double(stmt, 3);
 	}
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);

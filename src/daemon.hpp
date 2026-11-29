@@ -57,10 +57,11 @@ class Daemon {
 
 		PROTO(std::string, stream_name);
 		PROTO(enum StreamFormat, stream_fmt);
-		PROTO(int, stream_fmt_sf);
 		OPROTO(std::string, stream_desc);
 		OPROTO(std::string, stream_url);
 		OPROTO(std::string, stream_genre);
+		PROTO(long, stream_rate);
+		PROTO(int, stream_fmt_sf);
 
 		PROTO(sqlite3*, db);
 
@@ -91,10 +92,11 @@ class Daemon {
 
 		std::string _stream_name;
 		enum StreamFormat _stream_fmt;
-		int _stream_fmt_sf;
 		std::optional<std::string> _stream_desc;
 		std::optional<std::string> _stream_genre;
 		std::optional<std::string> _stream_url;
+		long _stream_rate;
+		int _stream_fmt_sf;
 
 		Song *_current_song;
 		double _current_pos;

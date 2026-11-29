@@ -2,6 +2,8 @@
 #include <csignal>
 #include <fstream>
 #include <iostream>
+
+#include <samplerate.h>
 #include <nlohmann/json.hpp>
 
 #include "daemon.hpp"
@@ -82,6 +84,9 @@ Daemon::Daemon(std::string config_path) :
 	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
 	_stream_url = OPTSET(jsonfile.count("stream_url") > 0, jsonfile["stream_url"]);
 	_stream_genre = OPTSET(jsonfile.count("stream_genre") > 0, jsonfile["stream_genre"]);
+	_stream_rate = jsonfile.count("stream_rate") ? jsonfile.count("stream_rate") : 48000;
+	if (_stream_rate < 1200)
+		throw "Denying improper stream sample rate!";
 	if (jsonfile.count("stream_fmt") > 0) {
 		auto stream = jsonfile["stream_fmt"];
 		if (stream == "vorbis") {

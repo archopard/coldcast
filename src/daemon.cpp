@@ -336,6 +336,12 @@ int Daemon::ServerLoop() {
 				rate_engine = src_new(SRC_SINC_MEDIUM_QUALITY, reader.channels(), &rate_error);
 				if (rate_engine) {
 					frame_adjustment = available_frames * (1 - (source_sample_rate * 0.9)/target_sample_rate);
+					if (frame_adjustment < 0) {
+						std::cerr << "[err/internal] Frame size adjustment came out negative. Will stream mismatching sample rates for this song. Report this (source: " << source_sample_rate << ", target: " << target_sample_rate << ")" << std::endl;
+						src_delete(rate_engine);
+						rate_engine = NULL;
+						target_sample_rate = reader.samplerate();
+					}
 				} else {
 					std::cerr << "[err] Failed to initialize libsamplerate engine, will stream mismatching sample rates for this song: " << src_strerror(rate_error) << std::endl;
 					target_sample_rate = reader.samplerate();

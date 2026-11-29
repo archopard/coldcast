@@ -15,14 +15,32 @@
 class Song {
 	public:
 		Song() : _is_loaded(false) {}
-		Song(const char *path, std::string artist_splitters = ",;&/");
-		Song(const std::string path, std::string artist_splitters = ",;&/");
+		Song(
+			const char *path,
+			std::string artist_splitters = ",;&/"
+		);
+		Song(
+			const std::string path,
+			std::string artist_splitters = ",;&/"
+		);
+		Song(
+			const char *path,
+			sqlite3 *db,
+			double cached_modify,
+			std::string artist_splitters = ",;&/"
+		);
+		Song(
+			const std::string path,
+			sqlite3 *db,
+			double cached_modify,
+			std::string artist_splitters = ",;&/"
+		);
 		void Load(const char *path, std::string artist_splitters = ",;&/");
 		void Load(const std::string path, std::string artist_splitters = ",;&/");
 
 		SndfileHandle Open();
 
-		void CommitToDB(sqlite3 *db);
+		void CommitToDB(sqlite3 *db, double lastModify);
 
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)
@@ -41,6 +59,7 @@ class Song {
 		PROTO(double, realStart);
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
+		PROTO(double, lastModify);
 	private:
 		bool _is_loaded;
 
@@ -61,12 +80,15 @@ class Song {
 		double _realStart;
 		double _mainEnd;
 		double _realEnd;
+		double _lastModify;
+
+		bool _fromDB;
 
 		void LoadDetails(std::string artist_splitters);
 		void LoadDetailsFromDB(
 			std::string artist_splitters,
 			sqlite3 *db,
-			std::filesystem::file_time_type modify_check
+			double modify_check
 		);
 };
 

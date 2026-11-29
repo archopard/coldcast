@@ -42,6 +42,7 @@ std::string emptyelse(std::string str, std::string fallback) {
 
 void Song::LoadDetails(std::string artist_splitters) {
 	_is_loaded = false;
+	_fromDB = false;
 
 	TagLib::FileRef fileref(_path.c_str());
 	TagLib::AudioProperties* audioprops = fileref.audioProperties();
@@ -71,23 +72,65 @@ void Song::LoadDetails(std::string artist_splitters) {
 	_is_loaded = true;
 }
 
+#define TEXTBIND(idx, str) \
+	if (sqlite3_bind_text(stmt, idx, str.c_str(), -1, NULL) != SQLITE_OK) \
+		throw sqlite3_errmsg(db)
+#define INTBIND(idx, num) \
+	if (sqlite3_bind_int(stmt, idx, num) != SQLITE_OK) \
+		throw sqlite3_errmsg(db)
+
 void Song::LoadDetailsFromDB(
 	std::string artist_splitters,
 	sqlite3 *db,
-	std::filesystem::file_time_type modify_check
+	double modify_check
 ) {
 	_is_loaded = false;
+	_fromDB = false;
 
 	sqlite3_stmt *stmt = NULL;
 	int sqret = sqlite3_prepare_v3(
 		db,
-		"SELECT rowid FROM song WHERE path = ? AND last_modify = ?",
+		"SELECT "
+		" duration, bitrate, sampleRate, channels,"
+		" title, artists, album, track, year, "
+		" mainStart, realStart, mainEnd, realEnd "
+		"FROM song "
+		"WHERE "
+		" path = ? AND lastModify = ?",
 		-1,
 		0,
 		&stmt,
 		NULL
 	);
 	if (sqret != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+	TEXTBIND(1, _path);
+	if (sqlite3_bind_double(stmt, 2, modify_check) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+	sqret = sqlite3_step(stmt);
+
+	if (sqret == SQLITE_ROW) {
+		_duration = sqlite3_column_double(stmt, 1);
+		_bitrate = sqlite3_column_int(stmt, 2);
+		_sampleRate = sqlite3_column_int(stmt, 3);
+		_channels = sqlite3_column_int(stmt, 4);
+		_title = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
+		nlohmann::json artists = nlohmann::json::parse(
+			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6)))
+		);
+		_artists = artists;
+		// artists
+		_album = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7)));
+		_track = sqlite3_column_int(stmt, 8);
+		_year = sqlite3_column_int(stmt, 9);
+		_mainStart = sqlite3_column_double(stmt, 10);
+		_realStart = sqlite3_column_double(stmt, 11);
+		_mainEnd = sqlite3_column_double(stmt, 12);
+		_realEnd = sqlite3_column_double(stmt, 13);
+		_is_loaded = _fromDB = true;
+	} else if (sqret == SQLITE_DONE)
+		return LoadDetails(artist_splitters);
+	else
 		throw sqlite3_errmsg(db);
 
 	if (sqlite3_finalize(stmt) != SQLITE_OK)
@@ -96,6 +139,7 @@ void Song::LoadDetailsFromDB(
 
 Song::Song(const char *path, std::string artist_splitters) :
 	_path(std::string(path)),
+	_fromDB(false),
 	_is_loaded(false)
 {
 	LoadDetails(artist_splitters);
@@ -103,9 +147,36 @@ Song::Song(const char *path, std::string artist_splitters) :
 
 Song::Song(const std::string path, std::string artist_splitters) :
 	_path(path),
+	_fromDB(false),
 	_is_loaded(false)
 {
 	LoadDetails(artist_splitters);
+}
+
+Song::Song(
+	const char *path,
+	sqlite3 *db,
+	double cached_modify,
+	std::string artist_splitters
+) :
+	_path(std::string(path)),
+	_fromDB(false),
+	_is_loaded(false)
+{
+	LoadDetailsFromDB(artist_splitters, db, cached_modify);
+}
+
+Song::Song(
+	const std::string path,
+	sqlite3 *db,
+	double cached_modify,
+	std::string artist_splitters
+) :
+	_path(path),
+	_fromDB(false),
+	_is_loaded(false)
+{
+	LoadDetailsFromDB(artist_splitters, db, cached_modify);
 }
 
 void Song::Load(const char *path, std::string artist_splitters) {
@@ -118,12 +189,15 @@ void Song::Load(const std::string path, std::string artist_splitters) {
 	LoadDetails(artist_splitters);
 }
 
-void Song::CommitToDB(sqlite3 *db) {
+void Song::CommitToDB(sqlite3 *db, double lastModify) {
+	if (_fromDB)
+		return;
+
 	sqlite3_stmt *stmt = NULL;
 	int sqret = sqlite3_prepare_v3(
 		db,
 		"INSERT INTO song "
-		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels) "
+		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify) "
 		"VALUES "
 		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?) "
 		"ON CONFLICT(path) DO UPDATE SET "
@@ -135,7 +209,8 @@ void Song::CommitToDB(sqlite3 *db) {
 		" duration  =excluded.duration  , "
 		" bitrate   =excluded.bitrate   , "
 		" sampleRate=excluded.sampleRate, "
-		" channels  =excluded.channels "
+		" channels  =excluded.channels  , "
+		" lastModify=excluded.lastModify  "
 		"RETURNING "
 		" mainStart, realStart, mainEnd, realEnd",
 		-1,
@@ -146,12 +221,6 @@ void Song::CommitToDB(sqlite3 *db) {
 	if (sqret != SQLITE_OK)
 		throw sqlite3_errmsg(db);
 
-#define TEXTBIND(idx, str) \
-	if (sqlite3_bind_text(stmt, idx, str.c_str(), -1, NULL) != SQLITE_OK) \
-		throw sqlite3_errmsg(db)
-#define INTBIND(idx, num) \
-	if (sqlite3_bind_int(stmt, idx, num) != SQLITE_OK) \
-		throw sqlite3_errmsg(db)
 	TEXTBIND(1, _path);
 	TEXTBIND(2, _title);
 	nlohmann::json artist_json = _artists;
@@ -165,6 +234,8 @@ void Song::CommitToDB(sqlite3 *db) {
 	INTBIND(8, _bitrate);
 	INTBIND(9, _sampleRate);
 	INTBIND(10, _channels);
+	if (sqlite3_bind_double(stmt, 11, lastModify) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
 
 	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {
@@ -202,10 +273,17 @@ void Library::RefreshPath(std::string path) {
 			std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
 			continue;
 		}
-		Song song(real_path, _artist_splitters);
+
+		double modified = entry.last_write_time().time_since_epoch().count();
+		Song song(
+			real_path,
+			_db,
+			modified,
+			_artist_splitters
+		);
 		if (!song.is_loaded())
 			continue;
-		song.CommitToDB(_db);
+		song.CommitToDB(_db, modified);
 
 		auto known_index = _known_song_paths.find(real_path);
 		if (known_index == _known_song_paths.end()) {

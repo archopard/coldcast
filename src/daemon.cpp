@@ -371,10 +371,12 @@ int Daemon::ServerLoop() {
 						<< "[warn] Start point: " << secondsToSkip << ", frames supposed to be skipped: " << _framesToSkip << std::endl
 						<< "[warn] Song path: " << song.path() << std::endl;
 					currentSong = -1;
-					continue;
+					break;
 				}
 				framesToSkip -= ret;
 			}
+			if (currentSong == -1)
+				continue;
 
 			std::cout << "Now streaming: ";
 			if (song.title() == "[no title]") {

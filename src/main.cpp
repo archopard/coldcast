@@ -9,6 +9,8 @@
 #define VERSION "0.0.1"
 
 int main(int argc, char *argv[]) {
+	shout_init();
+
 	argparse::ArgumentParser argparser("coldcast", VERSION);
 	argparser.add_argument("-c", "--config")
 		.required()
@@ -36,17 +38,21 @@ int main(int argc, char *argv[]) {
 		if (library.songs().size() < 1)
 			return 1;
 
-		shout_init();
 		std::cout << "Randomly selected first 10 tracks:" << std::endl;
 		for (int i = 1; i < 11; i++) {
 			std::cout << "#" << i << ": " << songs[library.GetRandomSongIndex()].path() << std::endl;
 		}
-		return daemon.Start();
+
+		int server_status = daemon.Start();
+		shout_shutdown();
+		return server_status;
 	} catch (const std::exception &err) {
 		std::cerr << "[err] Failed to run daemon: " << err.what() << std::endl;
+		shout_shutdown();
 		return 1;
 	} catch (const char *err) {
 		std::cerr << "[err] Failed to run daemon: " << err << std::endl;
+		shout_shutdown();
 		return 1;
 	}
 }

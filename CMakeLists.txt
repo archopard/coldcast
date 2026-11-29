@@ -9,6 +9,7 @@ find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(inja REQUIRED)
 pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
+pkg_check_modules(SampleRate REQUIRED IMPORTED_TARGET samplerate>=0.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
 
@@ -38,6 +39,7 @@ target_link_libraries(coldcast
 	PkgConfig::LibShout
 	PkgConfig::SQLite3
 	PkgConfig::SndFile
+	PkgConfig::SampleRate
 )
 if (HTTPLIB_FOUND)
 	target_link_libraries(coldcast

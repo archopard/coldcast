@@ -7,10 +7,14 @@ find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(SndFile REQUIRED)
+pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
-pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
+
+find_package(httplib)
+if (NOT HTTPLIB_FOUND)
+    pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED On)
@@ -31,8 +35,18 @@ target_link_libraries(coldcast
 	TagLib::TagLib
 	PkgConfig::LibShout
 	PkgConfig::SQLite3
-	PkgConfig::CppHTTPLib
-	SndFile::sndfile
+	PkgConfig::SndFile
 )
+if (HTTPLIB_FOUND)
+	target_link_libraries(coldcast
+		PRIVATE
+		httplib::httplib
+	)
+else()
+	target_link_libraries(coldcast
+		PRIVATE
+		PkgConfig::CppHTTPLib
+	)
+endif()
 
 install(TARGETS coldcast DESTINATION /usr/bin)

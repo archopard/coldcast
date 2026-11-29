@@ -96,9 +96,7 @@ Daemon::Daemon(std::string config_path) :
 		_stream_fmt = Vorbis;
 	}
 
-	_library = Library(_db);
-	for (std::string libpath : jsonfile["libraries"])
-		_library.AddDirectory(libpath);
+	_library = Library(jsonfile["libraries"], _db);
 }
 
 Daemon::~Daemon() {

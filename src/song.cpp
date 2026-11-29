@@ -1,3 +1,6 @@
+#include <string.h>
+#include <sys/stat.h>
+
 #include <cstring>
 #include <iostream>
 #include <filesystem>
@@ -287,7 +290,14 @@ void Library::RefreshPath(std::string path) {
 			continue;
 		}
 
-		double modified = entry.last_write_time().time_since_epoch().count();
+		// file_time_type is inconsistent with c++17 and i don't wanna require
+		// c++20 when clocks were stabilized so good old rock stable libc is used here
+		struct stat sb;
+		if (stat(real_path.c_str(), &sb) != 0) {
+			perror("[warn] Failed to resolve song modification date");
+		}
+		double modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
+
 		Song song(
 			real_path,
 			_db,

@@ -40,7 +40,7 @@ class Song {
 
 		SndfileHandle Open();
 
-		void CommitToDB(sqlite3 *db, double lastModify);
+		void CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_insertion);
 
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)

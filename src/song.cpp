@@ -238,12 +238,15 @@ void Song::Load(const std::string path, std::string artist_splitters) {
 	LoadDetails(artist_splitters);
 }
 
-void Song::CommitToDB(sqlite3 *db, double lastModify) {
+void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_insertion) {
 	if (_fromDB)
 		return;
 
-	sqlite3_stmt *stmt = prepare_song_insertion(db, false);
+	int is_cached = !!song_insertion;
+	sqlite3_stmt *stmt = is_cached ? song_insertion : prepare_song_insertion(db, false);
 	int sqret = 0;
+	if (sqlite3_reset(stmt) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
 
 	TEXTBIND(1, _path);
 	TEXTBIND(2, _title);
@@ -273,7 +276,8 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);
 
-	sqlite3_finalize(stmt);
+	if (!is_cached)
+		sqlite3_finalize(stmt);
 }
 
 SndfileHandle Song::Open() {
@@ -326,7 +330,7 @@ void Library::RefreshPath(std::string path, bool ignore_bad_extensions) {
 		);
 		if (!song.is_loaded())
 			continue;
-		song.CommitToDB(_db, modified);
+		song.CommitToDB(_db, modified, _song_insertion);
 
 		auto known_index = _known_song_paths.find(real_path);
 		if (known_index == _known_song_paths.end()) {

@@ -243,10 +243,8 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 			shout_sync(_icy);
 			break;
 		}
-		using namespace std::chrono_literals;
-
 		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;
-		std::this_thread::sleep_for(50ms);
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		Reconnect();
 		// FIXME not signalling a refresh to sndfile writer
 		// can cause raw data with no format details to be sent aka garbage
@@ -303,7 +301,7 @@ int Daemon::ServerLoop() {
 	long frame_adjustment = 0;
 	std::random_device dev;
 	std::mt19937 _randeng(dev());
-	std::uniform_real_distribution<> ditherer(-0.001, 0.001);
+	std::uniform_real_distribution<> ditherer(-0.0003, 0.0003);
 
 	int rate_error;
 	SRC_STATE *rate_engine;
@@ -430,6 +428,7 @@ int Daemon::ServerLoop() {
 			}
 			output_buffer = buffer.data();
 			output_length = ret;
+			_current_pos += (double)ret / reader.samplerate();
 			if (rate_engine) {
 				// oh no
 				for (long n = 0; n < buffer.size(); n++)
@@ -452,7 +451,6 @@ int Daemon::ServerLoop() {
 					std::cerr << "[err] Failed to process audio via libsamplerate, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
 				}
 			}
-			_current_pos += (double)ret / reader.samplerate();
 		}
 		sf_count_t offset = 0;
 		sf_count_t remaining = output_length;

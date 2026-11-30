@@ -76,15 +76,16 @@ Daemon::Daemon(std::string config_path) :
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
-	_user = OPTSET(jsonfile.count("user") > 0, jsonfile["user"]);
-	_http_port = OPTSET(jsonfile.count("http_port") > 0, jsonfile["http_port"]);
+#define GETJSONOPT(x) OPTSET(jsonfile.count(x) > 0, jsonfile[x])
+	_user = GETJSONOPT("user");
+	_http_port = GETJSONOPT("http_port");
 	_pass = jsonfile["pass"];
 	_path = jsonfile["path"];
 	_stream_name = jsonfile["stream_name"];
-	_stream_desc = OPTSET(jsonfile.count("stream_desc") > 0, jsonfile["stream_desc"]);
-	_stream_url = OPTSET(jsonfile.count("stream_url") > 0, jsonfile["stream_url"]);
-	_stream_genre = OPTSET(jsonfile.count("stream_genre") > 0, jsonfile["stream_genre"]);
-	_stream_lang = OPTSET(jsonfile.count("stream_lang") > 0, jsonfile["stream_lang"]);
+	_stream_desc = GETJSONOPT("stream_desc");
+	_stream_url = GETJSONOPT("stream_url");
+	_stream_genre = GETJSONOPT("stream_genre");
+	_stream_lang = GETJSONOPT("stream_lang");
 	_stream_rate = jsonfile.count("stream_rate") ? jsonfile.count("stream_rate") : 48000;
 	if (_stream_rate < 1200)
 		throw "Denying improper stream sample rate!";
@@ -444,7 +445,7 @@ int Daemon::ServerLoop() {
 						buffer[n] = (double)rate_output[n];
 					output_length = sampdata.output_frames_gen;
 				} else {
-					std::cerr << "[err] Failed to process audio via libsampledata, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
+					std::cerr << "[err] Failed to process audio via libsamplerate, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
 				}
 			}
 			_current_pos += (double)ret / reader.samplerate();

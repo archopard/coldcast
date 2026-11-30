@@ -142,13 +142,15 @@ void Song::LoadDetails() {
 		throw sqlite3_errmsg(db)
 
 void Song::LoadDetailsFromDB(
+	sqlite3 *db,
 	sqlite3_stmt *song_existence_check,
 	double modify_check
 ) {
 	_is_loaded = false;
 	_fromDB = false;
 
-	sqlite3_stmt *stmt = song_existence_check;
+	int is_cached = !!song_existence_check;
+	sqlite3_stmt *stmt = is_cached ? song_existence_check : prepare_song_existence_check(db, false);
 	int sqret = 0;
 	if (sqlite3_reset(stmt) != SQLITE_OK)
 		throw sqlite3_errmsg(db);
@@ -180,9 +182,14 @@ void Song::LoadDetailsFromDB(
 		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
+		if (!is_cached)
+			sqlite3_finalize(stmt);
 		return LoadDetails();
 	} else
 		throw sqlite3_errmsg(db);
+
+	if (!is_cached)
+		sqlite3_finalize(stmt);
 }
 
 Song::Song(const char *path, std::string artist_splitters) :
@@ -205,6 +212,7 @@ Song::Song(const std::string path, std::string artist_splitters) :
 
 Song::Song(
 	const char *path,
+	sqlite3 *db,
 	sqlite3_stmt *song_existence_check,
 	double cached_modify,
 	std::string artist_splitters
@@ -214,11 +222,12 @@ Song::Song(
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(song_existence_check, cached_modify);
+	LoadDetailsFromDB(db, song_existence_check, cached_modify);
 }
 
 Song::Song(
 	const std::string path,
+	sqlite3 *db,
 	sqlite3_stmt *song_existence_check,
 	double cached_modify,
 	std::string artist_splitters
@@ -228,7 +237,7 @@ Song::Song(
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(song_existence_check, cached_modify);
+	LoadDetailsFromDB(db, song_existence_check, cached_modify);
 }
 
 void Song::Load(const char *path) {
@@ -241,11 +250,12 @@ void Song::Load(const std::string path) {
 	LoadDetails();
 }
 
-void Song::CommitToDB(double lastModify, sqlite3_stmt *song_insertion) {
+void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_insertion) {
 	if (_fromDB)
 		return;
 
-	sqlite3_stmt *stmt = song_insertion;
+	int is_cached = !!song_insertion;
+	sqlite3_stmt *stmt = is_cached ? song_insertion : prepare_song_insertion(db, false);
 	int sqret = 0;
 	if (sqlite3_reset(stmt) != SQLITE_OK)
 		throw sqlite3_errmsg(db);
@@ -277,6 +287,9 @@ void Song::CommitToDB(double lastModify, sqlite3_stmt *song_insertion) {
 	}
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);
+
+	if (!is_cached)
+		sqlite3_finalize(stmt);
 }
 
 SndfileHandle Song::Open() {

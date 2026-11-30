@@ -27,14 +27,12 @@ class Song {
 		);
 		Song(
 			const char *path,
-			sqlite3 *db,
 			sqlite3_stmt *song_existence_check,
 			double cached_modify,
 			std::string artist_splitters = ",;&/"
 		);
 		Song(
 			const std::string path,
-			sqlite3 *db,
 			sqlite3_stmt *song_existence_check,
 			double cached_modify,
 			std::string artist_splitters = ",;&/"
@@ -44,7 +42,7 @@ class Song {
 
 		SndfileHandle Open();
 
-		void CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_insertion);
+		void CommitToDB(double lastModify, sqlite3_stmt *song_insertion);
 
 		PROTO(bool, is_loaded);
 		PROTO(std::string, path)

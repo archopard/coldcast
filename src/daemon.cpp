@@ -108,12 +108,15 @@ Daemon::Daemon(std::string config_path) :
 		_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 	}
 
-	_library = Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"));
+	std::cerr << "Scanning library..." << std::endl;
+	_library = new Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"));
+	std::cerr << "Config successfully parsed." << std::endl;
 }
 
 Daemon::~Daemon() {
 	std::cerr << "Destroying daemon..." << std::endl;
 	Stop();
+	delete _library;
 	sqlite3_close_v2(_db);
 }
 
@@ -320,8 +323,8 @@ int Daemon::ServerLoop() {
 				src_delete(rate_engine);
 			}
 			while (true) {
-				currentSong = _library.GetRandomSongIndex();
-				song = _library.songs()[currentSong];
+				currentSong = _library->GetRandomSongIndex();
+				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();
 				} catch (...) {

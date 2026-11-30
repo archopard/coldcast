@@ -41,7 +41,7 @@ class Daemon {
 		PROTO(int, is_running);
 		PROTO(int, is_paused);
 
-		PROTO(Library, library);
+		PROTO(Library*, library);
 		PROTO(bool, respect_real_start_ends);
 		PROTO(bool, respect_main_start_ends);
 
@@ -77,7 +77,7 @@ class Daemon {
 		int _is_running;
 		int _is_paused;
 
-		Library _library;
+		Library *_library;
 		bool _respect_real_start_ends;
 		bool _respect_main_start_ends;
 

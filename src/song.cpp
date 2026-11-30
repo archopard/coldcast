@@ -399,6 +399,7 @@ Library::Library(std::vector<std::string> paths, sqlite3 *db, bool ignore_bad_ex
 		AddDirectory(path, ignore_bad_extensions);
 }
 Library::~Library() {
+	std::cerr << "Destroying library..." << std::endl;
 	if (_song_insertion)
 		sqlite3_finalize(_song_insertion);
 	if (_song_existence_check)

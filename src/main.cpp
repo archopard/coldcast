@@ -30,17 +30,17 @@ int main(int argc, char *argv[]) {
 		Daemon daemon(argparser.get("config"));
 		std::cout << "Please wait, scanning song directories first..." << std::endl;
 
-		Library library = daemon.library();
-		const std::vector<Song> &songs = library.songs();
+		Library *library = daemon.library();
+		const std::vector<Song> &songs = library->songs();
 		std::cout << "Loaded " << songs.size() << " songs." << std::endl;
 		if (argparser["--refresh"] == true)
 			return 0;
-		if (library.songs().size() < 1)
+		if (library->songs().size() < 1)
 			return 1;
 
 		std::cout << "Randomly selected first 10 tracks:" << std::endl;
 		for (int i = 1; i < 11; i++) {
-			std::cout << "#" << i << ": " << songs[library.GetRandomSongIndex()].path() << std::endl;
+			std::cout << "#" << i << ": " << songs[library->GetRandomSongIndex()].path() << std::endl;
 		}
 
 		int server_status = daemon.Start();

@@ -360,21 +360,27 @@ long Library::GetRandomSongIndex() {
 
 Library::Library() :
 	_db(nullptr),
-	_artist_splitters(",;&/")
+	_song_insertion(NULL),
+	_artist_splitters(",;&/"),
+	_song_existence_check(NULL)
 {
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 }
 Library::Library(sqlite3 *db) :
 	_db(db),
-	_artist_splitters(",;&/")
+	_artist_splitters(",;&/"),
+	_song_insertion(prepare_song_insertion(db, true)),
+	_song_existence_check(prepare_song_existence_check(db, true))
 {
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 }
 Library::Library(std::vector<std::string> paths, sqlite3 *db, bool ignore_bad_extensions, std::string artist_splitters) :
 	_db(db),
-	_artist_splitters(artist_splitters)
+	_artist_splitters(artist_splitters),
+	_song_insertion(prepare_song_insertion(db, true)),
+	_song_existence_check(prepare_song_existence_check(db, true))
 {
 	std::random_device dev;
 	_randeng = std::mt19937(dev());

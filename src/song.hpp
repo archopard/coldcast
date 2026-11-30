@@ -129,5 +129,7 @@ class Library {
 		sqlite3 *_db;
 
 		std::mt19937 _randeng;
+		sqlite3_stmt *_song_insertion;
+		sqlite3_stmt *_song_existence_check;
 };
 #endif

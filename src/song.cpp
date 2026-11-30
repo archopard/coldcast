@@ -356,6 +356,10 @@ void Library::AddDirectory(std::string path, bool ignore_bad_extensions, bool fo
 	_paths.push_back(path);
 	RefreshPath(path, ignore_bad_extensions, force_refresh);
 }
+void Library::AddDirectories(std::vector<std::string> paths, bool ignore_bad_extensions, bool force_refresh) {
+	for (auto s : paths)
+		AddDirectory(s, ignore_bad_extensions, force_refresh);
+}
 
 void Library::Refresh(bool force_refresh) {
 	for (auto path : _paths)
@@ -369,29 +373,8 @@ long Library::GetRandomSongIndex() {
 	return songselector(_randeng);
 }
 
-Library::Library() :
-	_db(nullptr),
-	_song_insertion(NULL),
-	_artist_splitters(",;&/"),
-	_song_existence_check(NULL)
-{
-	std::random_device dev;
-	_randeng = std::mt19937(dev());
-}
-Library::Library(sqlite3 *db) :
-	_db(db),
-	_artist_splitters(",;&/"),
-	_song_insertion(prepare_song_insertion(db, true)),
-	_song_existence_check(prepare_song_existence_check(db, true))
-{
-	std::random_device dev;
-	_randeng = std::mt19937(dev());
-}
 Library::Library(
-	std::vector<std::string> paths,
-	sqlite3 *db,
-	bool ignore_bad_extensions,
-	bool force_refresh,
+	sqlite3 *db
 	std::string artist_splitters
 ) :
 	_db(db),
@@ -401,8 +384,6 @@ Library::Library(
 {
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
-	for (auto path : paths)
-		AddDirectory(path, ignore_bad_extensions, force_refresh);
 }
 Library::~Library() {
 	std::cerr << "Destroying library..." << std::endl;

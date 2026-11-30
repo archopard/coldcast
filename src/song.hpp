@@ -101,17 +101,17 @@ class Song {
 
 class Library {
 	public:
-		Library();
-		Library(sqlite3 *db);
 		Library(
-			std::vector<std::string> paths,
-			sqlite3 *dbhand,
-			bool ignore_bad_extensions = true,
-			bool force_refresh = false,
+			sqlite3 *db,
 			std::string artist_splitters = ",;&/"
 		);
 		~Library();
 
+		void AddDirectories(
+			std::vector<std::string> paths,
+			bool ignore_bad_extensions = true,
+			bool force_refresh = false
+		);
 		void AddDirectory(
 			std::string dir,
 			bool ignore_bad_extensions = true,

@@ -109,7 +109,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	}
 
 	std::cerr << "Scanning library..." << std::endl;
-	_library = new Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
+	_library = new Library(_db);
+	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 	std::cerr << "Config successfully parsed." << std::endl;
 }
 

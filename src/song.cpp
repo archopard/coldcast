@@ -43,6 +43,61 @@ std::string emptyelse(std::string str, std::string fallback) {
 	return str;
 }
 
+sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
+	sqlite3_stmt *stmt = NULL;
+	int sqret = sqlite3_prepare_v3(
+		db,
+		"INSERT INTO song "
+		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify, origArtists, commaSepArtists) "
+		"VALUES "
+		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?,          ?,            ?) "
+		"ON CONFLICT(path) DO UPDATE SET "
+		" title     =excluded.title     , "
+		" artists   =excluded.artists   , "
+		" origArtists=excluded.origArtists, "
+		" commaSepArtists=excluded.commaSepArtists, "
+		" album     =excluded.album     , "
+		" track     =excluded.track     , "
+		" year      =excluded.year      , "
+		" duration  =excluded.duration  , "
+		" bitrate   =excluded.bitrate   , "
+		" sampleRate=excluded.sampleRate, "
+		" channels  =excluded.channels  , "
+		" lastModify=excluded.lastModify  "
+		"RETURNING "
+		" mainStart, realStart, mainEnd, realEnd",
+		-1,
+		will_be_persistent ? SQLITE_PREPARE_PERSISTENT : 0,
+		&stmt,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+	return stmt;
+}
+
+sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent) {
+	sqlite3_stmt *stmt = NULL;
+	int sqret = sqlite3_prepare_v3(
+		db,
+		"SELECT "
+		" duration, bitrate, sampleRate, channels,"
+		" title, artists, album, track, year, "
+		" mainStart, realStart, mainEnd, realEnd, "
+		" origArtists, commaSepArtists "
+		"FROM song "
+		"WHERE "
+		" path = ? AND lastModify = ?",
+		-1,
+		will_be_persistent ? SQLITE_PREPARE_PERSISTENT : 0,
+		&stmt,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+	return stmt;
+}
+
 void Song::LoadDetails(std::string artist_splitters) {
 	_is_loaded = false;
 	_fromDB = false;
@@ -94,24 +149,8 @@ void Song::LoadDetailsFromDB(
 	_is_loaded = false;
 	_fromDB = false;
 
-	sqlite3_stmt *stmt = NULL;
-	int sqret = sqlite3_prepare_v3(
-		db,
-		"SELECT "
-		" duration, bitrate, sampleRate, channels,"
-		" title, artists, album, track, year, "
-		" mainStart, realStart, mainEnd, realEnd, "
-		" origArtists, commaSepArtists "
-		"FROM song "
-		"WHERE "
-		" path = ? AND lastModify = ?",
-		-1,
-		0,
-		&stmt,
-		NULL
-	);
-	if (sqret != SQLITE_OK)
-		throw sqlite3_errmsg(db);
+	sqlite3_stmt *stmt = prepare_song_existence_check(db, false);
+	int sqret = 0;
 	TEXTBIND(1, _path);
 	if (sqlite3_bind_double(stmt, 2, modify_check) != SQLITE_OK)
 		throw sqlite3_errmsg(db);
@@ -205,35 +244,8 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 	if (_fromDB)
 		return;
 
-	sqlite3_stmt *stmt = NULL;
-	int sqret = sqlite3_prepare_v3(
-		db,
-		"INSERT INTO song "
-		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify, origArtists, commaSepArtists) "
-		"VALUES "
-		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?,          ?,            ?) "
-		"ON CONFLICT(path) DO UPDATE SET "
-		" title     =excluded.title     , "
-		" artists   =excluded.artists   , "
-		" origArtists=excluded.origArtists, "
-		" commaSepArtists=excluded.commaSepArtists, "
-		" album     =excluded.album     , "
-		" track     =excluded.track     , "
-		" year      =excluded.year      , "
-		" duration  =excluded.duration  , "
-		" bitrate   =excluded.bitrate   , "
-		" sampleRate=excluded.sampleRate, "
-		" channels  =excluded.channels  , "
-		" lastModify=excluded.lastModify  "
-		"RETURNING "
-		" mainStart, realStart, mainEnd, realEnd",
-		-1,
-		0,
-		&stmt,
-		NULL
-	);
-	if (sqret != SQLITE_OK)
-		throw sqlite3_errmsg(db);
+	sqlite3_stmt *stmt = prepare_song_insertion(db, false);
+	int sqret = 0;
 
 	TEXTBIND(1, _path);
 	TEXTBIND(2, _title);

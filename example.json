@@ -1,0 +1,14 @@
+{
+	"libraries": [
+		"/var/lib/music"
+	],
+	"database": "/var/lib/coldcast.db",
+	"host": "127.0.0.1",
+	"port": 8000,
+	"pass": "hackme",
+	"path": "/example.ogg",
+	"stream_name": "my coldcast stream",
+	"stream_fmt": "vorbis",
+	"stream_lang": "en-US",
+	"http_port": 8001
+}

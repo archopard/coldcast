@@ -302,7 +302,7 @@ int check_if_bad(std::filesystem::path path) {
 	return 1;
 }
 
-void Library::RefreshPath(std::string path, bool ignore_bad_extensions) {
+void Library::RefreshPath(std::string path, bool ignore_bad_extensions, bool force_refresh) {
 	const std::filesystem::path libpath{path};
 	if (!libpath.is_absolute()) {
 		std::cerr << "[warn] Ignoring non-absolute path: " << path << std::endl;
@@ -335,7 +335,7 @@ void Library::RefreshPath(std::string path, bool ignore_bad_extensions) {
 			real_path,
 			_db,
 			_song_existence_check,
-			modified,
+			force_refresh ? -2.0 : modified,
 			_artist_splitters
 		);
 		if (!song.is_loaded())
@@ -352,14 +352,14 @@ void Library::RefreshPath(std::string path, bool ignore_bad_extensions) {
 	}
 }
 
-void Library::AddDirectory(std::string path, bool ignore_bad_extensions) {
+void Library::AddDirectory(std::string path, bool ignore_bad_extensions, bool force_refresh) {
 	_paths.push_back(path);
-	RefreshPath(path, ignore_bad_extensions);
+	RefreshPath(path, ignore_bad_extensions, force_refresh);
 }
 
-void Library::Refresh() {
+void Library::Refresh(bool force_refresh) {
 	for (auto path : _paths)
-		RefreshPath(path);
+		RefreshPath(path, true, force_refresh);
 }
 
 long Library::GetRandomSongIndex() {
@@ -387,7 +387,13 @@ Library::Library(sqlite3 *db) :
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 }
-Library::Library(std::vector<std::string> paths, sqlite3 *db, bool ignore_bad_extensions, std::string artist_splitters) :
+Library::Library(
+	std::vector<std::string> paths,
+	sqlite3 *db,
+	bool ignore_bad_extensions,
+	bool force_refresh,
+	std::string artist_splitters
+) :
 	_db(db),
 	_artist_splitters(artist_splitters),
 	_song_insertion(prepare_song_insertion(db, true)),
@@ -396,7 +402,7 @@ Library::Library(std::vector<std::string> paths, sqlite3 *db, bool ignore_bad_ex
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 	for (auto path : paths)
-		AddDirectory(path, ignore_bad_extensions);
+		AddDirectory(path, ignore_bad_extensions, force_refresh);
 }
 Library::~Library() {
 	std::cerr << "Destroying library..." << std::endl;

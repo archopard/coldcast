@@ -107,19 +107,22 @@ class Library {
 			std::vector<std::string> paths,
 			sqlite3 *dbhand,
 			bool ignore_bad_extensions = true,
+			bool force_refresh = false,
 			std::string artist_splitters = ",;&/"
 		);
 		~Library();
 
 		void AddDirectory(
 			std::string dir,
-			bool ignore_bad_extensions = true
+			bool ignore_bad_extensions = true,
+			bool force_refresh = false
 		);
 		void RefreshPath(
 			std::string dir,
-			bool ignore_bad_extensions = true
+			bool ignore_bad_extensions = true,
+			bool force_refresh = false
 		);
-		void Refresh();
+		void Refresh(bool force_refresh = false);
 		long GetRandomSongIndex();
 
 		VPROTO(std::string, paths);

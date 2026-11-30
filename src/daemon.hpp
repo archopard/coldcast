@@ -21,8 +21,8 @@ enum StreamFormat {
 
 class Daemon {
 	public:
-		Daemon() : _is_running(0) {}
-		Daemon(std::string config_path);
+		Daemon() : _icy(nullptr), _is_paused(0), _http_thread(std::nullopt), _is_running(0) {}
+		Daemon(std::string config_path, bool force_refresh = false);
 		~Daemon();
 
 		int Reconnect();

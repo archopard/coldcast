@@ -28,7 +28,7 @@ void sighand(int signum) {
 	}
 }
 
-Daemon::Daemon(std::string config_path) :
+Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_http_thread(std::nullopt),
 	// _http_server_stop(std::nullopt),
 	_icy(nullptr),
@@ -109,7 +109,7 @@ Daemon::Daemon(std::string config_path) :
 	}
 
 	std::cerr << "Scanning library..." << std::endl;
-	_library = new Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"));
+	_library = new Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 	std::cerr << "Config successfully parsed." << std::endl;
 }
 

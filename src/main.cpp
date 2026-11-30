@@ -16,7 +16,9 @@ int main(int argc, char *argv[]) {
 		.required()
 		.help("specify the config file to load");
 	argparser.add_argument("-r", "--refresh").flag()
-		.help("just exit after refreshing the database");
+		.help("just exit after refreshing the database (quick)");
+	argparser.add_argument("-R", "--full-refresh").flag()
+		.help("just exit after refreshing the database (complete)");
 
 	try {
 		argparser.parse_args(argc, argv);
@@ -27,13 +29,13 @@ int main(int argc, char *argv[]) {
 	}
 
 	try {
-		Daemon daemon(argparser.get("config"));
+		Daemon daemon(argparser.get("config"), argparser["--full-refresh"] == true);
 		std::cout << "Please wait, scanning song directories first..." << std::endl;
 
 		Library *library = daemon.library();
 		const std::vector<Song> &songs = library->songs();
 		std::cout << "Loaded " << songs.size() << " songs." << std::endl;
-		if (argparser["--refresh"] == true)
+		if (argparser["--refresh"] == true || argparser["--full-refresh"] == true)
 			return 0;
 		if (library->songs().size() < 1)
 			return 1;

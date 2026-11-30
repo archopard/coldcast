@@ -178,14 +178,12 @@ void Song::LoadDetailsFromDB(
 		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
-		if (sqlite3_finalize(stmt) != SQLITE_OK)
-			throw sqlite3_errmsg(db);
+		sqlite3_finalize(stmt);
 		return LoadDetails(artist_splitters);
 	} else
 		throw sqlite3_errmsg(db);
 
-	if (sqlite3_finalize(stmt) != SQLITE_OK)
-		throw sqlite3_errmsg(db);
+	sqlite3_finalize(stmt);
 }
 
 Song::Song(const char *path, std::string artist_splitters) :
@@ -275,8 +273,7 @@ void Song::CommitToDB(sqlite3 *db, double lastModify) {
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);
 
-	if (sqlite3_finalize(stmt) != SQLITE_OK)
-		throw sqlite3_errmsg(db);
+	sqlite3_finalize(stmt);
 }
 
 SndfileHandle Song::Open() {
@@ -386,4 +383,10 @@ Library::Library(std::vector<std::string> paths, sqlite3 *db, bool ignore_bad_ex
 	_randeng = std::mt19937(dev());
 	for (auto path : paths)
 		AddDirectory(path, ignore_bad_extensions);
+}
+Library::~Library() {
+	if (_song_insertion)
+		sqlite3_finalize(_song_insertion);
+	if (_song_existence_check)
+		sqlite3_finalize(_song_existence_check);
 }

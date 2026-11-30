@@ -106,6 +106,8 @@ class Library {
 			bool ignore_bad_extensions = true,
 			std::string artist_splitters = ",;&/"
 		);
+		~Library();
+
 		void AddDirectory(
 			std::string dir,
 			bool ignore_bad_extensions = true

@@ -144,13 +144,18 @@ void Song::LoadDetails(std::string artist_splitters) {
 void Song::LoadDetailsFromDB(
 	std::string artist_splitters,
 	sqlite3 *db,
+	sqlite3_stmt *song_existence_check,
 	double modify_check
 ) {
 	_is_loaded = false;
 	_fromDB = false;
 
-	sqlite3_stmt *stmt = prepare_song_existence_check(db, false);
+	int is_cached = !!song_existence_check;
+	sqlite3_stmt *stmt = is_cached ? song_existence_check : prepare_song_existence_check(db, false);
 	int sqret = 0;
+	if (sqlite3_reset(stmt) != SQLITE_OK)
+		throw sqlite3_errmsg(db);
+
 	TEXTBIND(1, _path);
 	if (sqlite3_bind_double(stmt, 2, modify_check) != SQLITE_OK)
 		throw sqlite3_errmsg(db);
@@ -178,12 +183,14 @@ void Song::LoadDetailsFromDB(
 		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
-		sqlite3_finalize(stmt);
+		if (!is_cached)
+			sqlite3_finalize(stmt);
 		return LoadDetails(artist_splitters);
 	} else
 		throw sqlite3_errmsg(db);
 
-	sqlite3_finalize(stmt);
+	if (!is_cached)
+		sqlite3_finalize(stmt);
 }
 
 Song::Song(const char *path, std::string artist_splitters) :
@@ -205,6 +212,7 @@ Song::Song(const std::string path, std::string artist_splitters) :
 Song::Song(
 	const char *path,
 	sqlite3 *db,
+	sqlite3_stmt *song_existence_check,
 	double cached_modify,
 	std::string artist_splitters
 ) :
@@ -212,12 +220,13 @@ Song::Song(
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(artist_splitters, db, cached_modify);
+	LoadDetailsFromDB(artist_splitters, db, song_existence_check, cached_modify);
 }
 
 Song::Song(
 	const std::string path,
 	sqlite3 *db,
+	sqlite3_stmt *song_existence_check,
 	double cached_modify,
 	std::string artist_splitters
 ) :
@@ -225,7 +234,7 @@ Song::Song(
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(artist_splitters, db, cached_modify);
+	LoadDetailsFromDB(artist_splitters, db, song_existence_check, cached_modify);
 }
 
 void Song::Load(const char *path, std::string artist_splitters) {
@@ -325,6 +334,7 @@ void Library::RefreshPath(std::string path, bool ignore_bad_extensions) {
 		Song song(
 			real_path,
 			_db,
+			_song_existence_check,
 			modified,
 			_artist_splitters
 		);
@@ -393,4 +403,6 @@ Library::~Library() {
 		sqlite3_finalize(_song_insertion);
 	if (_song_existence_check)
 		sqlite3_finalize(_song_existence_check);
+	_song_insertion = NULL;
+	_song_existence_check = NULL;
 }

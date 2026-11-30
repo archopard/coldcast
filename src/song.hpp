@@ -26,12 +26,14 @@ class Song {
 		Song(
 			const char *path,
 			sqlite3 *db,
+			sqlite3_stmt *song_existence_check,
 			double cached_modify,
 			std::string artist_splitters = ",;&/"
 		);
 		Song(
 			const std::string path,
 			sqlite3 *db,
+			sqlite3_stmt *song_existence_check,
 			double cached_modify,
 			std::string artist_splitters = ",;&/"
 		);
@@ -92,6 +94,7 @@ class Song {
 		void LoadDetailsFromDB(
 			std::string artist_splitters,
 			sqlite3 *db,
+			sqlite3_stmt *song_existence_check,
 			double modify_check
 		);
 };

@@ -100,9 +100,20 @@ class Library {
 	public:
 		Library();
 		Library(sqlite3 *db);
-		Library(std::vector<std::string> paths, sqlite3 *dbhand, std::string artist_splitters = ",;&/");
-		void AddDirectory(std::string);
-		void RefreshPath(std::string);
+		Library(
+			std::vector<std::string> paths,
+			sqlite3 *dbhand,
+			bool ignore_bad_extensions = true,
+			std::string artist_splitters = ",;&/"
+		);
+		void AddDirectory(
+			std::string dir,
+			bool ignore_bad_extensions = true
+		);
+		void RefreshPath(
+			std::string dir,
+			bool ignore_bad_extensions = true
+		);
 		void Refresh();
 		long GetRandomSongIndex();
 

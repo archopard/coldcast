@@ -71,12 +71,13 @@ Daemon::Daemon(std::string config_path) :
 	if (sqret != SQLITE_OK)
 		throw sqerr;
 
-	_respect_main_start_ends = jsonfile.count("respect_main_start_ends") ? !!jsonfile["respect_main_start_ends"] : false;
-	_respect_real_start_ends = jsonfile.count("respect_real_start_ends") ? !!jsonfile["respect_real_start_ends"] : false;
+#define GETJSONOPT(x) OPTSET(jsonfile.count(x) > 0, jsonfile[x])
+#define GETJSONOPTBOOL(x) (jsonfile.count(x) ? !!jsonfile[x] : false)
+	_respect_main_start_ends = GETJSONOPTBOOL("respect_main_start_ends");
+	_respect_real_start_ends = GETJSONOPTBOOL("respect_real_start_ends");
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
-#define GETJSONOPT(x) OPTSET(jsonfile.count(x) > 0, jsonfile[x])
 	_user = GETJSONOPT("user");
 	_http_port = GETJSONOPT("http_port");
 	_pass = jsonfile["pass"];
@@ -107,7 +108,7 @@ Daemon::Daemon(std::string config_path) :
 		_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 	}
 
-	_library = Library(jsonfile["libraries"], _db);
+	_library = Library(jsonfile["libraries"], _db, !GETJSONOPTBOOL("accept_bad_extensions"));
 }
 
 Daemon::~Daemon() {

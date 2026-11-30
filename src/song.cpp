@@ -374,7 +374,7 @@ long Library::GetRandomSongIndex() {
 }
 
 Library::Library(
-	sqlite3 *db
+	sqlite3 *db,
 	std::string artist_splitters
 ) :
 	_db(db),

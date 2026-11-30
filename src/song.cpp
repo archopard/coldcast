@@ -98,7 +98,7 @@ sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent)
 	return stmt;
 }
 
-void Song::LoadDetails(std::string artist_splitters) {
+void Song::LoadDetails() {
 	_is_loaded = false;
 	_fromDB = false;
 
@@ -121,7 +121,7 @@ void Song::LoadDetails(std::string artist_splitters) {
 	TagLib::Tag* tag = fileref.tag();
 
 	_origArtists = emptyelse(tag->artist().to8Bit(true), "[no artist]");
-	_artists = split_by_char(_origArtists, artist_splitters);
+	_artists = split_by_char(_origArtists, _artist_splitters);
 	for (auto s : _artists)
 		_commaSepArtists += s + ", ";
 	_commaSepArtists.erase(_commaSepArtists.end() - 2, _commaSepArtists.end());
@@ -142,7 +142,6 @@ void Song::LoadDetails(std::string artist_splitters) {
 		throw sqlite3_errmsg(db)
 
 void Song::LoadDetailsFromDB(
-	std::string artist_splitters,
 	sqlite3 *db,
 	sqlite3_stmt *song_existence_check,
 	double modify_check
@@ -185,7 +184,7 @@ void Song::LoadDetailsFromDB(
 	} else if (sqret == SQLITE_DONE) {
 		if (!is_cached)
 			sqlite3_finalize(stmt);
-		return LoadDetails(artist_splitters);
+		return LoadDetails();
 	} else
 		throw sqlite3_errmsg(db);
 
@@ -194,19 +193,21 @@ void Song::LoadDetailsFromDB(
 }
 
 Song::Song(const char *path, std::string artist_splitters) :
+	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetails(artist_splitters);
+	LoadDetails();
 }
 
 Song::Song(const std::string path, std::string artist_splitters) :
+	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetails(artist_splitters);
+	LoadDetails();
 }
 
 Song::Song(
@@ -216,11 +217,12 @@ Song::Song(
 	double cached_modify,
 	std::string artist_splitters
 ) :
+	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(artist_splitters, db, song_existence_check, cached_modify);
+	LoadDetailsFromDB(db, song_existence_check, cached_modify);
 }
 
 Song::Song(
@@ -230,21 +232,22 @@ Song::Song(
 	double cached_modify,
 	std::string artist_splitters
 ) :
+	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
 	_is_loaded(false)
 {
-	LoadDetailsFromDB(artist_splitters, db, song_existence_check, cached_modify);
+	LoadDetailsFromDB(db, song_existence_check, cached_modify);
 }
 
-void Song::Load(const char *path, std::string artist_splitters) {
+void Song::Load(const char *path) {
 	_path = std::string(path);
-	LoadDetails(artist_splitters);
+	LoadDetails();
 }
 
-void Song::Load(const std::string path, std::string artist_splitters) {
+void Song::Load(const std::string path) {
 	_path = path;
-	LoadDetails(artist_splitters);
+	LoadDetails();
 }
 
 void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_insertion) {

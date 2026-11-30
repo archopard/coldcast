@@ -14,7 +14,9 @@
 
 class Song {
 	public:
-		Song() : _is_loaded(false) {}
+		Song() :
+			_is_loaded(false),
+			_artist_splitters(",;&/") {}
 		Song(
 			const char *path,
 			std::string artist_splitters = ",;&/"
@@ -37,8 +39,8 @@ class Song {
 			double cached_modify,
 			std::string artist_splitters = ",;&/"
 		);
-		void Load(const char *path, std::string artist_splitters = ",;&/");
-		void Load(const std::string path, std::string artist_splitters = ",;&/");
+		void Load(const char *path);
+		void Load(const std::string path);
 
 		SndfileHandle Open();
 
@@ -90,9 +92,9 @@ class Song {
 
 		bool _fromDB;
 
-		void LoadDetails(std::string artist_splitters);
+		std::string _artist_splitters;
+		void LoadDetails();
 		void LoadDetailsFromDB(
-			std::string artist_splitters,
 			sqlite3 *db,
 			sqlite3_stmt *song_existence_check,
 			double modify_check

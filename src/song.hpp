@@ -105,6 +105,7 @@ class Library {
 	public:
 		Library(
 			sqlite3 *db,
+			std::vector<std::string> excluded_paths,
 			std::string artist_splitters = ",;&/"
 		);
 		~Library();
@@ -127,12 +128,14 @@ class Library {
 		void Refresh(bool force_refresh = false);
 		long GetRandomSongIndex();
 
+		VPROTO(std::string, excluded_paths);
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
 
 	private:
 		std::string _artist_splitters;
 		std::vector<std::string> _paths;
+		std::vector<std::string> _excluded_paths;
 		std::vector<Song> _songs;
 		std::unordered_map<std::string, long> _known_song_paths;
 

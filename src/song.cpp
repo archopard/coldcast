@@ -378,6 +378,7 @@ long Library::GetRandomSongIndex() {
 
 Library::Library(
 	sqlite3 *db,
+	std::vector<std::string> excluded_paths,
 	std::string artist_splitters
 ) :
 	_db(db),
@@ -385,6 +386,8 @@ Library::Library(
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))
 {
+	for (auto s : excluded_paths)
+		_excluded_paths.push_back(std::filesystem::canonical(std::filesystem::path{s}));
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 }

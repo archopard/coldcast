@@ -290,6 +290,7 @@ int Daemon::ServerLoop() {
 		.tell = _tell,
 	};
 
+	double remainingRuntime = -1.0;
 	long currentSong = -1;
 	Song song;
 	SndfileHandle reader;
@@ -337,6 +338,7 @@ int Daemon::ServerLoop() {
 			}
 			_current_song = &song;
 			_current_pos = 0.0;
+			remainingRuntime = -1.0;
 			available_frames = buffer.size() / reader.channels();
 			source_sample_rate = reader.samplerate();
 			target_sample_rate = _target_sample_rate;
@@ -395,6 +397,11 @@ int Daemon::ServerLoop() {
 			}
 			if (currentSong == -1)
 				continue;
+			if (_respect_main_start_ends && song.mainEnd() > 0.0) {
+				remainingRuntime = song.mainEnd() - _current_pos;
+			} else if (_respect_real_start_ends && song.realEnd() > 0.0) {
+				remainingRuntime = song.realEnd() - _current_pos;
+			}
 
 			std::cout << "Now streaming: ";
 			if (song.title() == "[no title]") {
@@ -409,6 +416,7 @@ int Daemon::ServerLoop() {
 		sf_count_t ret;
 		double *output_buffer;
 		long output_length;
+		bool haltPostSend = false;
 		if (_is_paused) {
 			// fill the buffer with zeroes
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
@@ -418,19 +426,26 @@ int Daemon::ServerLoop() {
 			output_buffer = buffer.data();
 			output_length = ret;
 		} else {
-			ret = reader.readf(buffer.data(), available_frames - frame_adjustment);
+			long framesToRead = available_frames - frame_adjustment;
+			double secondsToRead = (double)framesToRead / reader.samplerate();
+			if (remainingRuntime > -1.0 && secondsToRead > remainingRuntime) {
+				haltPostSend = true;
+				framesToRead = (remainingRuntime * reader.samplerate());
+			}
+			ret = reader.readf(buffer.data(), framesToRead);
 			if (ret < 1) {
 				currentSong = -1;
 				continue;
 			}
+			output_buffer = buffer.data();
+			output_length = ret;
+			_current_pos += (double)ret / reader.samplerate();
+			remainingRuntime -= (double)ret / reader.samplerate();
 			for (long i = 0; i < ret * reader.channels(); i++) {
 				if (i >= 0.990f || i <= -0.990f)
 					continue;
 				buffer[i] += ditherer(_randeng);
 			}
-			output_buffer = buffer.data();
-			output_length = ret;
-			_current_pos += (double)ret / reader.samplerate();
 			if (rate_engine) {
 				// oh no
 				for (long n = 0; n < buffer.size(); n++)
@@ -464,6 +479,9 @@ int Daemon::ServerLoop() {
 			}
 			offset += ret;
 			remaining -= ret;
+		}
+		if (haltPostSend) {
+			currentSong = -1;
 		}
 	}
 

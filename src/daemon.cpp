@@ -334,7 +334,7 @@ int Daemon::ServerLoop() {
 			}
 			_current_song = &song;
 			_current_pos = 0.0;
-			available_frames = 16384 / reader.channels();
+			available_frames = buffer.size() / reader.channels();
 			source_sample_rate = reader.samplerate();
 			target_sample_rate = _target_sample_rate;
 			rate_engine = NULL;

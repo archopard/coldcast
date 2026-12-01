@@ -323,7 +323,14 @@ void Library::RefreshPath(std::string path, bool ignore_bad_extensions, bool for
 			std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
 			continue;
 		}
-		if (ignore_bad_extensions && check_if_bad(real_path))
+		bool found_exclusion = false;
+		for (auto excl : _excluded_paths) {
+			if (real_path.string().find(excl) == 0) {
+				found_exclusion = true;
+				break;
+			}
+		}
+		if (found_exclusion || (ignore_bad_extensions && check_if_bad(real_path)))
 			continue;
 
 		// file_time_type is inconsistent with c++17 and i don't wanna require
@@ -386,8 +393,10 @@ Library::Library(
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))
 {
-	for (auto s : excluded_paths)
-		_excluded_paths.push_back(std::filesystem::canonical(std::filesystem::path{s}));
+	for (auto s : excluded_paths) {
+		std::string finalpath = std::filesystem::canonical(std::filesystem::path{s});
+		_excluded_paths.push_back(finalpath + "/");
+	}
 	std::random_device dev;
 	_randeng = std::mt19937(dev());
 }

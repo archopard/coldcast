@@ -387,6 +387,7 @@ int Daemon::ServerLoop() {
 					currentSong = -1;
 					break;
 				}
+				_current_pos += (double)ret / reader.samplerate();
 				framesToSkip -= ret;
 			}
 			if (currentSong == -1)

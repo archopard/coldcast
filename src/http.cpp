@@ -65,6 +65,11 @@ void Daemon::HTTPServerLoop() {
 		args["track"] = current_song->track();
 		args["position"] = _current_pos;
 		args["duration"] = current_song->duration();
+		args["proto"] = "http"; // FIXME support https streaming
+		args["port"] = _port;
+		args["host"] = _host;
+		args["stream_path"] = _path;
+		args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
 		std::string contents = httpenv.render(index_page, args);
 		res.set_content(contents, "text/html");
 	});

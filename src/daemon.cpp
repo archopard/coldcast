@@ -399,10 +399,7 @@ int Daemon::ServerLoop() {
 			} else {
 				nlohmann::json title = song.title();
 				nlohmann::json album = song.album();
-				std::cout << title.dump() << " by ";
-				for (auto s : song.artists())
-					std::cout << s << ", ";
-				std::cout << "from " << album.dump();
+				std::cout << title.dump() << " by " << song.commaSepArtists() << ", from " << album.dump();
 			}
 			std::cout << std::endl;
 		}

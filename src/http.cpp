@@ -2,6 +2,7 @@
 #include <inja/inja.hpp>
 
 #include "daemon.hpp"
+#include "html_default_pages.hpp"
 
 std::string httpEscape(std::string str) {
 	std::string newstr;
@@ -27,6 +28,8 @@ void Daemon::HTTPServerLoop() {
 	inja::Environment httpenv;
 	httpenv.set_html_autoescape(true);
 
+	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
+
 	srv.Get("/switch", [this](const httplib::Request& req, httplib::Response& res) {
 		SignalSwitch();
 		res.set_header("Location", "/?switchsignal=1");
@@ -43,7 +46,7 @@ void Daemon::HTTPServerLoop() {
 		SignalStop();
 		res.set_content("Server stop signalled.", "text/plain");
 	});
-	srv.Get("/", [this, &httpenv](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/", [this, &httpenv, &index_page](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {
 			status = "song switching is signalled. refresh to see any changes.";
@@ -62,35 +65,7 @@ void Daemon::HTTPServerLoop() {
 		args["track"] = current_song->track();
 		args["position"] = _current_pos;
 		args["duration"] = current_song->duration();
-		std::string contents = httpenv.render(
-			"<!DOCTYPE html>"
-			"<html lang=\"en\">"
-				"<head>"
-					"<title>coldcast page</title>"
-					"<meta charset=\"UTF-8\">"
-					"<meta http-equiv=\"refresh\" content=\"5; url=/\">"
-				"</head>"
-				"<body>"
-				"<h1>coldcast status page</h1>"
-				"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"
-				"<h3>now streaming: {{ path }}</h3>"
-				"<p>"
-					"stream paused: {{ is_paused }}<br>"
-					"title: {{ title }}<br>"
-					"artist: {{ artist }}<br>"
-					"album: {{ album }}<br>"
-					"track number: {{ track }}<br>"
-					"position: {{ round(position, 2) }} / {{ round(duration, 2) }}<br>"
-				"</p>"
-				"<p>"
-					"<a href=\"/switch\">click to signal song switching</a><br><br>"
-					"<a href=\"/pause\">click to signal stream pause toggling</a><br><br>"
-					"<a href=\"/stop\">click to signal server stop</a><br><br>"
-				"</p>"
-				"</body>"
-			"</html>",
-			args
-		);
+		std::string contents = httpenv.render(index_page, args);
 		res.set_content(contents, "text/html");
 	});
 

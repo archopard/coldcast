@@ -6,7 +6,7 @@
 #include "daemon.hpp"
 #include "song.hpp"
 
-#define VERSION "0.0.1"
+#define VERSION "0.0.2"
 
 int main(int argc, char *argv[]) {
 	shout_init();

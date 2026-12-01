@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(coldcast VERSION 0.0.1 LANGUAGES C CXX)
+project(coldcast VERSION 0.0.2 LANGUAGES C CXX)
 
 
 find_package(nlohmann_json 3.12.0 REQUIRED)

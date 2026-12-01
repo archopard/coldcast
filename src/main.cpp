@@ -40,11 +40,6 @@ int main(int argc, char *argv[]) {
 		if (library->songs().size() < 1)
 			return 1;
 
-		std::cout << "Randomly selected first 10 tracks:" << std::endl;
-		for (int i = 1; i < 11; i++) {
-			std::cout << "#" << i << ": " << songs[library->GetRandomSongIndex()].path() << std::endl;
-		}
-
 		int server_status = daemon.Start();
 		shout_shutdown();
 		return server_status;

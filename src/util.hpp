@@ -17,6 +17,7 @@
 
 std::vector<std::string> split_by_char(std::string str, std::string delims);
 #define emptyelse(str, fallback) (str.empty() ? fallback : str)
+std::string httpEscape(std::string str);
 
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
 sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);

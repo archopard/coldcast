@@ -1,5 +1,24 @@
 #include "util.hpp"
 
+std::string httpEscape(std::string str) {
+	std::string newstr;
+	for (char c : str) {
+		if (c == '&')
+			newstr += "&amp;";
+		else if (c == '<')
+			newstr += "&lt;";
+		else if (c == '>')
+			newstr += "&gt;";
+		else if (c == '"')
+			newstr += "&quot;";
+		else if (c == '\'')
+			newstr += "&#39;";
+		else
+			newstr += c;
+	}
+	return newstr;
+}
+
 std::vector<std::string> split_by_char(std::string str, std::string delims) {
 	if (delims == "") {
 		return { str };

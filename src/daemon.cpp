@@ -285,6 +285,40 @@ void CopyMetadataToWriter(SndfileHandle &reader, SndfileHandle &writer) {
 
 #define MAX_FRAMES 16384
 
+long resample(
+	double *buffer,
+	long length,
+	long from,
+	long to,
+	long max_frames,
+	long channels,
+	int eof,
+	SRC_STATE *engine
+) {
+	std::array<float, MAX_FRAMES> rate_input;
+	std::array<float, MAX_FRAMES> rate_output;
+	for (long n = 0; n < length; n++)
+		rate_input[n] = (float)buffer[n]; // thx libsamplerate
+	SRC_DATA sampdata = {
+		.data_in = rate_input.data(),
+		.data_out = rate_output.data(),
+		.input_frames = length,
+		.output_frames = max_frames,
+		.end_of_input = eof,
+		.src_ratio = (double)to / (double)from
+	};
+	int rate_error = src_process(engine, &sampdata);
+	if (rate_error == 0) {
+		// FIXME not all input frames can be consumed, this will skip them
+		for (long n = 0; n < sampdata.output_frames_gen * channels; n++)
+			buffer[n] = (double)rate_output[n];
+		return sampdata.output_frames_gen;
+	} else {
+		std::cerr << "[err] Failed to process audio via libsamplerate, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
+		return length;
+	}
+}
+
 int Daemon::ServerLoop() {
 	// we are now interacting with the server
 
@@ -454,25 +488,16 @@ int Daemon::ServerLoop() {
 			}
 			if (rate_engine) {
 				// oh no
-				for (long n = 0; n < buffer.size(); n++)
-					rate_input[n] = (float)buffer[n]; // thx libsamplerate
-				SRC_DATA sampdata = {
-					.data_in = rate_input.data(),
-					.data_out = rate_output.data(),
-					.input_frames = ret,
-					.output_frames = available_frames,
-					.end_of_input = ret < (available_frames - frame_adjustment),
-					.src_ratio = (double)target_sample_rate / (double)source_sample_rate
-				};
-				rate_error = src_process(rate_engine, &sampdata);
-				if (rate_error == 0) {
-					// FIXME not all input frames can be consumed, this will skip them
-					for (long n = 0; n < sampdata.output_frames_gen * reader.channels(); n++)
-						buffer[n] = (double)rate_output[n];
-					output_length = sampdata.output_frames_gen;
-				} else {
-					std::cerr << "[err] Failed to process audio via libsamplerate, will send audio in wrong speed: " << src_strerror(rate_error) << std::endl;
-				}
+				output_length = resample(
+					buffer.data(),
+					ret,
+					source_sample_rate,
+					target_sample_rate,
+					available_frames,
+					reader.channels(),
+					ret < (available_frames - frame_adjustment),
+					rate_engine
+				);
 			}
 		}
 		sf_count_t offset = 0;

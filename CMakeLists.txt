@@ -23,6 +23,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED On)
 set(CMAKE_CXX_EXTENSIONS Off)
 
 add_executable(coldcast)
+target_compile_options(coldcast
+	PRIVATE
+	-Wall -Wextra -Wpedantic
+)
 target_sources(coldcast
 	PRIVATE
 	src/daemon.cpp

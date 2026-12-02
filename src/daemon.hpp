@@ -6,11 +6,12 @@
 #include <thread>
 #include <optional>
 
-#include <shout/shout.h>
 #include <httplib.h>
+#include <shout/shout.h>
 #include <sqlite3.h>
 
 #include "song.hpp"
+#include "library.hpp"
 #include "util.hpp"
 
 enum StreamFormat {

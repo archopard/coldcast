@@ -27,6 +27,7 @@ target_sources(coldcast
 	PRIVATE
 	src/daemon.cpp
 	src/http.cpp
+	src/library.cpp
 	src/main.cpp
 	src/song.cpp
 )

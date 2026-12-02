@@ -13,18 +13,21 @@ void Daemon::HTTPServerLoop() {
 	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
 
 	srv.Get("/switch", [this](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
 		SignalSwitch();
 		res.set_header("Location", "/?switchsignal=1");
 		res.status = httplib::StatusCode::Found_302;
 		res.set_content("Redirecting...", "text/plain");
 	});
 	srv.Get("/pause", [this](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
 		SignalPause();
 		res.set_header("Location", "/?pausesignal=1");
 		res.status = httplib::StatusCode::Found_302;
 		res.set_content("Redirecting...", "text/plain");
 	});
 	srv.Get("/stop", [this](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
 		SignalStop();
 		res.set_content("Server stop signalled.", "text/plain");
 	});

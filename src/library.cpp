@@ -103,7 +103,7 @@ long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
-	if (_songs.size() <= _prevent_repating_for) {
+	if (_songs.size() <= (long unsigned int)_prevent_repating_for) {
 		if (!_unrepeat_underrun_reported) {
 			std::cerr << "[warn] Refusing to honor prevent_repating_for config: Song library has fewer tracks." << std::endl;
 			_prevent_repating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;
@@ -114,14 +114,14 @@ long Library::GetRandomSongIndex() {
 	}
 	while (true) {
 		long picked = songselector(_randeng);
-		if (_prevent_repating_for == -1 || _last_played.empty() || (_songs.size() <= _prevent_repating_for)) {
+		if (_prevent_repating_for == -1 || _last_played.empty() || (_songs.size() <= (long unsigned int)_prevent_repating_for)) {
 			_last_played.push_front(picked);
 			return picked;
 		}
 
 		if (std::any_of(
 			_last_played.cbegin(),
-			_last_played.size() > _prevent_repating_for
+			_last_played.size() > (long unsigned int)_prevent_repating_for
 				? (_last_played.cbegin() + _prevent_repating_for)
 				: _last_played.cend(),
 			[&picked](int n) { return n == picked; }

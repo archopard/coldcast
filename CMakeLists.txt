@@ -25,7 +25,7 @@ set(CMAKE_CXX_EXTENSIONS Off)
 add_executable(coldcast)
 target_compile_options(coldcast
 	PRIVATE
-	-Wall -Wextra -Wpedantic
+	-Wall -Wextra -Wpedantic -Wno-reorder
 )
 target_sources(coldcast
 	PRIVATE

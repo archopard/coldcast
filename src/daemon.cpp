@@ -9,6 +9,7 @@
 #include "daemon.hpp"
 
 void dblog(void *_, int error, char *err) {
+	(void)_;
 	std::cerr << "sqlite error " << error << ": " << err << std::endl;
 }
 
@@ -265,9 +266,13 @@ sf_count_t SndfileCallback(const void *audio, sf_count_t length, void *_classhan
 	return hand->SendToIcecast(audio, length);
 }
 sf_count_t _tell(void *_) {
+	(void)_;
 	return 0;
 }
 sf_count_t _seek(sf_count_t _a, int _b, void *_) {
+	(void)_a;
+	(void)_b;
+	(void)_;
 	return 0;
 }
 
@@ -299,14 +304,13 @@ long resample(
 	std::array<float, MAX_FRAMES> rate_output;
 	for (long n = 0; n < length; n++)
 		rate_input[n] = (float)buffer[n]; // thx libsamplerate
-	SRC_DATA sampdata = {
-		.data_in = rate_input.data(),
-		.data_out = rate_output.data(),
-		.input_frames = length,
-		.output_frames = max_frames,
-		.end_of_input = eof,
-		.src_ratio = (double)to / (double)from
-	};
+	SRC_DATA sampdata;
+	sampdata.data_in = rate_input.data();
+	sampdata.data_out = rate_output.data();
+	sampdata.input_frames = length;
+	sampdata.output_frames = max_frames;
+	sampdata.end_of_input = eof;
+	sampdata.src_ratio = (double)to / (double)from;
 	int rate_error = src_process(engine, &sampdata);
 	if (rate_error == 0) {
 		// FIXME not all input frames can be consumed, this will skip them
@@ -322,13 +326,11 @@ long resample(
 int Daemon::ServerLoop() {
 	// we are now interacting with the server
 
-	SF_VIRTUAL_IO virtualsound = {
-		.get_filelen = _tell,
-		.seek = _seek,
-		.read = nullptr,
-		.write = SndfileCallback,
-		.tell = _tell,
-	};
+	SF_VIRTUAL_IO virtualsound;
+	virtualsound.get_filelen = virtualsound.tell = _tell;
+	virtualsound.read = nullptr;
+	virtualsound.seek = _seek;
+	virtualsound.write = SndfileCallback;
 
 	double remainingRuntime = -1.0;
 	long currentSong = -1;
@@ -337,8 +339,6 @@ int Daemon::ServerLoop() {
 	SndfileHandle writer;
 
 	std::array<double, MAX_FRAMES> buffer;
-	std::array<float, MAX_FRAMES> rate_input;
-	std::array<float, MAX_FRAMES> rate_output;
 	long available_frames = -1;
 	long source_sample_rate = -1;
 	long _target_sample_rate = _stream_rate;

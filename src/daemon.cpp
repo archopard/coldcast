@@ -302,7 +302,7 @@ long resample(
 ) {
 	std::array<float, MAX_FRAMES> rate_input;
 	std::array<float, MAX_FRAMES> rate_output;
-	for (long n = 0; n < length; n++)
+	for (long n = 0; n < length * channels; n++)
 		rate_input[n] = (float)buffer[n]; // thx libsamplerate
 	SRC_DATA sampdata;
 	sampdata.data_in = rate_input.data();

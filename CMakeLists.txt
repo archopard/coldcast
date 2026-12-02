@@ -30,6 +30,7 @@ target_sources(coldcast
 	src/library.cpp
 	src/main.cpp
 	src/song.cpp
+	src/util.cpp
 )
 target_link_libraries(coldcast
 	PRIVATE

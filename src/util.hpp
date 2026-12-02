@@ -1,6 +1,11 @@
 #ifndef UTIL_HPP
 #define UTIL_HPP
 
+#include <string>
+#include <vector>
+
+#include <sqlite3.h>
+
 #define PROTO(type, field) type field() const { return _##field; }
 #define SETPROTO(type, field) \
 	PROTO(type, field) \
@@ -9,5 +14,11 @@
 #define OPROTO(type, field) PROTO(std::optional<type>, field)
 
 #define OPTSET(cond, value) (cond ? std::optional{value} : std::nullopt)
+
+std::vector<std::string> split_by_char(std::string str, std::string delims);
+#define emptyelse(str, fallback) (str.empty() ? fallback : str)
+
+sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
+sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);
 
 #endif

@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "library.hpp"
+#include "util.hpp"
 
 int check_if_bad(std::filesystem::path path) {
 	std::string ext = path.extension();

@@ -9,9 +9,6 @@
 
 #include "util.hpp"
 
-sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
-sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);
-
 class Song {
 	public:
 		Song() :

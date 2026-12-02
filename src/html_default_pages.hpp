@@ -9,7 +9,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<meta charset=\"UTF-8\">"
 		"<meta http-equiv=\"refresh\" content=\"5; url=/\">"
 		"<style>"
-		"#page { margin: 0 auto; width: 60%; font-family: \"Arial, Helvetica, sans-serif\"; } "
+		"#page { margin: 0 auto; width: 60%; font-family: Arial, Helvetica, sans-serif; } "
 		"#details { width: 100%; text-align: center; } "
 		"</style>"
 	"</head>"

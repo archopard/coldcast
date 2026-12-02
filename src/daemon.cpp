@@ -349,7 +349,7 @@ int Daemon::ServerLoop() {
 	std::uniform_real_distribution<> ditherer(-0.0003, 0.0003);
 
 	int rate_error;
-	SRC_STATE *rate_engine;
+	SRC_STATE *rate_engine = NULL;
 
 	while (!_stop_signalled && !global_stop_signalled) {
 		if (global_pause_signalled) {

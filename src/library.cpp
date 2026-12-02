@@ -106,15 +106,14 @@ long Library::GetRandomSongIndex() {
 	if (_songs.size() <= _prevent_repating_for) {
 		if (!_unrepeat_underrun_reported)
 			std::cerr << "[warn] Refusing to honor prevent_repating_for config: Song library has fewer tracks." << std::endl;
+		_prevent_repating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;
+		if (_songs.size() > 8)
+			std::cerr << "[warn] Setting the parameter to " << _prevent_repating_for << " instead to prevent repeating to an extent." << std::endl;
 		_unrepeat_underrun_reported = true;
 	}
 	while (true) {
 		long picked = songselector(_randeng);
-		if (_prevent_repating_for == -1 || _last_played.empty()) {
-			_last_played.push_front(picked);
-			return picked;
-		}
-		if (_unrepeat_underrun_reported) {
+		if (_prevent_repating_for == -1 || _last_played.empty() || (_songs.size() <= _prevent_repating_for)) {
 			_last_played.push_front(picked);
 			return picked;
 		}

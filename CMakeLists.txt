@@ -15,7 +15,7 @@ pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
 
 find_package(httplib)
 if (NOT HTTPLIB_FOUND)
-    pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
+	pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)

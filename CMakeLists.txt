@@ -3,11 +3,10 @@ cmake_minimum_required(VERSION 3.10)
 project(coldcast VERSION 0.0.2 LANGUAGES C CXX)
 
 
-find_package(nlohmann_json 3.12.0 REQUIRED)
+find_package(nlohmann_json 3.11 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(inja REQUIRED)
 pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
 pkg_check_modules(SampleRate REQUIRED IMPORTED_TARGET samplerate>=0.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
@@ -15,7 +14,11 @@ pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
 
 find_package(httplib)
 if (NOT HTTPLIB_FOUND)
-	pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.65)
+	pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.41)
+endif()
+find_package(inja)
+if (NOT INJA_FOUND)
+	pkg_check_modules(pantor_inja REQUIRED IMPORTED_TARGET inja>=3.5)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -38,7 +41,6 @@ target_sources(coldcast
 )
 target_link_libraries(coldcast
 	PRIVATE
-	pantor::inja
 	nlohmann_json::nlohmann_json
 	argparse::argparse
 	TagLib::TagLib
@@ -56,6 +58,17 @@ else()
 	target_link_libraries(coldcast
 		PRIVATE
 		PkgConfig::CppHTTPLib
+	)
+endif()
+if (INJA_FOUND)
+	target_link_libraries(coldcast
+		PRIVATE
+		pantor::inja
+	)
+else()
+	target_link_libraries(coldcast
+		PRIVATE
+		PkgConfig::pantor_inja
 	)
 endif()
 

@@ -10,6 +10,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<meta http-equiv=\"refresh\" content=\"5; url=/\">"
 		"<style>"
 		"#page { margin: 0 auto; width: 60%; font-family: Arial, Helvetica, sans-serif; } "
+		"td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
 		"#details { width: 100%; text-align: center; } "
 		"</style>"
 	"</head>"

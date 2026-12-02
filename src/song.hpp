@@ -1,6 +1,7 @@
 #ifndef SONG_HPP
 #define SONG_HPP
 
+#include <deque>
 #include <random>
 #include <string>
 #include <vector>
@@ -105,6 +106,7 @@ class Library {
 	public:
 		Library(
 			sqlite3 *db,
+			long prevent_repating_for,
 			std::vector<std::string> excluded_paths,
 			std::string artist_splitters = ",;&/"
 		);
@@ -128,6 +130,7 @@ class Library {
 		void Refresh(bool force_refresh = false);
 		long GetRandomSongIndex();
 
+		PROTO(long, prevent_repating_for);
 		VPROTO(std::string, excluded_paths);
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
@@ -140,6 +143,10 @@ class Library {
 		std::unordered_map<std::string, long> _known_song_paths;
 
 		sqlite3 *_db;
+
+		long _prevent_repating_for;
+		bool _unrepeat_underrun_reported;
+		std::deque<long> _last_played;
 
 		std::mt19937 _randeng;
 		sqlite3_stmt *_song_insertion;

@@ -112,7 +112,11 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	std::vector<std::string> excluded_paths;
 	if (jsonfile.count("excluded_paths"))
 		excluded_paths = jsonfile["excluded_paths"];
-	_library = new Library(_db, excluded_paths);
+	_library = new Library(
+		_db,
+		jsonfile.count("prevent_repeating_for") ? (long)jsonfile["prevent_repeating_for"] : -1,
+		excluded_paths
+	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 	std::cerr << "Config successfully parsed." << std::endl;
 }

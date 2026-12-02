@@ -3,6 +3,7 @@
 
 #include <cstring>
 #include <iostream>
+#include <algorithm>
 #include <filesystem>
 #include <taglib/fileref.h>
 #include <nlohmann/json.hpp>
@@ -391,16 +392,44 @@ long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
-	return songselector(_randeng);
+	while (true) {
+		long picked = songselector(_randeng);
+		if (_prevent_repating_for == -1 || _last_played.empty()) {
+			_last_played.push_front(picked);
+			return picked;
+		}
+		if (_songs.size() <= _prevent_repating_for) {
+			if (!_unrepeat_underrun_reported)
+				std::cerr << "[warn] Refusing to honor prevent_repating_for config: Song library has fewer tracks." << std::endl;
+			_unrepeat_underrun_reported = true;
+			_last_played.push_front(picked);
+			return picked;
+		}
+
+		if (std::any_of(
+			_last_played.cbegin(),
+			_last_played.size() > _prevent_repating_for
+				? (_last_played.cbegin() + _prevent_repating_for)
+				: _last_played.cend(),
+			[&picked](int n) { return n == picked; }
+		))
+			continue;
+
+		_last_played.push_front(picked);
+		return picked;
+	}
 }
 
 Library::Library(
 	sqlite3 *db,
+	long prevent_repating_for,
 	std::vector<std::string> excluded_paths,
 	std::string artist_splitters
 ) :
 	_db(db),
+	_unrepeat_underrun_reported(false),
 	_artist_splitters(artist_splitters),
+	_prevent_repating_for(prevent_repating_for > 0 ? prevent_repating_for : -1),
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))
 {

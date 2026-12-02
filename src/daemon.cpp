@@ -283,6 +283,8 @@ void CopyMetadataToWriter(SndfileHandle &reader, SndfileHandle &writer) {
 	COPYTHIS(TRACKNUMBER);
 }
 
+#define MAX_FRAMES 16384
+
 int Daemon::ServerLoop() {
 	// we are now interacting with the server
 
@@ -300,9 +302,9 @@ int Daemon::ServerLoop() {
 	SndfileHandle reader;
 	SndfileHandle writer;
 
-	std::array<double, 16384> buffer;
-	std::array<float, 16384> rate_input;
-	std::array<float, 16384> rate_output;
+	std::array<double, MAX_FRAMES> buffer;
+	std::array<float, MAX_FRAMES> rate_input;
+	std::array<float, MAX_FRAMES> rate_output;
 	long available_frames = -1;
 	long source_sample_rate = -1;
 	long _target_sample_rate = _stream_rate;

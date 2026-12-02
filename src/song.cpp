@@ -305,59 +305,68 @@ int check_if_bad(std::filesystem::path path) {
 	return 1;
 }
 
+void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool dont_exclude, bool ignore_bad_extensions, bool force_refresh) {
+	if (!entry.is_regular_file())
+		return;
+
+	std::filesystem::path path = entry.path();
+	std::filesystem::path real_path;
+	try {
+		real_path = std::filesystem::canonical(path);
+	} catch (const std::exception &err) {
+		std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
+		return;
+	}
+	for (auto excl : _excluded_paths) {
+		if (!dont_exclude && real_path.string().find(excl) == 0)
+			return;
+	}
+	if (ignore_bad_extensions && check_if_bad(real_path))
+		return;
+
+	// file_time_type is inconsistent with c++17 and i don't wanna require
+	// c++20 when clocks were stabilized so good old rock stable libc is used here
+	struct stat sb;
+	if (stat(real_path.c_str(), &sb) != 0) {
+		perror("[warn] Failed to resolve song modification date");
+	}
+	double modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
+
+	Song song(
+		real_path,
+		_db,
+		_song_existence_check,
+		force_refresh ? -2.0 : modified,
+		_artist_splitters
+	);
+	if (!song.is_loaded())
+		return;
+	song.CommitToDB(_db, modified, _song_insertion);
+
+	auto known_index = _known_song_paths.find(real_path);
+	if (known_index == _known_song_paths.end()) {
+		_known_song_paths[real_path] = _songs.size();
+		_songs.push_back(song);
+	} else {
+		_songs[known_index->second] = song;
+	}
+}
+
 void Library::RefreshPath(std::string path, bool ignore_bad_extensions, bool force_refresh) {
 	const std::filesystem::path libpath{path};
 	if (!libpath.is_absolute()) {
 		std::cerr << "[warn] Ignoring non-absolute path: " << path << std::endl;
 		return;
 	}
-	for (auto const &entry : std::filesystem::recursive_directory_iterator{libpath}) {
-		if (!entry.is_regular_file())
-			continue;
-
-		std::filesystem::path path = entry.path();
-		std::filesystem::path real_path;
-		try {
-			real_path = std::filesystem::canonical(path);
-		} catch (const std::exception &err) {
-			std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
-			continue;
-		}
-		bool found_exclusion = false;
-		for (auto excl : _excluded_paths) {
-			if (real_path.string().find(excl) == 0) {
-				found_exclusion = true;
-				break;
-			}
-		}
-		if (found_exclusion || (ignore_bad_extensions && check_if_bad(real_path)))
-			continue;
-
-		// file_time_type is inconsistent with c++17 and i don't wanna require
-		// c++20 when clocks were stabilized so good old rock stable libc is used here
-		struct stat sb;
-		if (stat(real_path.c_str(), &sb) != 0) {
-			perror("[warn] Failed to resolve song modification date");
-		}
-		double modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
-
-		Song song(
-			real_path,
-			_db,
-			_song_existence_check,
-			force_refresh ? -2.0 : modified,
-			_artist_splitters
-		);
-		if (!song.is_loaded())
-			continue;
-		song.CommitToDB(_db, modified, _song_insertion);
-
-		auto known_index = _known_song_paths.find(real_path);
-		if (known_index == _known_song_paths.end()) {
-			_known_song_paths[real_path] = _songs.size();
-			_songs.push_back(song);
-		} else {
-			_songs[known_index->second] = song;
+	if (std::filesystem::is_regular_file(libpath)) {
+		std::error_code ec;
+		const std::filesystem::directory_entry fakeent(libpath, ec);
+		if (ec)
+			return;
+		_ProcessFile(fakeent, true, ignore_bad_extensions, force_refresh);
+	} else {
+		for (auto const &entry : std::filesystem::recursive_directory_iterator{libpath}) {
+			_ProcessFile(entry, false, ignore_bad_extensions, force_refresh);
 		}
 	}
 }

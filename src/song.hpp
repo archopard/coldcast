@@ -144,5 +144,11 @@ class Library {
 		std::mt19937 _randeng;
 		sqlite3_stmt *_song_insertion;
 		sqlite3_stmt *_song_existence_check;
+		void _ProcessFile(
+			const std::filesystem::directory_entry &entry,
+			bool dont_exclude,
+			bool ignore_bad_extensions,
+			bool force_refresh
+		);
 };
 #endif

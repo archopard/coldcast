@@ -38,6 +38,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 {
 	nlohmann::json jsonfile = nlohmann::json::parse(std::ifstream(config_path));
 
+	if (sqlite3_config(SQLITE_CONFIG_LOG, dblog, NULL) != SQLITE_OK)
+		throw "SQLite database failed to open!";
 	int sqret = sqlite3_open_v2(
 		std::string(jsonfile["database"]).c_str(),
 		&_db,
@@ -47,9 +49,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	);
 	if (sqret != SQLITE_OK)
 		throw "SQLite database failed to open!";
-	if (sqlite3_config(SQLITE_CONFIG_LOG, dblog, NULL) != SQLITE_OK)
-		throw "SQLite database failed to open!";
-	if (sqlite3_busy_timeout(dblog, 5000) != SQLITE_OK)
+	if (sqlite3_busy_timeout(_db, 5000) != SQLITE_OK)
 		throw "SQLite database failed to open!";
 
 	char *sqerr = NULL;

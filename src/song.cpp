@@ -104,6 +104,7 @@ Song::Song(const char *path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
+	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetails();
@@ -113,6 +114,7 @@ Song::Song(const std::string path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
+	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetails();
@@ -128,6 +130,7 @@ Song::Song(
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
+	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetailsFromDB(db, song_existence_check, cached_modify);
@@ -143,6 +146,7 @@ Song::Song(
 	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
+	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetailsFromDB(db, song_existence_check, cached_modify);

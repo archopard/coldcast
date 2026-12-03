@@ -289,16 +289,19 @@ sf_count_t _seek(sf_count_t _a, int _b, void *_) {
 	return 0;
 }
 
-void CopyMetadataToWriter(SndfileHandle &reader, SndfileHandle &writer) {
+void CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer) {
 	const char *acc;
 #define COPYTHIS(field) \
 	if ((acc = reader.getString(SF_STR_##field))) \
-		writer.setString(SF_STR_##field, acc)
+		writer.setString(SF_STR_##field, acc); \
+	else \
+		writer.setString(SF_STR_##field, "")
 	COPYTHIS(TITLE);
 	COPYTHIS(ALBUM);
 	COPYTHIS(ARTIST);
 	COPYTHIS(DATE);
 	COPYTHIS(TRACKNUMBER);
+	writer.setString(SF_STR_COMMENT, mbTrack.empty() ? "" : ("https://musicbrainz.org/track/" + mbTrack).c_str());
 }
 
 #define MAX_FRAMES 16384
@@ -423,7 +426,7 @@ int Daemon::ServerLoop() {
 			);
 			int val = SF_BITRATE_MODE_CONSTANT;
 			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
-			CopyMetadataToWriter(reader, writer);
+			CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
 
 			long framesToSkip = -1, _framesToSkip = -1;
 			double secondsToSkip = 0.0;

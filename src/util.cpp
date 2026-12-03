@@ -81,10 +81,10 @@ sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 		" bitrate   =excluded.bitrate   , "
 		" sampleRate=excluded.sampleRate, "
 		" channels  =excluded.channels  , "
-		" lastModify=excluded.lastModify, "
 #define MBRESET(field) " musicBrainz" # field "=excluded.musicBrainz" # field ", "
 		MBRESET(Album) MBRESET(AlbumArtists) MBRESET(ReleaseInnerTrack)
 		MBRESET(Artists) MBRESET(ReleaseGroup) MBRESET(Recording) MBRESET(Work)
+		" lastModify=excluded.lastModify "
 		"RETURNING "
 		" mainStart, realStart, mainEnd, realEnd",
 		-1,

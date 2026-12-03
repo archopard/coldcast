@@ -199,8 +199,10 @@ void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_inserti
 
 	TEXTBIND(1, _path);
 	TEXTBIND(2, _title);
-	nlohmann::json artist_json = _artists;
-	std::string artist_str = artist_json.dump();
+#define JSONIZE(out, in) \
+	nlohmann::json __##out = in; \
+	std::string out = __##out.dump();
+	JSONIZE(artist_str, _artists);
 	TEXTBIND(3, artist_str);
 	TEXTBIND(4, _album);
 	INTBIND(5, _track);
@@ -214,6 +216,15 @@ void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_inserti
 		throw sqlite3_errmsg(db);
 	TEXTBIND(12, _origArtists);
 	TEXTBIND(13, _commaSepArtists);
+	TEXTBIND(14, _mbAlbum);
+	JSONIZE(album_artists, _mbAlbumArtists);
+	TEXTBIND(15, album_artists);
+	TEXTBIND(16, _mbReleaseInnerTrack);
+	JSONIZE(artists_j, _mbArtists);
+	TEXTBIND(17, artists_j);
+	TEXTBIND(18, _mbReleaseGroup);
+	TEXTBIND(19, _mbRecording);
+	TEXTBIND(20, _mbWork);
 
 	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {

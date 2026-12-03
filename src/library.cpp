@@ -147,8 +147,8 @@ Library::Library(
 	_song_existence_check(prepare_song_existence_check(db, true))
 {
 	for (auto s : excluded_paths) {
-		std::string finalpath = std::filesystem::canonical(std::filesystem::path{s});
-		_excluded_paths.push_back(finalpath / "");
+		std::string finalpath = std::filesystem::canonical(std::filesystem::path{s}) / "";
+		_excluded_paths.push_back(finalpath);
 	}
 	std::random_device dev;
 	_randeng = std::mt19937(dev());

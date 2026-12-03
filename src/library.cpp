@@ -103,7 +103,7 @@ long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
-	if (_songs.size() <= (long unsigned int)_prevent_repating_for) {
+	if (_prevent_repating_for > 0 && _songs.size() <= (long unsigned int)_prevent_repating_for) {
 		if (!_unrepeat_underrun_reported) {
 			std::cerr << "[warn] Refusing to honor prevent_repating_for config: Song library has fewer tracks." << std::endl;
 			_prevent_repating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;

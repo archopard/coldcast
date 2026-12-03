@@ -58,11 +58,22 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		"	title TEXT, album TEXT,\n"
 		"	artists TEXT, commaSepArtists TEXT, origArtists TEXT,\n"
 		"	track INTEGER, year INTEGER,\n"
+
 		"	duration REAL, bitrate INTEGER,\n"
 		"	sampleRate INTEGER, channels INTEGER,\n"
+
 		"	mainStart REAL, realStart REAL,\n"
-		"       mainEnd REAL, realEnd REAL,\n"
-		"       lastModify REAL,\n"
+		"	mainEnd REAL, realEnd REAL,\n"
+
+		"	musicBrainzAlbum TEXT,\n"
+		"	musicBrainzAlbumArtists TEXT,\n"
+		"	musicBrainzReleaseGroup TEXT,\n"
+		"	musicBrainzReleaseInnerTrack TEXT,\n"
+		"	musicBrainzArtists TEXT,\n"
+		"	musicBrainzRecording TEXT,\n"
+		"	musicBrainzWork TEXT,\n"
+
+		"	lastModify REAL,\n"
 		"	PRIMARY KEY (path)\n"
 		")",
 		NULL,

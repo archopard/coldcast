@@ -102,34 +102,28 @@ void Song::LoadDetailsFromDB(
 		_bitrate = sqlite3_column_int(stmt, 1);
 		_sampleRate = sqlite3_column_int(stmt, 2);
 		_channels = sqlite3_column_int(stmt, 3);
-		_title = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4)));
-		nlohmann::json artists = nlohmann::json::parse(
-			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)))
-		);
+		_title = load_text_from_stmt(stmt, 4);
+		nlohmann::json artists = nlohmann::json::parse(load_text_from_stmt(stmt, 5));
 		_artists = artists;
 		// artists
-		_album = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6)));
+		_album = load_text_from_stmt(stmt, 6);
 		_track = sqlite3_column_int(stmt, 7);
 		_year = sqlite3_column_int(stmt, 8);
 		_mainStart = sqlite3_column_double(stmt, 9);
 		_realStart = sqlite3_column_double(stmt, 10);
 		_mainEnd = sqlite3_column_double(stmt, 11);
 		_realEnd = sqlite3_column_double(stmt, 12);
-		_origArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 13)));
-		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
-		_mbAlbum = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 15)));
-		nlohmann::json mbalbum_artists = nlohmann::json::parse(
-			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 16)))
-		);
+		_origArtists = load_text_from_stmt(stmt, 13);
+		_commaSepArtists = load_text_from_stmt(stmt, 14);
+		_mbAlbum = load_text_from_stmt(stmt, 15);
+		nlohmann::json mbalbum_artists = nlohmann::json::parse(load_text_from_stmt(stmt, 16));
 		_mbAlbumArtists = mbalbum_artists;
-		_mbReleaseInnerTrack = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 17)));
-		nlohmann::json mbartist = nlohmann::json::parse(
-			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 18)))
-		);
+		_mbReleaseInnerTrack = load_text_from_stmt(stmt, 17);
+		nlohmann::json mbartist = nlohmann::json::parse(load_text_from_stmt(stmt, 18));
 		_mbArtists = mbartist;
-		_mbReleaseGroup = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 19)));
-		_mbRecording = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 20)));
-		_mbWork = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 21)));
+		_mbReleaseGroup = load_text_from_stmt(stmt, 19);
+		_mbRecording = load_text_from_stmt(stmt, 20);
+		_mbWork = load_text_from_stmt(stmt, 21);
 
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {

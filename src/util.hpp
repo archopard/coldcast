@@ -22,4 +22,7 @@ std::string httpEscape(std::string str);
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
 sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);
 
+#define load_text_from_stmt(stmt, field) \
+	std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, field)))
+
 #endif

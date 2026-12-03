@@ -48,8 +48,8 @@ void Daemon::HTTPServerLoop() {
 		args["artist"] = current_song->commaSepArtists();
 		args["album"] = current_song->album();
 		args["track"] = current_song->track();
-		args["position"] = _current_pos;
-		args["duration"] = current_song->duration();
+		args["position"] = format_timestamp(_current_pos);
+		args["duration"] = format_timestamp(current_song->duration());
 		args["proto"] = "http"; // FIXME support https streaming
 		args["port"] = _port;
 		args["host"] = _host;

@@ -1,3 +1,7 @@
+#include <cmath>
+#include <ctime>
+#include <iomanip>
+
 #include "util.hpp"
 
 std::string httpEscape(std::string str) {
@@ -17,6 +21,39 @@ std::string httpEscape(std::string str) {
 			newstr += c;
 	}
 	return newstr;
+}
+
+std::string format_timestamp(double timestamp) {
+	double _second;
+	double _millsecond = std::modf(timestamp, &_second);
+	long unsigned second = (long unsigned)_second;
+	int millisecond = (int)(_millsecond * 1000);
+	long unsigned days = second / 86400;
+	second %= 86400;
+	long unsigned hours = second / 3600;
+	second %= 3600;
+	long unsigned minutes = second / 60;
+	second %= 60;
+
+	std::string str = std::to_string(second);
+	if (str.size() == 1)
+		str = "0" + str;
+	str = std::to_string(minutes) + ":" + str;
+	if (hours) {
+		if (str.size() == 4)
+			str = "0" + str;
+		str = std::to_string(hours) + ":" + str;
+	}
+	if (days) {
+		str = ", " + str;
+		if (days != 1)
+			str = "s" + str;
+		str = std::to_string(days) + " day" + str;
+	}
+	if (millisecond) {
+		str += "." + std::to_string(millisecond);
+	}
+	return str;
 }
 
 std::vector<std::string> split_by_char(std::string str, std::string delims) {

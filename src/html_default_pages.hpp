@@ -25,7 +25,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 	"</p>"
 	"<table id=\"details\">"
 		"<tr><th>paused</th><th>track#</th><th>title</th><th>artist(s)</th><th>album</th><th>position</th></tr>"
-		"<tr><td>{{ is_paused }}</td><td>{{ track }}</td><td>{% if mb_track %}<a href=\"https://musicbrainz.org/track/{{ mb_track }}\">{{ title }}</a>{% else %}{{ title }}{% endif %}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ round(position, 2) }} / {{ round(duration, 2) }}</td></tr>"
+		"<tr><td>{{ is_paused }}</td><td>{{ track }}</td><td>{% if mb_track %}<a href=\"https://musicbrainz.org/track/{{ mb_track }}\">{{ title }}</a>{% else %}{{ title }}{% endif %}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
 	"</table>"
 	"<p>"
 		"<a href=\"/switch\">click to signal song switching</a><br><br>"

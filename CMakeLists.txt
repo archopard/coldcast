@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(coldcast VERSION 0.0.2 LANGUAGES C CXX)
+project(coldcast VERSION 0.0.3 LANGUAGES C CXX)
 
 
 find_package(nlohmann_json 3.11 REQUIRED)
@@ -28,7 +28,7 @@ set(CMAKE_CXX_EXTENSIONS Off)
 add_executable(coldcast)
 target_compile_options(coldcast
 	PRIVATE
-	-Wall -Wextra -Wpedantic -Wno-reorder
+	-Wall -Wextra -Wpedantic -Wno-reorder -DVERSION="${CMAKE_PROJECT_VERSION}"
 )
 target_sources(coldcast
 	PRIVATE

@@ -52,9 +52,23 @@ sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 	int sqret = sqlite3_prepare_v3(
 		db,
 		"INSERT INTO song "
-		" (path, title, artists, album, track, year, duration, bitrate, sampleRate, channels, lastModify, origArtists, commaSepArtists) "
+		" (path, title, artists, album, "
+		"  track, year, duration, bitrate, "
+		"  sampleRate, channels, lastModify, "
+		"  origArtists, commaSepArtists, "
+		"  musicBrainzAlbum, musicBrainzAlbumArtists, "
+		"  musicBrainzReleaseInnerTrack, musicBrainzArtists, "
+		"  musicBrainzReleaseGroup, musicBrainzRecording, musicBrainzWork"
+		" ) "
 		"VALUES "
-		" (?,    ?,     ?,       ?,     ?,     ?,    ?,        ?,       ?,          ?,        ?,          ?,            ?) "
+		" (?, ?, ?, ?, "
+		"  ?, ?, ?, ?, "
+		"  ?, ?, ?, "
+		"  ?, ?, "
+		"  ?, ?, "
+		"  ?, ?, "
+		"  ?, ?, ? "
+		" ) "
 		"ON CONFLICT(path) DO UPDATE SET "
 		" title     =excluded.title     , "
 		" artists   =excluded.artists   , "
@@ -67,7 +81,10 @@ sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 		" bitrate   =excluded.bitrate   , "
 		" sampleRate=excluded.sampleRate, "
 		" channels  =excluded.channels  , "
-		" lastModify=excluded.lastModify  "
+		" lastModify=excluded.lastModify, "
+#define MBRESET(field) " musicBrainz" # field "=excluded.musicBrainz" # field ", "
+		MBRESET(Album) MBRESET(AlbumArtists) MBRESET(ReleaseInnerTrack)
+		MBRESET(Artists) MBRESET(ReleaseGroup) MBRESET(Recording) MBRESET(Work)
 		"RETURNING "
 		" mainStart, realStart, mainEnd, realEnd",
 		-1,

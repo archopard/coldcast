@@ -55,6 +55,11 @@ void Daemon::HTTPServerLoop() {
 		args["host"] = _host;
 		args["stream_path"] = _path;
 		args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
+		if (!current_song->mbReleaseInnerTrack().empty()) {
+			args["mb_track"] = (current_song->mbReleaseInnerTrack());
+		} else {
+			args["mb_track"] = NULL;
+		}
 		std::string contents = httpenv.render(index_page, args);
 		res.set_content(contents, "text/html");
 	});

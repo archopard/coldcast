@@ -11,47 +11,11 @@
 
 #include "util.hpp"
 
-class MusicBrainzData {
-	public:
-		MusicBrainzData(TagLib::FileRef &file);
-
-		PROTO(bool, isLoaded);
-
-		VPROTO(std::string, albumArtists);
-		PROTO(std::string, album);
-		VPROTO(std::string, artists);
-		PROTO(std::string, releaseGroup);
-		PROTO(std::string, releaseInnerTrack);
-		PROTO(std::string, recording);
-		PROTO(std::string, work);
-	private:
-		bool _isLoaded;
-
-		// MUSICBRAINZ_ALBUMARTISTID
-		// sort via ALBUMARTISTSORT (but can fail with albums like "Me feat. my friend")
-		std::vector<std::string> _albumArtists;
-		// MUSICBRAINZ_ALBUMID
-		std::string _album;
-		// MUSICBRAINZ_ARTISTID
-		// sort via ARTISTSORT (but can fail with tracks like "Me feat. my friend")
-		std::vector<std::string> _artists;
-		// MUSICBRAINZ_RELEASEGROUPID
-		std::string _releaseGroup;
-		// MUSICBRAINZ_RELEASETRACKID
-		// https://mb.org/track/{mbid} redirects to /release/{album}#{track}
-		std::string _releaseInnerTrack;
-		// MUSICBRAINZ_TRACKID
-		std::string _recording;
-		// MUSICBRAINZ_WORKID
-		std::string _work;
-};
-
 class Song {
 	public:
 		Song() :
 			_is_loaded(false),
-			_artist_splitters(",;&/"),
-			_musicbrainz(std::nullopt) {}
+			_artist_splitters(",;&/") {}
 		Song(
 			const char *path,
 			std::string artist_splitters = ",;&/"
@@ -96,6 +60,14 @@ class Song {
 		PROTO(int, sampleRate)
 		PROTO(int, channels)
 
+		VPROTO(std::string, mbAlbumArtists);
+		PROTO(std::string, mbAlbum);
+		VPROTO(std::string, mbArtists);
+		PROTO(std::string, mbReleaseGroup);
+		PROTO(std::string, mbReleaseInnerTrack);
+		PROTO(std::string, mbRecording);
+		PROTO(std::string, mbWork);
+
 		PROTO(double, mainStart);
 		PROTO(double, realStart);
 		PROTO(double, mainEnd);
@@ -114,7 +86,24 @@ class Song {
 		unsigned int _track;
 		unsigned int _year;
 
-		std::optional<MusicBrainzData> _musicbrainz;
+		// MUSICBRAINZ_ALBUMARTISTID
+		// sort via ALBUMARTISTSORT (but can fail with albums like "Me feat. my friend")
+		std::vector<std::string> _mbAlbumArtists;
+		// MUSICBRAINZ_ALBUMID
+		std::string _mbAlbum;
+		// MUSICBRAINZ_ARTISTID
+		// sort via ARTISTSORT (but can fail with tracks like "Me feat. my friend")
+		std::vector<std::string> _mbArtists;
+		// MUSICBRAINZ_RELEASEGROUPID
+		std::string _mbReleaseGroup;
+		// MUSICBRAINZ_RELEASETRACKID
+		// https://mb.org/track/{mbid} redirects to /release/{album}#{track}
+		std::string _mbReleaseInnerTrack;
+		// MUSICBRAINZ_TRACKID
+		std::string _mbRecording;
+		// MUSICBRAINZ_WORKID
+		std::string _mbWork;
+
 
 		double _duration;
 		int _bitrate;

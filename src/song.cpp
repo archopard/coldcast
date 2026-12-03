@@ -7,35 +7,6 @@
 #include "song.hpp"
 #include "util.hpp"
 
-MusicBrainzData::MusicBrainzData(TagLib::FileRef &file) :
-	_isLoaded(false)
-{
-	TagLib::PropertyMap tags = file.properties();
-	if(!tags.isEmpty())
-		return;
-	for (auto tag = tags.cbegin(); tag != tags.cend(); ++tag) {
-		auto values = tag->second;
-		for (auto value = values.begin(); value != values.end(); ++value) {
-#define TAGPUSH(chk, vec) if (tag->first == chk) { vec.push_back((*value).to8Bit(true)); continue; }
-#define TAGCHECK(chk, val) \
-	if (tag->first == chk) { \
-		if (val.empty()) { \
-			throw "Tag " #chk " appears multiple times!"; \
-		} \
-		val = (*value).to8Bit(true); \
-		_isLoaded = true; \
-	}
-			TAGPUSH("MUSICBRAINZ_ALBUMARTISTID", _albumArtists);
-			TAGCHECK("MUSICBRAINZ_ALBUMID", _album);
-			TAGPUSH("MUSICBRAINZ_ARTISTID", _artists);
-			TAGCHECK("MUSICBRAINZ_RELEASEGROUPID", _releaseGroup);
-			TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _releaseInnerTrack);
-			TAGCHECK("MUSICBRAINZ_TRACKID", _recording);
-			TAGCHECK("MUSICBRAINZ_WORKID", _work);
-		}
-	}
-}
-
 void Song::LoadDetails() {
 	_is_loaded = false;
 	_fromDB = false;
@@ -72,6 +43,30 @@ void Song::LoadDetails() {
 
 	_track = tag->track();
 	_year = tag->year();
+
+#define TAGPUSH(chk, vec) if (tag->first == chk) { vec.push_back((*value).to8Bit(true)); continue; }
+#define TAGCHECK(chk, val) \
+	if (tag->first == chk) { \
+		if (!val.empty()) { \
+			throw "Tag " #chk " appears multiple times!"; \
+		} \
+		val = (*value).to8Bit(true); \
+	}
+	TagLib::PropertyMap tags = fileref.properties();
+	if(!tags.isEmpty()) {
+		for (auto tag = tags.cbegin(); tag != tags.cend(); ++tag) {
+			auto values = tag->second;
+			for (auto value = values.begin(); value != values.end(); ++value) {
+				TAGPUSH("MUSICBRAINZ_ALBUMARTISTID", _mbAlbumArtists);
+				TAGCHECK("MUSICBRAINZ_ALBUMID", _mbAlbum);
+				TAGPUSH("MUSICBRAINZ_ARTISTID", _mbArtists);
+				TAGCHECK("MUSICBRAINZ_RELEASEGROUPID", _mbReleaseGroup);
+				TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _mbReleaseInnerTrack);
+				TAGCHECK("MUSICBRAINZ_TRACKID", _mbRecording);
+				TAGCHECK("MUSICBRAINZ_WORKID", _mbWork);
+			}
+		}
+	}
 
 	_is_loaded = true;
 }
@@ -138,7 +133,6 @@ Song::Song(const char *path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
-	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetails();
@@ -148,7 +142,6 @@ Song::Song(const std::string path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
-	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetails();
@@ -164,7 +157,6 @@ Song::Song(
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
 	_fromDB(false),
-	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetailsFromDB(db, song_existence_check, cached_modify);
@@ -180,7 +172,6 @@ Song::Song(
 	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
-	_musicbrainz(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetailsFromDB(db, song_existence_check, cached_modify);

@@ -117,6 +117,20 @@ void Song::LoadDetailsFromDB(
 		_realEnd = sqlite3_column_double(stmt, 12);
 		_origArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 13)));
 		_commaSepArtists = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 14)));
+		_mbAlbum = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 15)));
+		nlohmann::json mbalbum_artists = nlohmann::json::parse(
+			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 16)))
+		);
+		_mbAlbumArtists = mbalbum_artists;
+		_mbReleaseInnerTrack = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 17)));
+		nlohmann::json mbartist = nlohmann::json::parse(
+			std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 18)))
+		);
+		_mbArtists = mbartist;
+		_mbReleaseGroup = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 19)));
+		_mbRecording = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 20)));
+		_mbWork = std::string(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 21)));
+
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
 		if (!is_cached)

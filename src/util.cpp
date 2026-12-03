@@ -105,7 +105,10 @@ sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent)
 		" duration, bitrate, sampleRate, channels,"
 		" title, artists, album, track, year, "
 		" mainStart, realStart, mainEnd, realEnd, "
-		" origArtists, commaSepArtists "
+		" origArtists, commaSepArtists, "
+		" musicBrainzAlbum, musicBrainzAlbumArtists, "
+		" musicBrainzReleaseInnerTrack, musicBrainzArtists, "
+		" musicBrainzReleaseGroup, musicBrainzRecording, musicBrainzWork "
 		"FROM song "
 		"WHERE "
 		" path = ? AND lastModify = ?",

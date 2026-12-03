@@ -2,15 +2,49 @@
 #include <filesystem>
 #include <taglib/fileref.h>
 #include <nlohmann/json.hpp>
+#include <taglib/tpropertymap.h>
 
 #include "song.hpp"
 #include "util.hpp"
+
+MusicBrainzData::MusicBrainzData(TagLib::FileRef &file) :
+	_isLoaded(false)
+{
+	TagLib::PropertyMap tags = file.properties();
+	if(!tags.isEmpty())
+		return;
+	for (auto tag = tags.cbegin(); tag != tags.cend(); ++tag) {
+		auto values = tag->second;
+		for (auto value = values.begin(); value != values.end(); ++value) {
+#define TAGPUSH(chk, vec) if (tag->first == chk) { vec.push_back((*value).to8Bit(true)); continue; }
+#define TAGCHECK(chk, val) \
+	if (tag->first == chk) { \
+		if (val.empty()) { \
+			throw "Tag " #chk " appears multiple times!"; \
+		} \
+		val = (*value).to8Bit(true); \
+		_isLoaded = true; \
+	}
+			TAGPUSH("MUSICBRAINZ_ALBUMARTISTID", _albumArtists);
+			TAGCHECK("MUSICBRAINZ_ALBUMID", _album);
+			TAGPUSH("MUSICBRAINZ_ARTISTID", _artists);
+			TAGCHECK("MUSICBRAINZ_RELEASEGROUPID", _releaseGroup);
+			TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _releaseInnerTrack);
+			TAGCHECK("MUSICBRAINZ_TRACKID", _recording);
+			TAGCHECK("MUSICBRAINZ_WORKID", _work);
+		}
+	}
+}
 
 void Song::LoadDetails() {
 	_is_loaded = false;
 	_fromDB = false;
 
 	TagLib::FileRef fileref(_path.c_str());
+	if (fileref.isNull()) {
+		std::cerr << "[warn] Failed to load song file: " << _path << std::endl;
+		return;
+	}
 	TagLib::AudioProperties* audioprops = fileref.audioProperties();
 	if (audioprops == nullptr) {
 		std::cerr << "[warn] Failed to load song file: " << _path << std::endl;

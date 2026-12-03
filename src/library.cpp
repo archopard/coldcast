@@ -148,7 +148,7 @@ Library::Library(
 {
 	for (auto s : excluded_paths) {
 		std::string finalpath = std::filesystem::canonical(std::filesystem::path{s});
-		_excluded_paths.push_back(finalpath + "/");
+		_excluded_paths.push_back(finalpath / "");
 	}
 	std::random_device dev;
 	_randeng = std::mt19937(dev());

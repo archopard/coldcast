@@ -10,7 +10,7 @@
 
 void dblog(void *_, int error, char *err) {
 	(void)_;
-	std::cerr << "sqlite error " << error << ": " << err << std::endl;
+	std::cerr << "[err] SQLite Error: (" << error << ") " << err << std::endl;
 }
 
 static bool global_stop_signalled = false;

@@ -65,6 +65,8 @@ class Daemon {
 		PROTO(long, stream_rate);
 		PROTO(int, stream_fmt_sf);
 
+		OPROTO(std::string, stream_public_link);
+
 		PROTO(sqlite3*, db);
 
 	private:
@@ -100,6 +102,8 @@ class Daemon {
 		std::optional<std::string> _stream_lang;
 		long _stream_rate;
 		int _stream_fmt_sf;
+
+		std::optional<std::string> _stream_public_link;
 
 		Song *_current_song;
 		double _current_pos;

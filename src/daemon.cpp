@@ -49,6 +49,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		throw "SQLite database failed to open!";
 	if (sqlite3_config(SQLITE_CONFIG_LOG, dblog, NULL) != SQLITE_OK)
 		throw "SQLite database failed to open!";
+	if (sqlite3_busy_timeout(dblog, 5000) != SQLITE_OK)
+		throw "SQLite database failed to open!";
 
 	char *sqerr = NULL;
 	sqret = sqlite3_exec(

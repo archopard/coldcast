@@ -152,7 +152,7 @@ void Library::PreflightChecks() {
 			_precompiled_unrepeat_values[n] = _prevent_repeating_for;
 		else {
 			if (!warned_unrepeat_disrespect) {
-				std::cerr << "[warn] Will not be able to respect configured unrepeat values: Reachable songs from some tracks is fewer." << std::endl;
+				std::cerr << "[warn] Will not be able to truly respect configured unrepeat values: Reachable songs from some tracks is fewer." << std::endl;
 				warned_unrepeat_disrespect = true;
 			}
 			if (_prevent_repeating_for > 12 && (_prevent_repeating_for - 10) < reachable)

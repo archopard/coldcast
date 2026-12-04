@@ -123,7 +123,7 @@ sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 		MBRESET(Artists) MBRESET(ReleaseGroup) MBRESET(Recording) MBRESET(Work)
 		" lastModify=excluded.lastModify "
 		"RETURNING "
-		" mainStart, realStart, mainEnd, realEnd, energeticScore ",
+		" mainStart, realStart, mainEnd, realEnd, energeticScore, rowid ",
 		-1,
 		will_be_persistent ? SQLITE_PREPARE_PERSISTENT : 0,
 		&stmt,
@@ -146,7 +146,7 @@ sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent)
 		" musicBrainzAlbum, musicBrainzAlbumArtists, "
 		" musicBrainzReleaseInnerTrack, musicBrainzArtists, "
 		" musicBrainzReleaseGroup, musicBrainzRecording, musicBrainzWork, "
-		" energeticScore "
+		" energeticScore, rowid "
 		"FROM song "
 		"WHERE "
 		" path = ? AND lastModify = ?",

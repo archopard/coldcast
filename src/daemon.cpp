@@ -466,7 +466,7 @@ int Daemon::ServerLoop() {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 
-			std::cout << "Now streaming: ";
+			std::cout << "Now streaming: [" << song.dbRowid() << "] ";
 			if (song.title() == "[no title]") {
 				std::cout << song.path();
 			} else {

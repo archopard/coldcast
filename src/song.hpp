@@ -75,6 +75,8 @@ class Song {
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
 		OSETPROTO(double, energeticScore);
+
+		PROTO(int, dbRowid);
 	private:
 		bool _is_loaded;
 
@@ -124,6 +126,7 @@ class Song {
 		std::optional<double> _energeticScore;
 
 		bool _fromDB;
+		int _dbRowid;
 
 		std::string _artist_splitters;
 		void LoadDetails();

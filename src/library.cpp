@@ -56,8 +56,12 @@ void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool d
 	if (!song.is_loaded())
 		return;
 	song.CommitToDB(_db, modified, _song_insertion);
-	if (!song.energeticScore() && _only_energy_configured_songs)
-		return;
+	if (!song.energeticScore()) {
+		if (_treat_null_energy_as_0)
+			song.set_energeticScore(0.0);
+		else if (_only_energy_configured_songs)
+			return;
+	}
 
 	auto known_index = _known_song_paths.find(real_path);
 	if (known_index == _known_song_paths.end()) {

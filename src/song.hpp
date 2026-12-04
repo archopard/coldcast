@@ -74,7 +74,7 @@ class Song {
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
-		OPROTO(double, energeticScore);
+		OSETPROTO(double, energeticScore);
 	private:
 		bool _is_loaded;
 

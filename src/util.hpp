@@ -10,6 +10,9 @@
 #define SETPROTO(type, field) \
 	PROTO(type, field) \
 	void set_##field(type value) { _##field = value; }
+#define OSETPROTO(type, field) \
+	OPROTO(type, field) \
+	void set_##field(type value) { _##field = std::optional{value}; }
 #define VPROTO(type, field) PROTO(const std::vector<type>&, field)
 #define OPROTO(type, field) PROTO(std::optional<type>, field)
 

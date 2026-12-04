@@ -56,6 +56,8 @@ void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool d
 	if (!song.is_loaded())
 		return;
 	song.CommitToDB(_db, modified, _song_insertion);
+	if (!song.energeticScore() && _only_energy_configured_songs)
+		return;
 
 	auto known_index = _known_song_paths.find(real_path);
 	if (known_index == _known_song_paths.end()) {
@@ -136,12 +138,14 @@ long Library::GetRandomSongIndex() {
 Library::Library(
 	sqlite3 *db,
 	long prevent_repating_for,
+	bool only_energy_configured_songs,
 	std::vector<std::string> excluded_paths,
 	std::string artist_splitters
 ) :
 	_db(db),
 	_unrepeat_underrun_reported(false),
 	_artist_splitters(artist_splitters),
+	_only_energy_configured_songs(only_energy_configured_songs),
 	_prevent_repating_for(prevent_repating_for > 0 ? prevent_repating_for : -1),
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))

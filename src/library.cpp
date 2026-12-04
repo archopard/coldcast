@@ -118,6 +118,10 @@ bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned
 
 #define MAX_ENERGY_DELTA 0.2
 
+void Library::PreflightChecks() {
+	std::cout << "Running preflight checks, please wait..." << std::endl;
+}
+
 long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;

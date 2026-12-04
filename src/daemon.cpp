@@ -139,6 +139,9 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		excluded_paths
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
+
+	_library->PreflightChecks();
+
 	std::cerr << "Config successfully parsed." << std::endl;
 }
 

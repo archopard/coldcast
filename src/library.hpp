@@ -36,6 +36,9 @@ class Library {
 			bool force_refresh = false
 		);
 		void Refresh(bool force_refresh = false);
+
+		void PreflightChecks();
+
 		long GetRandomSongIndex();
 
 		PROTO(long, prevent_repeating_for);

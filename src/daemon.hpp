@@ -46,6 +46,8 @@ class Daemon {
 		PROTO(bool, respect_real_start_ends);
 		PROTO(bool, respect_main_start_ends);
 
+		PROTO(bool, only_energy_configured_songs);
+
 		OPROTO(int, http_port);
 
 		PROTO(std::string, host);
@@ -83,6 +85,8 @@ class Daemon {
 		Library *_library;
 		bool _respect_real_start_ends;
 		bool _respect_main_start_ends;
+
+		bool _only_energy_configured_songs;
 
 		std::optional<int> _http_port;
 

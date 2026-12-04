@@ -91,6 +91,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_respect_main_start_ends = GETJSONOPTBOOL("respect_main_start_ends");
 	_respect_real_start_ends = GETJSONOPTBOOL("respect_real_start_ends");
 
+	_only_energy_configured_songs = GETJSONOPTBOOL("only_energy_configured_songs");
+
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
 	_user = GETJSONOPT("user");

@@ -1,6 +1,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include <cmath>
 #include <cstring>
 #include <iostream>
 #include <algorithm>
@@ -115,22 +116,53 @@ bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned
 	);
 }
 
+#define MAX_ENERGY_DELTA 0.2
+
 long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
-	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
-	if (_prevent_repeating_for > 0 && _songs.size() <= (long unsigned int)_prevent_repeating_for) {
+
+	std::vector<long> possible_songs;
+
+	long last_picked = _last_played.empty() ? -1 : _last_played[0];
+	Song &last_played = last_picked == -1 ? _empty_song : _songs[last_picked];
+	double last_energetic_score = last_played.energeticScore() ? *last_played.energeticScore() : _last_known_energetic_score;
+
+	for (long unsigned int n = 0; n < _songs.size(); n++) {
+		if (!_only_energy_configured_songs || _last_played.empty()) {
+			possible_songs.push_back(n);
+			continue;
+		}
+		Song &song = _songs[n];
+		double energeticScore;
+		if (song.energeticScore())
+			energeticScore = *song.energeticScore();
+		else if (_treat_null_energy_as_0)
+			energeticScore = 0.0;
+		else
+			continue;
+		double delta = std::abs(energeticScore - last_energetic_score);
+		if (delta > MAX_ENERGY_DELTA)
+			continue;
+		possible_songs.push_back(n);
+	}
+
+	long unsigned int possible_length = possible_songs.size();
+	if (_prevent_repeating_for > 0 && possible_length <= (long unsigned int)_prevent_repeating_for) {
 		if (!_unrepeat_underrun_reported) {
-			std::cerr << "[warn] Refusing to honor prevent_repeating_for config: Song library has fewer tracks." << std::endl;
-			_prevent_repeating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;
-			if (_songs.size() > 8)
+			//  FIXME
+			std::cerr << "[warn] Refusing to honor prevent_repeating_for config: Possible track list has fewer tracks." << std::endl;
+			_prevent_repeating_for = (possible_length > 8) ? (possible_length - 6) : -1;
+			if (possible_length > 8)
 				std::cerr << "[warn] Setting the parameter to " << _prevent_repeating_for << " instead to prevent repeating to an extent." << std::endl;
 		}
 		_unrepeat_underrun_reported = true;
 	}
+
+	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, possible_length - 1);
 	while (true) {
-		long picked = songselector(_randeng);
-		if (_prevent_repeating_for == -1 || _last_played.empty() || (_songs.size() <= (long unsigned int)_prevent_repeating_for)) {
+		long picked = possible_songs[songselector(_randeng)];
+		if (_prevent_repeating_for == -1 || _last_played.empty() || (possible_length <= (long unsigned int)_prevent_repeating_for)) {
 			_last_played.push_front(picked);
 			return picked;
 		}
@@ -152,6 +184,8 @@ Library::Library(
 	std::string artist_splitters
 ) :
 	_db(db),
+	_empty_song(Song()),
+	_last_known_energetic_score(0.0),
 	_unrepeat_underrun_reported(false),
 	_artist_splitters(artist_splitters),
 	_only_energy_configured_songs(only_energy_configured_songs),

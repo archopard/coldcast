@@ -51,10 +51,12 @@ class Library {
 		std::unordered_map<std::string, long> _known_song_paths;
 
 		sqlite3 *_db;
+		Song _empty_song;
 
 		long _prevent_repeating_for;
 		bool _unrepeat_underrun_reported;
 		std::deque<long> _last_played;
+		double _last_known_energetic_score;
 
 		bool _only_energy_configured_songs;
 		bool _treat_null_energy_as_0;

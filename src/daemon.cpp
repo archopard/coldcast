@@ -92,6 +92,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_respect_real_start_ends = GETJSONOPTBOOL("respect_real_start_ends");
 
 	_only_energy_configured_songs = GETJSONOPTBOOL("only_energy_configured_songs");
+	_treat_null_energy_as_0 = GETJSONOPTBOOL("treat_null_energy_as_0");
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
@@ -134,6 +135,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		_db,
 		jsonfile.count("prevent_repeating_for") ? (long)jsonfile["prevent_repeating_for"] : -1,
 		_only_energy_configured_songs,
+		_treat_null_energy_as_0,
 		excluded_paths
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);

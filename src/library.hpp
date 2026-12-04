@@ -14,6 +14,7 @@ class Library {
 			sqlite3 *db,
 			long prevent_repating_for,
 			bool only_energy_configured_songs,
+			bool treat_null_energy_as_0,
 			std::vector<std::string> excluded_paths,
 			std::string artist_splitters = ",;&/"
 		);
@@ -56,6 +57,7 @@ class Library {
 		std::deque<long> _last_played;
 
 		bool _only_energy_configured_songs;
+		bool _treat_null_energy_as_0;
 
 		std::mt19937 _randeng;
 		sqlite3_stmt *_song_insertion;

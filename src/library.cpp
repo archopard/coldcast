@@ -139,6 +139,7 @@ Library::Library(
 	sqlite3 *db,
 	long prevent_repating_for,
 	bool only_energy_configured_songs,
+	bool treat_null_energy_as_0,
 	std::vector<std::string> excluded_paths,
 	std::string artist_splitters
 ) :
@@ -146,6 +147,7 @@ Library::Library(
 	_unrepeat_underrun_reported(false),
 	_artist_splitters(artist_splitters),
 	_only_energy_configured_songs(only_energy_configured_songs),
+	_treat_null_energy_as_0(treat_null_energy_as_0),
 	_prevent_repating_for(prevent_repating_for > 0 ? prevent_repating_for : -1),
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))

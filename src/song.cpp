@@ -125,6 +125,8 @@ void Song::LoadDetailsFromDB(
 		_mbRecording = load_text_from_stmt(stmt, 20);
 		_mbWork = load_text_from_stmt(stmt, 21);
 		_energeticScore = std::optional{sqlite3_column_double(stmt, 22)};
+		if ((sqlite3_column_type(stmt, 22) & SQLITE_NULL) != 0)
+			_energeticScore = std::nullopt;
 
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
@@ -246,6 +248,8 @@ void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_inserti
 		_mainEnd = sqlite3_column_double(stmt, 2);
 		_realEnd = sqlite3_column_double(stmt, 3);
 		_energeticScore = std::optional{sqlite3_column_double(stmt, 4)};
+		if ((sqlite3_column_type(stmt, 4) & SQLITE_NULL) != 0)
+			_energeticScore = std::nullopt;
 	}
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);

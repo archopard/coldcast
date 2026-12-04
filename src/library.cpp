@@ -164,7 +164,6 @@ void Library::PreflightChecks() {
 			else
 				_precompiled_unrepeat_values[n] = -1;
 		}
-		std::cout << "#" << n << ": REACHABLE:" << reachable << ", UNREPEAT:" << _precompiled_unrepeat_values[n] << " [" << lhs.title() << "]" << std::endl;
 	}
 }
 

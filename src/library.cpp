@@ -101,6 +101,16 @@ void Library::Refresh(bool force_refresh) {
 		RefreshPath(path, true, force_refresh);
 }
 
+bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned int prevent_repeating_for) {
+	return std::any_of(
+		last_played.cbegin(),
+		last_played.size() > prevent_repeating_for
+			? (last_played.cbegin() + prevent_repeating_for)
+			: last_played.cend(),
+		[&picked](int n) { return n == picked; }
+	);
+}
+
 long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
@@ -121,13 +131,7 @@ long Library::GetRandomSongIndex() {
 			return picked;
 		}
 
-		if (std::any_of(
-			_last_played.cbegin(),
-			_last_played.size() > (long unsigned int)_prevent_repeating_for
-				? (_last_played.cbegin() + _prevent_repeating_for)
-				: _last_played.cend(),
-			[&picked](int n) { return n == picked; }
-		))
+		if (is_this_repeating(_last_played, picked, _prevent_repeating_for))
 			continue;
 
 		_last_played.push_front(picked);

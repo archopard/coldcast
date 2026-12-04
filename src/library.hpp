@@ -61,6 +61,8 @@ class Library {
 		std::deque<long> _last_played;
 		double _last_known_energetic_score;
 
+		std::unordered_map<long, long> _precompiled_unrepeat_values;
+
 		bool _only_energy_configured_songs;
 		bool _treat_null_energy_as_0;
 

@@ -120,58 +120,98 @@ bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned
 
 void Library::PreflightChecks() {
 	std::cout << "Running preflight checks, please wait..." << std::endl;
+
+	// check if unrepeat values can be respected
+	bool warned_unrepeat_disrespect = false;
+	for (long unsigned int n = 0; n < _songs.size(); n++) {
+		if (_prevent_repeating_for < 1) {
+			_precompiled_unrepeat_values[n] = -1;
+			continue;
+		}
+		Song &lhs = _songs[n];
+		bool wanted_energy_score = !!lhs.energeticScore();
+		long reachable = 0;
+		for (long unsigned int x = 0; x < _songs.size(); x++) {
+			if (x == n)
+				continue;
+			Song &rhs = _songs[x];
+			if (wanted_energy_score) {
+				if (rhs.energeticScore()) {
+					double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
+					if (delta < MAX_ENERGY_DELTA)
+						reachable++;
+				} else if (_treat_null_energy_as_0) {
+					if (std::abs(*lhs.energeticScore()) < MAX_ENERGY_DELTA)
+						reachable++;
+				} else if (!_only_energy_configured_songs)
+					reachable++;
+			} else if (!rhs.energeticScore())
+				reachable++;
+		}
+		if (_prevent_repeating_for < reachable)
+			_precompiled_unrepeat_values[n] = _prevent_repeating_for;
+		else {
+			if (!warned_unrepeat_disrespect) {
+				std::cerr << "[warn] Will not be able to respect configured unrepeat values: Reachable songs from some tracks is fewer." << std::endl;
+				warned_unrepeat_disrespect = true;
+			}
+			if (_prevent_repeating_for > 12 && (_prevent_repeating_for - 10) < reachable)
+				_precompiled_unrepeat_values[n] = _prevent_repeating_for - 12;
+			else if (reachable > 8)
+				_precompiled_unrepeat_values[n] = reachable - 5;
+			else if (reachable > 1)
+				_precompiled_unrepeat_values[n] = 1;
+			else
+				_precompiled_unrepeat_values[n] = -1;
+		}
+		std::cout << "#" << n << ": REACHABLE:" << reachable << ", UNREPEAT:" << _precompiled_unrepeat_values[n] << " [" << lhs.title() << "]" << std::endl;
+	}
 }
 
 long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 
+	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
+	if (_last_played.empty()) {
+		long picked = songselector(_randeng);
+		_last_played.push_front(picked);
+		return picked;
+	}
+
+	long last_picked = _last_played[0];
+	Song &last_played = _songs[last_picked];
+	long no_repeating_for = _precompiled_unrepeat_values[last_picked];
+	std::optional<double> last_energetic_score = last_played.energeticScore();
+	if (!last_energetic_score && _treat_null_energy_as_0)
+		last_energetic_score = std::optional{0.0};
+
 	std::vector<long> possible_songs;
 
-	long last_picked = _last_played.empty() ? -1 : _last_played[0];
-	Song &last_played = last_picked == -1 ? _empty_song : _songs[last_picked];
-	double last_energetic_score = last_played.energeticScore() ? *last_played.energeticScore() : _last_known_energetic_score;
-
 	for (long unsigned int n = 0; n < _songs.size(); n++) {
-		if (!_only_energy_configured_songs || _last_played.empty()) {
-			possible_songs.push_back(n);
-			continue;
-		}
 		Song &song = _songs[n];
-		double energeticScore;
-		if (song.energeticScore())
-			energeticScore = *song.energeticScore();
-		else if (_treat_null_energy_as_0)
-			energeticScore = 0.0;
-		else
-			continue;
-		double delta = std::abs(energeticScore - last_energetic_score);
-		if (delta > MAX_ENERGY_DELTA)
-			continue;
-		possible_songs.push_back(n);
+		std::optional<double> curr_energetic_score = song.energeticScore();
+		if (!curr_energetic_score && _treat_null_energy_as_0)
+			curr_energetic_score = std::optional{0.0};
+		if (last_energetic_score && curr_energetic_score) {
+			double delta = std::abs(*last_energetic_score - *curr_energetic_score);
+			if (delta < MAX_ENERGY_DELTA)
+				possible_songs.push_back(n);
+		} else if (!last_energetic_score && !curr_energetic_score)
+			possible_songs.push_back(n);
 	}
+
 
 	long unsigned int possible_length = possible_songs.size();
-	if (_prevent_repeating_for > 0 && possible_length <= (long unsigned int)_prevent_repeating_for) {
-		if (!_unrepeat_underrun_reported) {
-			//  FIXME
-			std::cerr << "[warn] Refusing to honor prevent_repeating_for config: Possible track list has fewer tracks." << std::endl;
-			_prevent_repeating_for = (possible_length > 8) ? (possible_length - 6) : -1;
-			if (possible_length > 8)
-				std::cerr << "[warn] Setting the parameter to " << _prevent_repeating_for << " instead to prevent repeating to an extent." << std::endl;
-		}
-		_unrepeat_underrun_reported = true;
-	}
 
-	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, possible_length - 1);
 	while (true) {
-		long picked = possible_songs[songselector(_randeng)];
-		if (_prevent_repeating_for == -1 || _last_played.empty() || (possible_length <= (long unsigned int)_prevent_repeating_for)) {
+		long picked = possible_songs[songselector(_randeng) % possible_length];
+		if (no_repeating_for == -1 || (possible_length <= (long unsigned int)no_repeating_for)) {
 			_last_played.push_front(picked);
 			return picked;
 		}
 
-		if (is_this_repeating(_last_played, picked, _prevent_repeating_for))
+		if (is_this_repeating(_last_played, picked, no_repeating_for))
 			continue;
 
 		_last_played.push_front(picked);

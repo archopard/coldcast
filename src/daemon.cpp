@@ -66,6 +66,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 
 		"	mainStart REAL, realStart REAL,\n"
 		"	mainEnd REAL, realEnd REAL,\n"
+		"       energeticScore REAL,\n"
 
 		"	musicBrainzAlbum TEXT,\n"
 		"	musicBrainzAlbumArtists TEXT,\n"

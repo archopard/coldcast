@@ -105,26 +105,26 @@ long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
-	if (_prevent_repating_for > 0 && _songs.size() <= (long unsigned int)_prevent_repating_for) {
+	if (_prevent_repeating_for > 0 && _songs.size() <= (long unsigned int)_prevent_repeating_for) {
 		if (!_unrepeat_underrun_reported) {
-			std::cerr << "[warn] Refusing to honor prevent_repating_for config: Song library has fewer tracks." << std::endl;
-			_prevent_repating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;
+			std::cerr << "[warn] Refusing to honor prevent_repeating_for config: Song library has fewer tracks." << std::endl;
+			_prevent_repeating_for = (_songs.size() > 8) ? (_songs.size() - 6) : -1;
 			if (_songs.size() > 8)
-				std::cerr << "[warn] Setting the parameter to " << _prevent_repating_for << " instead to prevent repeating to an extent." << std::endl;
+				std::cerr << "[warn] Setting the parameter to " << _prevent_repeating_for << " instead to prevent repeating to an extent." << std::endl;
 		}
 		_unrepeat_underrun_reported = true;
 	}
 	while (true) {
 		long picked = songselector(_randeng);
-		if (_prevent_repating_for == -1 || _last_played.empty() || (_songs.size() <= (long unsigned int)_prevent_repating_for)) {
+		if (_prevent_repeating_for == -1 || _last_played.empty() || (_songs.size() <= (long unsigned int)_prevent_repeating_for)) {
 			_last_played.push_front(picked);
 			return picked;
 		}
 
 		if (std::any_of(
 			_last_played.cbegin(),
-			_last_played.size() > (long unsigned int)_prevent_repating_for
-				? (_last_played.cbegin() + _prevent_repating_for)
+			_last_played.size() > (long unsigned int)_prevent_repeating_for
+				? (_last_played.cbegin() + _prevent_repeating_for)
 				: _last_played.cend(),
 			[&picked](int n) { return n == picked; }
 		))
@@ -137,7 +137,7 @@ long Library::GetRandomSongIndex() {
 
 Library::Library(
 	sqlite3 *db,
-	long prevent_repating_for,
+	long prevent_repeating_for,
 	bool only_energy_configured_songs,
 	bool treat_null_energy_as_0,
 	std::vector<std::string> excluded_paths,
@@ -148,7 +148,7 @@ Library::Library(
 	_artist_splitters(artist_splitters),
 	_only_energy_configured_songs(only_energy_configured_songs),
 	_treat_null_energy_as_0(treat_null_energy_as_0),
-	_prevent_repating_for(prevent_repating_for > 0 ? prevent_repating_for : -1),
+	_prevent_repeating_for(prevent_repeating_for > 0 ? prevent_repeating_for : -1),
 	_song_insertion(prepare_song_insertion(db, true)),
 	_song_existence_check(prepare_song_existence_check(db, true))
 {

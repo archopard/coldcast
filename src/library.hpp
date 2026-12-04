@@ -12,7 +12,7 @@ class Library {
 	public:
 		Library(
 			sqlite3 *db,
-			long prevent_repating_for,
+			long prevent_repeating_for,
 			bool only_energy_configured_songs,
 			bool treat_null_energy_as_0,
 			std::vector<std::string> excluded_paths,
@@ -38,7 +38,7 @@ class Library {
 		void Refresh(bool force_refresh = false);
 		long GetRandomSongIndex();
 
-		PROTO(long, prevent_repating_for);
+		PROTO(long, prevent_repeating_for);
 		VPROTO(std::string, excluded_paths);
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
@@ -52,7 +52,7 @@ class Library {
 
 		sqlite3 *_db;
 
-		long _prevent_repating_for;
+		long _prevent_repeating_for;
 		bool _unrepeat_underrun_reported;
 		std::deque<long> _last_played;
 

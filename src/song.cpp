@@ -124,7 +124,7 @@ void Song::LoadDetailsFromDB(
 		_mbReleaseGroup = load_text_from_stmt(stmt, 19);
 		_mbRecording = load_text_from_stmt(stmt, 20);
 		_mbWork = load_text_from_stmt(stmt, 21);
-		_energeticScore = sqlite3_column_double(stmt, 22);
+		_energeticScore = std::optional{sqlite3_column_double(stmt, 22)};
 
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
@@ -141,6 +141,7 @@ void Song::LoadDetailsFromDB(
 Song::Song(const char *path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
+	_energeticScore(std::nullopt),
 	_fromDB(false),
 	_is_loaded(false)
 {
@@ -149,6 +150,7 @@ Song::Song(const char *path, std::string artist_splitters) :
 
 Song::Song(const std::string path, std::string artist_splitters) :
 	_artist_splitters(artist_splitters),
+	_energeticScore(std::nullopt),
 	_path(path),
 	_fromDB(false),
 	_is_loaded(false)
@@ -165,6 +167,7 @@ Song::Song(
 ) :
 	_artist_splitters(artist_splitters),
 	_path(std::string(path)),
+	_energeticScore(std::nullopt),
 	_fromDB(false),
 	_is_loaded(false)
 {
@@ -181,6 +184,7 @@ Song::Song(
 	_artist_splitters(artist_splitters),
 	_path(path),
 	_fromDB(false),
+	_energeticScore(std::nullopt),
 	_is_loaded(false)
 {
 	LoadDetailsFromDB(db, song_existence_check, cached_modify);
@@ -241,7 +245,7 @@ void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_inserti
 		_realStart = sqlite3_column_double(stmt, 1);
 		_mainEnd = sqlite3_column_double(stmt, 2);
 		_realEnd = sqlite3_column_double(stmt, 3);
-		_energeticScore = sqlite3_column_double(stmt, 4);
+		_energeticScore = std::optional{sqlite3_column_double(stmt, 4)};
 	}
 	if (sqlite3_step(stmt) != SQLITE_DONE)
 		throw sqlite3_errmsg(db);

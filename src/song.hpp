@@ -15,6 +15,7 @@ class Song {
 	public:
 		Song() :
 			_is_loaded(false),
+			_energeticScore(std::nullopt),
 			_artist_splitters(",;&/") {}
 		Song(
 			const char *path,
@@ -73,7 +74,7 @@ class Song {
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
-		PROTO(float, energeticScore);
+		OPROTO(double, energeticScore);
 	private:
 		bool _is_loaded;
 
@@ -120,7 +121,7 @@ class Song {
 		// a value of inclusive range [-1.0, +1.0]
 		// closer to -1.0 is slow calm moody songs
 		// closer to +1.0 is stuff like https://youtu.be/51tMCy8vhSM
-		float _energeticScore;
+		std::optional<double> _energeticScore;
 
 		bool _fromDB;
 

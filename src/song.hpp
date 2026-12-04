@@ -73,6 +73,7 @@ class Song {
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
+		PROTO(float, energeticScore);
 	private:
 		bool _is_loaded;
 
@@ -115,6 +116,11 @@ class Song {
 		double _mainEnd;
 		double _realEnd;
 		double _lastModify;
+
+		// a value of inclusive range [-1.0, +1.0]
+		// closer to -1.0 is slow calm moody songs
+		// closer to +1.0 is stuff like https://youtu.be/51tMCy8vhSM
+		float _energeticScore;
 
 		bool _fromDB;
 

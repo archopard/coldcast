@@ -350,6 +350,11 @@ long resample(
 	}
 }
 
+void handleMonoToStereo(double *buffer, long frames) {
+	for (long n = frames - 1; n >= 0; n--)
+		buffer[2*n] = buffer[(2*n) + 1] = buffer[n];
+}
+
 int Daemon::ServerLoop() {
 	// we are now interacting with the server
 
@@ -361,6 +366,7 @@ int Daemon::ServerLoop() {
 
 	double remainingRuntime = -1.0;
 	long currentSong = -1;
+	bool monoToStereoNeeded = false;
 	Song song;
 	SndfileHandle reader;
 	SndfileHandle writer;
@@ -406,14 +412,15 @@ int Daemon::ServerLoop() {
 			_current_song = &song;
 			_current_pos = 0.0;
 			remainingRuntime = -1.0;
-			available_frames = buffer.size() / reader.channels();
+			monoToStereoNeeded = reader.channels() == 1;
+			available_frames = buffer.size() / (monoToStereoNeeded ? 2 : reader.channels());
 			source_sample_rate = reader.samplerate();
 			target_sample_rate = _target_sample_rate;
 			rate_engine = NULL;
 			frame_adjustment = 0;
 			if (source_sample_rate != target_sample_rate) {
 				// sample rate conversion is needed here
-				rate_engine = src_new(SRC_SINC_MEDIUM_QUALITY, reader.channels(), &rate_error);
+				rate_engine = src_new(SRC_SINC_MEDIUM_QUALITY, monoToStereoNeeded ? 2 : reader.channels(), &rate_error);
 				if (rate_engine) {
 					frame_adjustment = available_frames * (1 - (source_sample_rate * 0.9)/target_sample_rate);
 					if (frame_adjustment < 0) {
@@ -432,7 +439,7 @@ int Daemon::ServerLoop() {
 				this,
 				SFM_WRITE,
 				_stream_fmt_sf,
-				reader.channels(),
+				monoToStereoNeeded ? 2 : reader.channels(),
 				target_sample_rate
 			);
 			int val = SF_BITRATE_MODE_CONSTANT;
@@ -489,7 +496,7 @@ int Daemon::ServerLoop() {
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
 			for (long i = 0; i < 9600; i++)
 				buffer[i] = ditherer(_randeng);
-			ret = 9600 / reader.channels();
+			ret = 9600 / (monoToStereoNeeded ? 2 : reader.channels());
 			output_buffer = buffer.data();
 			output_length = ret;
 		} else {
@@ -504,11 +511,14 @@ int Daemon::ServerLoop() {
 				currentSong = -1;
 				continue;
 			}
+			if (monoToStereoNeeded) {
+				handleMonoToStereo(buffer.data(), ret);
+			}
 			output_buffer = buffer.data();
 			output_length = ret;
 			_current_pos += (double)ret / reader.samplerate();
 			remainingRuntime -= (double)ret / reader.samplerate();
-			for (long i = 0; i < ret * reader.channels(); i++) {
+			for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
 				if (i >= 0.990f || i <= -0.990f)
 					continue;
 				buffer[i] += ditherer(_randeng);
@@ -521,7 +531,7 @@ int Daemon::ServerLoop() {
 					source_sample_rate,
 					target_sample_rate,
 					available_frames,
-					reader.channels(),
+					(monoToStereoNeeded ? 2 : reader.channels()),
 					ret < (available_frames - frame_adjustment),
 					rate_engine
 				);
@@ -530,7 +540,7 @@ int Daemon::ServerLoop() {
 		sf_count_t offset = 0;
 		sf_count_t remaining = output_length;
 		while (remaining) {
-			ret = writer.writef(output_buffer + (offset * sizeof(double) * reader.channels()), remaining);
+			ret = writer.writef(output_buffer + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);
 			if (ret < 0) {
 				std::cerr << "Failed to read: " << writer.strError() << std::endl;
 				currentSong = -1;

@@ -93,6 +93,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 
 	_only_energy_configured_songs = GETJSONOPTBOOL("only_energy_configured_songs");
 	_treat_null_energy_as_0 = GETJSONOPTBOOL("treat_null_energy_as_0");
+	_broadcast_database_metadata = GETJSONOPTBOOL("broadcast_database_metadata");
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
@@ -302,17 +303,35 @@ sf_count_t _seek(sf_count_t _a, int _b, void *_) {
 
 void CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer) {
 	const char *acc;
-#define COPYTHIS(field) \
+#define COPYSFILE(field) \
 	if ((acc = reader.getString(SF_STR_##field))) \
 		writer.setString(SF_STR_##field, acc); \
 	else \
 		writer.setString(SF_STR_##field, "")
-	COPYTHIS(TITLE);
-	COPYTHIS(ALBUM);
-	COPYTHIS(ARTIST);
-	COPYTHIS(DATE);
-	COPYTHIS(TRACKNUMBER);
+	COPYSFILE(TITLE);
+	COPYSFILE(ALBUM);
+	COPYSFILE(ARTIST);
+	COPYSFILE(DATE);
+	COPYSFILE(TRACKNUMBER);
 	writer.setString(SF_STR_COMMENT, mbTrack.empty() ? "" : ("https://musicbrainz.org/track/" + mbTrack).c_str());
+}
+
+void CopyDatabaseToWriter(Song &song, SndfileHandle &writer) {
+#define COPYDB(field, dst) \
+	if (song.field().empty()) \
+		writer.setString(SF_STR_##dst, ""); \
+	else \
+		writer.setString(SF_STR_##dst, song.field().c_str())
+	COPYDB(title, TITLE);
+	COPYDB(album, ALBUM);
+	COPYDB(origArtists, ARTIST);
+	std::string year = std::to_string(song.year());
+	std::string track = std::to_string(song.track());
+	if (song.year() != 0)
+		writer.setString(SF_STR_DATE, year.c_str());
+	if (song.track() != 0)
+		writer.setString(SF_STR_TRACKNUMBER, track.c_str());
+	writer.setString(SF_STR_COMMENT, song.mbReleaseInnerTrack().empty() ? "" : ("https://musicbrainz.org/track/" + song.mbReleaseInnerTrack()).c_str());
 }
 
 #define MAX_FRAMES 16384
@@ -444,7 +463,11 @@ int Daemon::ServerLoop() {
 			);
 			int val = SF_BITRATE_MODE_CONSTANT;
 			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
-			CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
+			if (_broadcast_database_metadata) {
+				CopyDatabaseToWriter(song, writer);
+			} else {
+				CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
+			}
 
 			long framesToSkip = -1, _framesToSkip = -1;
 			double secondsToSkip = 0.0;

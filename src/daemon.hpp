@@ -49,6 +49,8 @@ class Daemon {
 		PROTO(bool, only_energy_configured_songs);
 		PROTO(bool, treat_null_energy_as_0);
 
+		PROTO(bool, broadcast_database_metadata);
+
 		OPROTO(int, http_port);
 
 		PROTO(std::string, host);
@@ -89,6 +91,8 @@ class Daemon {
 
 		bool _only_energy_configured_songs;
 		bool _treat_null_energy_as_0;
+
+		bool _broadcast_database_metadata;
 
 		std::optional<int> _http_port;
 

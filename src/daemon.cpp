@@ -325,10 +325,9 @@ void CopyDatabaseToWriter(Song &song, SndfileHandle &writer) {
 	COPYDB(title, TITLE);
 	COPYDB(album, ALBUM);
 	COPYDB(origArtists, ARTIST);
-	std::string year = std::to_string(song.year());
+	std::string year = song.date().empty() ? (song.year() == 0 ? "" : std::to_string(song.year())) : song.date();
+	writer.setString(SF_STR_DATE, year.c_str());
 	std::string track = std::to_string(song.track());
-	if (song.year() != 0)
-		writer.setString(SF_STR_DATE, year.c_str());
 	if (song.track() != 0)
 		writer.setString(SF_STR_TRACKNUMBER, track.c_str());
 	writer.setString(SF_STR_COMMENT, song.mbReleaseInnerTrack().empty() ? "" : ("https://musicbrainz.org/track/" + song.mbReleaseInnerTrack()).c_str());

@@ -196,7 +196,9 @@ long Library::GetRandomSongIndex() {
 			double delta = std::abs(*last_energetic_score - *curr_energetic_score);
 			if (delta < MAX_ENERGY_DELTA)
 				possible_songs.push_back(n);
-		} else if (!last_energetic_score && !curr_energetic_score)
+		} else if (last_energetic_score && !curr_energetic_score && !_only_energy_configured_songs) {
+			possible_songs.push_back(n);
+		} else if (!last_energetic_score)
 			possible_songs.push_back(n);
 	}
 

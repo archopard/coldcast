@@ -129,23 +129,25 @@ void Library::PreflightChecks() {
 			continue;
 		}
 		Song &lhs = _songs[n];
+		std::optional<double> lhs_energetic_score = lhs.energeticScore();
+		if (!lhs_energetic_score && _treat_null_energy_as_0)
+			lhs_energetic_score = std::optional{0.0};
 		bool wanted_energy_score = !!lhs.energeticScore();
 		long reachable = 0;
 		for (long unsigned int x = 0; x < _songs.size(); x++) {
 			if (x == n)
 				continue;
 			Song &rhs = _songs[x];
-			if (wanted_energy_score) {
-				if (rhs.energeticScore()) {
-					double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
-					if (delta < MAX_ENERGY_DELTA)
-						reachable++;
-				} else if (_treat_null_energy_as_0) {
-					if (std::abs(*lhs.energeticScore()) < MAX_ENERGY_DELTA)
-						reachable++;
-				} else if (!_only_energy_configured_songs)
+			std::optional<double> rhs_energetic_score = rhs.energeticScore();
+			if (!rhs_energetic_score && _treat_null_energy_as_0)
+				rhs_energetic_score = std::optional{0.0};
+			if (lhs_energetic_score && rhs_energetic_score) {
+				double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
+				if (delta < MAX_ENERGY_DELTA)
 					reachable++;
-			} else if (!rhs.energeticScore())
+			} else if (lhs_energetic_score && !rhs_energetic_score && !_only_energy_configured_songs) {
+				reachable++;
+			} else if (!lhs_energetic_score)
 				reachable++;
 		}
 		if (_prevent_repeating_for < reachable)

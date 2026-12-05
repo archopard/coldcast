@@ -31,6 +31,7 @@ target_compile_options(coldcast
 	-Wall -Wextra -Wpedantic -Wno-reorder
 	-DVERSION="${CMAKE_PROJECT_VERSION}"
 	-D_FORTIFY_SOURCE=3
+	-D_GLIBCXX_ASSERTIONS
 	-fstack-protector-strong
 	-fPIC -fPIE
 	-fstack-clash-protection

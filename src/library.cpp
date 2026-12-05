@@ -121,10 +121,10 @@ void Library::PreflightChecks() {
 
 	int sqret = sqlite3_reset(_song_existence_check);
 	if (sqret != SQLITE_OK)
-		throw "Failed to finalize database changes!";
+		std::cerr << "Failed to finalize database changes! Database might stay locked." << std::endl;
 	sqret = sqlite3_reset(_song_insertion);
 	if (sqret != SQLITE_OK)
-		throw "Failed to finalize database changes!";
+		std::cerr << "Failed to finalize database changes! Database might stay locked." << std::endl;
 
 	// check if unrepeat values can be respected
 	bool warned_unrepeat_disrespect = false;
@@ -171,11 +171,16 @@ void Library::PreflightChecks() {
 				_precompiled_unrepeat_values[n] = -1;
 		}
 	}
+
+	_preflight_checklist_checked = true;
 }
 
 long Library::GetRandomSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
+
+	if (!_preflight_checklist_checked)
+		PreflightChecks();
 
 	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
 	if (_last_played.empty()) {
@@ -239,6 +244,7 @@ Library::Library(
 	_empty_song(Song()),
 	_max_energy_delta(max_energy_delta),
 	_artist_splitters(artist_splitters),
+	_preflight_checklist_checked(false),
 	_only_energy_configured_songs(only_energy_configured_songs),
 	_treat_null_energy_as_0(treat_null_energy_as_0),
 	_prevent_repeating_for(prevent_repeating_for > 0 ? prevent_repeating_for : -1),

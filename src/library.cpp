@@ -119,6 +119,13 @@ bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned
 void Library::PreflightChecks() {
 	std::cout << "Running preflight checks, please wait..." << std::endl;
 
+	int sqret = sqlite3_reset(_song_existence_check);
+	if (sqret != SQLITE_OK)
+		throw "Failed to finalize database changes!";
+	sqret = sqlite3_reset(_song_insertion);
+	if (sqret != SQLITE_OK)
+		throw "Failed to finalize database changes!";
+
 	// check if unrepeat values can be respected
 	bool warned_unrepeat_disrespect = false;
 	for (long unsigned int n = 0; n < _songs.size(); n++) {

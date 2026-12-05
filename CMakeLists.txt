@@ -28,7 +28,18 @@ set(CMAKE_CXX_EXTENSIONS Off)
 add_executable(coldcast)
 target_compile_options(coldcast
 	PRIVATE
-	-Wall -Wextra -Wpedantic -Wno-reorder -DVERSION="${CMAKE_PROJECT_VERSION}"
+	-Wall -Wextra -Wpedantic -Wno-reorder
+	-DVERSION="${CMAKE_PROJECT_VERSION}"
+	-D_FORTIFY_SOURCE=3
+	-fstack-protector-strong
+	-fPIC -fPIE
+	-fstack-clash-protection
+)
+target_link_options(coldcast
+	PRIVATE
+	-fstack-protector-strong
+	-fPIC -fPIE
+	-fstack-clash-protection
 )
 target_sources(coldcast
 	PRIVATE

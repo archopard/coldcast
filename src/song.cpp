@@ -64,6 +64,8 @@ void Song::LoadDetails() {
 				TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _mbReleaseInnerTrack);
 				TAGCHECK("MUSICBRAINZ_TRACKID", _mbRecording);
 				TAGCHECK("MUSICBRAINZ_WORKID", _mbWork);
+				if (tag->first == "DATE")
+					_date = (*value).to8Bit(true);
 			}
 		}
 	}
@@ -128,6 +130,7 @@ void Song::LoadDetailsFromDB(
 		if ((sqlite3_column_type(stmt, 22) & SQLITE_NULL) != 0)
 			_energeticScore = std::nullopt;
 		_dbRowid = sqlite3_column_int(stmt, 23);
+		_date = load_text_from_stmt(stmt, 24);
 
 		_is_loaded = _fromDB = true;
 	} else if (sqret == SQLITE_DONE) {
@@ -241,6 +244,7 @@ void Song::CommitToDB(sqlite3 *db, double lastModify, sqlite3_stmt *song_inserti
 	TEXTBIND(18, _mbReleaseGroup);
 	TEXTBIND(19, _mbRecording);
 	TEXTBIND(20, _mbWork);
+	TEXTBIND(21, _date);
 
 	sqret = sqlite3_step(stmt);
 	if (sqret == SQLITE_ROW) {

@@ -59,7 +59,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		"	path TEXT NOT NULL,\n"
 		"	title TEXT, album TEXT,\n"
 		"	artists TEXT, commaSepArtists TEXT, origArtists TEXT,\n"
-		"	track INTEGER, year INTEGER,\n"
+		"	track INTEGER, year INTEGER, date TEXT,\n"
 
 		"	duration REAL, bitrate INTEGER,\n"
 		"	sampleRate INTEGER, channels INTEGER,\n"

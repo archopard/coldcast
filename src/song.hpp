@@ -56,6 +56,7 @@ class Song {
 		PROTO(std::string, album)
 		PROTO(unsigned int, track)
 		PROTO(unsigned int, year)
+		PROTO(std::string, date)
 		PROTO(double, duration)
 		PROTO(int, bitrate)
 		PROTO(int, sampleRate)
@@ -89,6 +90,7 @@ class Song {
 		std::string _album;
 		unsigned int _track;
 		unsigned int _year;
+		std::string _date;
 
 		// MUSICBRAINZ_ALBUMARTISTID
 		// sort via ALBUMARTISTSORT (but can fail with albums like "Me feat. my friend")

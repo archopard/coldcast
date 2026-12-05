@@ -270,19 +270,19 @@ void Daemon::SignalStop() {
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
-	while (true) {
-		if (_stop_signalled) break;
-		int ret = shout_send(_icy, (const unsigned char*)audio, length);
-		if (ret == SHOUTERR_SUCCESS) {
-			shout_sync(_icy);
-			break;
-		}
-		std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;
-		std::this_thread::sleep_for(std::chrono::milliseconds(50));
-		Reconnect();
-		// FIXME not signalling a refresh to sndfile writer
-		// can cause raw data with no format details to be sent aka garbage
+	if (_writer_restart_needed)
+		return length;
+	if (_stop_signalled)
+		return length;
+	int ret = shout_send(_icy, (const unsigned char*)audio, length);
+	if (ret == SHOUTERR_SUCCESS) {
+		shout_sync(_icy);
+		return length;
 	}
+	std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;
+	std::this_thread::sleep_for(std::chrono::milliseconds(50));
+	Reconnect();
+	_writer_restart_needed = true;
 	return length;
 }
 
@@ -429,6 +429,7 @@ int Daemon::ServerLoop() {
 			}
 			_current_song = &song;
 			_current_pos = 0.0;
+			_writer_restart_needed = false;
 			remainingRuntime = -1.0;
 			monoToStereoNeeded = reader.channels() == 1;
 			available_frames = buffer.size() / (monoToStereoNeeded ? 2 : reader.channels());
@@ -563,6 +564,26 @@ int Daemon::ServerLoop() {
 		sf_count_t remaining = output_length;
 		while (remaining) {
 			ret = writer.writef(output_buffer + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);
+			if (_writer_restart_needed) {
+				// underlying shout connection got refreshed so we need to force the rewrite of current data at hand
+				writer = SndfileHandle(
+					virtualsound,
+					this,
+					SFM_WRITE,
+					_stream_fmt_sf,
+					monoToStereoNeeded ? 2 : reader.channels(),
+					target_sample_rate
+				);
+				int val = SF_BITRATE_MODE_CONSTANT;
+				writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
+				if (_broadcast_database_metadata) {
+					CopyDatabaseToWriter(song, writer);
+				} else {
+					CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
+				}
+				_writer_restart_needed = false;
+				continue;
+			}
 			if (ret < 0) {
 				std::cerr << "Failed to read: " << writer.strError() << std::endl;
 				currentSong = -1;

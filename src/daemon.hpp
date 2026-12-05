@@ -93,6 +93,7 @@ class Daemon {
 		bool _treat_null_energy_as_0;
 
 		bool _broadcast_database_metadata;
+		bool _writer_restart_needed;
 
 		std::optional<int> _http_port;
 

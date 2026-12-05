@@ -136,6 +136,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		jsonfile.count("prevent_repeating_for") ? (long)jsonfile["prevent_repeating_for"] : -1,
 		_only_energy_configured_songs,
 		_treat_null_energy_as_0,
+		jsonfile.count("max_energy_delta") ? std::abs((double)jsonfile["max_energy_delta"]) : 0.2,
 		excluded_paths
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);

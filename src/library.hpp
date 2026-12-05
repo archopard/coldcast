@@ -15,6 +15,7 @@ class Library {
 			long prevent_repeating_for,
 			bool only_energy_configured_songs,
 			bool treat_null_energy_as_0,
+			double max_energy_delta,
 			std::vector<std::string> excluded_paths,
 			std::string artist_splitters = ",;&/"
 		);
@@ -57,14 +58,13 @@ class Library {
 		Song _empty_song;
 
 		long _prevent_repeating_for;
-		bool _unrepeat_underrun_reported;
 		std::deque<long> _last_played;
-		double _last_known_energetic_score;
 
 		std::unordered_map<long, long> _precompiled_unrepeat_values;
 
 		bool _only_energy_configured_songs;
 		bool _treat_null_energy_as_0;
+		double _max_energy_delta;
 
 		std::mt19937 _randeng;
 		sqlite3_stmt *_song_insertion;

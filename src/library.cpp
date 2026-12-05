@@ -116,8 +116,6 @@ bool is_this_repeating(std::deque<long> &last_played, long picked, long unsigned
 	);
 }
 
-#define MAX_ENERGY_DELTA 0.2
-
 void Library::PreflightChecks() {
 	std::cout << "Running preflight checks, please wait..." << std::endl;
 
@@ -132,7 +130,6 @@ void Library::PreflightChecks() {
 		std::optional<double> lhs_energetic_score = lhs.energeticScore();
 		if (!lhs_energetic_score && _treat_null_energy_as_0)
 			lhs_energetic_score = std::optional{0.0};
-		bool wanted_energy_score = !!lhs.energeticScore();
 		long reachable = 0;
 		for (long unsigned int x = 0; x < _songs.size(); x++) {
 			if (x == n)
@@ -143,7 +140,7 @@ void Library::PreflightChecks() {
 				rhs_energetic_score = std::optional{0.0};
 			if (lhs_energetic_score && rhs_energetic_score) {
 				double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
-				if (delta < MAX_ENERGY_DELTA)
+				if (delta < _max_energy_delta)
 					reachable++;
 			} else if (lhs_energetic_score && !rhs_energetic_score && !_only_energy_configured_songs) {
 				reachable++;
@@ -196,7 +193,7 @@ long Library::GetRandomSongIndex() {
 			curr_energetic_score = std::optional{0.0};
 		if (last_energetic_score && curr_energetic_score) {
 			double delta = std::abs(*last_energetic_score - *curr_energetic_score);
-			if (delta < MAX_ENERGY_DELTA)
+			if (delta < _max_energy_delta)
 				possible_songs.push_back(n);
 		} else if (last_energetic_score && !curr_energetic_score && !_only_energy_configured_songs) {
 			possible_songs.push_back(n);
@@ -227,13 +224,13 @@ Library::Library(
 	long prevent_repeating_for,
 	bool only_energy_configured_songs,
 	bool treat_null_energy_as_0,
+	double max_energy_delta,
 	std::vector<std::string> excluded_paths,
 	std::string artist_splitters
 ) :
 	_db(db),
 	_empty_song(Song()),
-	_last_known_energetic_score(0.0),
-	_unrepeat_underrun_reported(false),
+	_max_energy_delta(max_energy_delta),
 	_artist_splitters(artist_splitters),
 	_only_energy_configured_songs(only_energy_configured_songs),
 	_treat_null_energy_as_0(treat_null_energy_as_0),

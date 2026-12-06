@@ -21,6 +21,10 @@ enum StreamFormat {
 };
 
 class Daemon {
+	static bool _global_stop_signalled;
+	static bool _global_switch_signalled;
+	static bool _global_pause_signalled;
+
 	public:
 		Daemon() : _icy(nullptr), _is_paused(0), _http_thread(std::nullopt), _is_running(0) {}
 		Daemon(std::string config_path, bool force_refresh = false);
@@ -75,6 +79,8 @@ class Daemon {
 		PROTO(sqlite3*, db);
 
 	private:
+		static void SignalHandler(int signumber);
+
 		int ServerLoop();
 		void HTTPServerLoop();
 
@@ -120,7 +126,6 @@ class Daemon {
 		double _current_pos;
 		shout_t *_icy;
 		sqlite3* _db;
-		bool _stop_signalled = false;
 };
 
 #endif

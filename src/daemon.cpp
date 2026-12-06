@@ -13,19 +13,19 @@ void dblog(void *_, int error, char *err) {
 	std::cerr << "[err] SQLite Error: (" << error << ") " << err << std::endl;
 }
 
-static bool global_stop_signalled = false;
-static bool global_pause_signalled = false;
-static bool global_switch_signalled = false;
+bool Daemon::_global_stop_signalled = false;
+bool Daemon::_global_pause_signalled = false;
+bool Daemon::_global_switch_signalled = false;
 
-void sighand(int signum) {
-	if (signum == SIGINT || signum == SIGTERM) {
-		global_stop_signalled = true;
+void Daemon::SignalHandler(int signumber) {
+	if (signumber == SIGINT || signumber == SIGTERM) {
+		_global_stop_signalled = true;
 	}
-	if (signum == SIGUSR1) {
-		global_switch_signalled = true;
+	if (signumber == SIGUSR1) {
+		_global_switch_signalled = true;
 	}
-	if (signum == SIGUSR2) {
-		global_pause_signalled = true;
+	if (signumber == SIGUSR2) {
+		_global_pause_signalled = true;
 	}
 }
 
@@ -178,10 +178,10 @@ int Daemon::Start() {
 	if (!Reconnect())
 		throw "Failed to connect!";
 
-	std::signal(SIGINT, sighand);
-	std::signal(SIGTERM, sighand);
-	std::signal(SIGUSR1, sighand);
-	std::signal(SIGUSR2, sighand);
+	std::signal(SIGINT, SignalHandler);
+	std::signal(SIGTERM, SignalHandler);
+	std::signal(SIGUSR1, SignalHandler);
+	std::signal(SIGUSR2, SignalHandler);
 
 	if (_http_port) {
 		_http_thread = std::thread([this] { HTTPServerLoop(); });
@@ -195,7 +195,7 @@ int Daemon::Stop() {
 	if (!_is_running)
 		return 1;
 
-	_stop_signalled = true;
+	_global_stop_signalled = true;
 	if (_http_thread) {
 		_http_server->stop();
 		(*_http_thread).join();
@@ -226,19 +226,19 @@ int Daemon::TogglePause() {
 }
 
 void Daemon::SignalSwitch() {
-	global_switch_signalled = true;
+	_global_switch_signalled = true;
 }
 void Daemon::SignalPause() {
-	global_pause_signalled = true;
+	_global_pause_signalled = true;
 }
 void Daemon::SignalStop() {
-	_stop_signalled = true;
+	_global_stop_signalled = true;
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	if (_writer_restart_needed)
 		return length;
-	if (_stop_signalled)
+	if (_global_stop_signalled)
 		return length;
 	int ret = shout_send(_icy, (const unsigned char*)audio, length);
 	if (ret == SHOUTERR_SUCCESS) {
@@ -368,15 +368,15 @@ int Daemon::ServerLoop() {
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
 
-	while (!_stop_signalled && !global_stop_signalled) {
-		if (global_pause_signalled) {
+	while (!_global_stop_signalled) {
+		if (_global_pause_signalled) {
 			TogglePause();
-			global_pause_signalled = false;
+			_global_pause_signalled = false;
 		}
-		if (global_switch_signalled) {
+		if (_global_switch_signalled) {
 			std::cout << "Song switch requested." << std::endl;
 			currentSong = -1;
-			global_switch_signalled = false;
+			_global_switch_signalled = false;
 		}
 		if (currentSong == -1) {
 			if (rate_engine) {

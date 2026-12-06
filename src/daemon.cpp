@@ -361,6 +361,7 @@ int Daemon::ServerLoop() {
 	long _target_sample_rate = _stream_rate;
 	long target_sample_rate = _stream_rate;
 	long frame_adjustment = 0;
+	long framesToSkip = -1, _framesToSkip = -1;
 	std::random_device dev;
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.0003, 0.0003);
@@ -435,15 +436,9 @@ int Daemon::ServerLoop() {
 				CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
 			}
 
-			long framesToSkip = -1, _framesToSkip = -1;
-			double secondsToSkip = 0.0;
-			if (_respect_main_start_ends && song.mainStart() > 0.0) {
-				secondsToSkip = song.mainStart();
-				_framesToSkip = framesToSkip = song.mainStart() * source_sample_rate;
-			} else if (_respect_real_start_ends && song.realStart() > 0.0) {
-				secondsToSkip = song.realStart();
-				_framesToSkip = framesToSkip = song.realStart() * source_sample_rate;
-			}
+			double secondsToSkip = _respect_main_start_ends ? song.mainStart() : (_respect_real_start_ends ? song.realStart() : 0.0);
+			if (secondsToSkip > 0.0)
+				_framesToSkip = framesToSkip = secondsToSkip * source_sample_rate;
 			sf_count_t ret;
 			while (framesToSkip > 0) {
 				ret = reader.readf(buffer.data(), framesToSkip > available_frames ? available_frames : framesToSkip);

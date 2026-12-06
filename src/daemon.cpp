@@ -77,6 +77,9 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_stream_rate = jsonfile.count("stream_rate") ? (long)jsonfile["stream_rate"] : 48000;
 	if (_stream_rate < 1200)
 		throw "Denying improper stream sample rate!";
+
+	_stream_fmt = Vorbis;
+	_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 	if (jsonfile.count("stream_fmt") > 0) {
 		auto stream = jsonfile["stream_fmt"];
 		if (stream == "vorbis") {
@@ -96,9 +99,6 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 			_stream_fmt_sf = SF_FORMAT_MPEG | SF_FORMAT_MPEG_LAYER_III;
 		} else
 			throw "Unsupported stream format!";
-	} else {
-		_stream_fmt = Vorbis;
-		_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 	}
 
 	std::cerr << "Scanning library..." << std::endl;
@@ -138,33 +138,26 @@ int Daemon::Reconnect() {
 		_icy = shout_new();
 		if (_icy == NULL)
 			return 0;
+
 #define DOSHOUT(what, ...) \
 	if (shout_set_##what(_icy, __VA_ARGS__) != SHOUTERR_SUCCESS) { \
 		std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl; \
 		return 0; \
 	}
+#define OPTSHOUT(field, ...) \
+	if (field) { DOSHOUT(__VA_ARGS__, (*field).c_str()) }
 
 		DOSHOUT(host, _host.c_str());
 		DOSHOUT(port, _port);
-		if (_user) {
-			DOSHOUT(user, (*_user).c_str());
-		}
+		OPTSHOUT(_user, user);
 		DOSHOUT(password, _pass.c_str());
 		DOSHOUT(mount, _path.c_str());
 		DOSHOUT(content_format, _stream_fmt == MP3 ? SHOUT_FORMAT_MP3 : SHOUT_FORMAT_OGG, SHOUT_USAGE_AUDIO, NULL);
 		DOSHOUT(meta, SHOUT_META_NAME, _stream_name.c_str());
-		if (_stream_desc) {
-			DOSHOUT(meta, SHOUT_META_DESCRIPTION, (*_stream_desc).c_str());
-		}
-		if (_stream_url) {
-			DOSHOUT(meta, SHOUT_META_URL, (*_stream_url).c_str());
-		}
-		if (_stream_genre) {
-			DOSHOUT(meta, SHOUT_META_GENRE, (*_stream_genre).c_str());
-		}
-		if (_stream_lang) {
-			DOSHOUT(content_language, (*_stream_lang).c_str());
-		}
+		OPTSHOUT(_stream_desc, meta, SHOUT_META_DESCRIPTION);
+		OPTSHOUT(_stream_url, meta, SHOUT_META_URL);
+		OPTSHOUT(_stream_genre, meta, SHOUT_META_GENRE);
+		OPTSHOUT(_stream_lang, content_language);
 
 		if (shout_open(_icy) != SHOUTERR_SUCCESS) {
 			std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl;

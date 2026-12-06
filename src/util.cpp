@@ -84,6 +84,41 @@ std::vector<std::string> split_by_char(std::string str, std::string delims) {
 	return out;
 }
 
+void create_song_table(sqlite3 *db) {
+	int sqret = sqlite3_exec(
+		db,
+		"CREATE TABLE IF NOT EXISTS song (\n"
+		"	path TEXT NOT NULL,\n"
+		"	title TEXT, album TEXT,\n"
+		"	artists TEXT, commaSepArtists TEXT, origArtists TEXT,\n"
+		"	track INTEGER, year INTEGER, date TEXT,\n"
+
+		"	duration REAL, bitrate INTEGER,\n"
+		"	sampleRate INTEGER, channels INTEGER,\n"
+
+		"	mainStart REAL, realStart REAL,\n"
+		"	mainEnd REAL, realEnd REAL,\n"
+		"	energeticScore REAL,\n"
+
+		"	musicBrainzAlbum TEXT,\n"
+		"	musicBrainzAlbumArtists TEXT,\n"
+		"	musicBrainzReleaseGroup TEXT,\n"
+		"	musicBrainzReleaseInnerTrack TEXT,\n"
+		"	musicBrainzArtists TEXT,\n"
+		"	musicBrainzRecording TEXT,\n"
+		"	musicBrainzWork TEXT,\n"
+
+		"	lastModify REAL,\n"
+		"	PRIMARY KEY (path)\n"
+		")",
+		NULL,
+		NULL,
+		NULL
+	);
+	if (sqret != SQLITE_OK)
+		throw "SQLite database failed to open!";
+}
+
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 	sqlite3_stmt *stmt = NULL;
 	int sqret = sqlite3_prepare_v3(

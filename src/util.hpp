@@ -23,6 +23,7 @@ std::vector<std::string> split_by_char(std::string str, std::string delims);
 std::string httpEscape(std::string str);
 std::string format_timestamp(double timestamp);
 
+void create_song_table(sqlite3 *db);
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
 sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);
 

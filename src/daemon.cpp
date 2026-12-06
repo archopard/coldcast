@@ -51,40 +51,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		throw "SQLite database failed to open!";
 	if (sqlite3_busy_timeout(_db, 5000) != SQLITE_OK)
 		throw "SQLite database failed to open!";
-
-	char *sqerr = NULL;
-	sqret = sqlite3_exec(
-		_db,
-		"CREATE TABLE IF NOT EXISTS song (\n"
-		"	path TEXT NOT NULL,\n"
-		"	title TEXT, album TEXT,\n"
-		"	artists TEXT, commaSepArtists TEXT, origArtists TEXT,\n"
-		"	track INTEGER, year INTEGER, date TEXT,\n"
-
-		"	duration REAL, bitrate INTEGER,\n"
-		"	sampleRate INTEGER, channels INTEGER,\n"
-
-		"	mainStart REAL, realStart REAL,\n"
-		"	mainEnd REAL, realEnd REAL,\n"
-		"	energeticScore REAL,\n"
-
-		"	musicBrainzAlbum TEXT,\n"
-		"	musicBrainzAlbumArtists TEXT,\n"
-		"	musicBrainzReleaseGroup TEXT,\n"
-		"	musicBrainzReleaseInnerTrack TEXT,\n"
-		"	musicBrainzArtists TEXT,\n"
-		"	musicBrainzRecording TEXT,\n"
-		"	musicBrainzWork TEXT,\n"
-
-		"	lastModify REAL,\n"
-		"	PRIMARY KEY (path)\n"
-		")",
-		NULL,
-		NULL,
-		&sqerr
-	);
-	if (sqret != SQLITE_OK)
-		throw sqerr;
+	create_song_table(_db);
 
 #define GETJSONOPT(x) OPTSET(jsonfile.count(x) > 0, jsonfile[x])
 #define GETJSONOPTBOOL(x) (jsonfile.count(x) ? !!jsonfile[x] : false)

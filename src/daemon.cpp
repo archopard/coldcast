@@ -116,6 +116,12 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 			_stream_fmt = Vorbis;
 			_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_VORBIS;
 		} else if (stream == "opus") {
+			if (
+				_stream_rate != 48000
+				&& _stream_rate != 8000 && _stream_rate != 12000
+				&& _stream_rate != 16000 && _stream_rate != 24000
+			)
+				throw "Opus only supports sample rates of 8k, 12k, 16k, 24k and 48k!";
 			_stream_fmt = Opus;
 			_stream_fmt_sf = SF_FORMAT_OGG | SF_FORMAT_OPUS;
 		} else if (stream == "mp3") {

@@ -18,15 +18,9 @@ bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
 
 void Daemon::SignalHandler(int signumber) {
-	if (signumber == SIGINT || signumber == SIGTERM) {
-		_global_stop_signalled = true;
-	}
-	if (signumber == SIGUSR1) {
-		_global_switch_signalled = true;
-	}
-	if (signumber == SIGUSR2) {
-		_global_pause_signalled = true;
-	}
+	_global_stop_signalled |= signumber == SIGINT || signumber == SIGTERM;
+	_global_switch_signalled |= signumber == SIGUSR1;
+	_global_pause_signalled |= signumber == SIGUSR2;
 }
 
 Daemon::Daemon(std::string config_path, bool force_refresh) :
@@ -471,23 +465,19 @@ int Daemon::ServerLoop() {
 			}
 			std::cout << std::endl;
 		}
-		sf_count_t ret;
-		double *output_buffer;
-		long output_length;
-		bool haltPostSend = false;
+		sf_count_t ret, remaining;
 		if (_is_paused) {
 			// fill the buffer with zeroes
 			// 100ms for 48k2ch streams, about the same for 44.1k ones
 			for (long i = 0; i < 9600; i++)
 				buffer[i] = ditherer(_randeng);
 			ret = 9600 / (monoToStereoNeeded ? 2 : reader.channels());
-			output_buffer = buffer.data();
-			output_length = ret;
+			remaining = ret;
 		} else {
 			long framesToRead = available_frames - frame_adjustment;
 			double secondsToRead = (double)framesToRead / reader.samplerate();
 			if (remainingRuntime > -1.0 && secondsToRead > remainingRuntime) {
-				haltPostSend = true;
+				currentSong = -1;
 				framesToRead = (remainingRuntime * reader.samplerate());
 			}
 			ret = reader.readf(buffer.data(), framesToRead);
@@ -498,18 +488,16 @@ int Daemon::ServerLoop() {
 			if (monoToStereoNeeded) {
 				handleMonoToStereo(buffer.data(), ret);
 			}
-			output_buffer = buffer.data();
-			output_length = ret;
+			remaining = ret;
 			_current_pos += (double)ret / reader.samplerate();
 			remainingRuntime -= (double)ret / reader.samplerate();
 			for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
-				if (i >= 0.990f || i <= -0.990f)
-					continue;
-				buffer[i] += ditherer(_randeng);
+				if (i <= 0.990 && i >= -0.990)
+					buffer[i] += ditherer(_randeng);
 			}
 			if (rate_engine) {
 				// oh no
-				output_length = resample(
+				remaining = resample(
 					buffer.data(),
 					ret,
 					source_sample_rate,
@@ -522,9 +510,8 @@ int Daemon::ServerLoop() {
 			}
 		}
 		sf_count_t offset = 0;
-		sf_count_t remaining = output_length;
 		while (remaining) {
-			ret = writer.writef(output_buffer + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);
+			ret = writer.writef(buffer.data() + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);
 			if (_writer_restart_needed) {
 				// underlying shout connection got refreshed so we need to force the rewrite of current data at hand
 				writer = SndfileHandle(
@@ -551,9 +538,6 @@ int Daemon::ServerLoop() {
 			}
 			offset += ret;
 			remaining -= ret;
-		}
-		if (haltPostSend) {
-			currentSong = -1;
 		}
 	}
 

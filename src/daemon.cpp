@@ -1,4 +1,3 @@
-#include <chrono>
 #include <csignal>
 #include <fstream>
 #include <iostream>
@@ -181,6 +180,7 @@ int Daemon::Start() {
 		_http_thread = std::thread([this] { HTTPServerLoop(); });
 	}
 
+	_launched_at = std::chrono::steady_clock::now();
 	_is_running = 1;
 	return ServerLoop();
 }

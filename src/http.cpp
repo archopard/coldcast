@@ -31,6 +31,10 @@ void Daemon::HTTPServerLoop() {
 		SignalStop();
 		res.set_content("Server stop signalled.", "text/plain");
 	});
+	srv.Get("/main.js", [](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
+		res.set_content(MAIN_JS, "text/javascript");
+	});
 	srv.Get("/", [this, &httpenv, &index_page](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {

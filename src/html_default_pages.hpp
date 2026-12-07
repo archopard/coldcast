@@ -1,6 +1,18 @@
 #ifndef HTML_DEFAULT_PAGES_HPP
 #define HTML_DEFAULT_PAGES_HPP
 
+static const char MAIN_JS[] =
+"const audio = document.querySelector(\"#icecast_link\");\n"
+"var can_refresh = true;\n"
+"function toggle_refresh(before) {\n"
+"	if (before !== null) { can_refresh = before; }\n"
+"	can_refresh = !can_refresh;\n"
+"	document.querySelector(\"#warn_disabled_refresh\").innerHTML = can_refresh ? \"\" : \" (auto refresh disabled)\";\n"
+"}\n"
+"audio.addEventListener(\"play\", function() { toggle_refresh(true); });\n"
+"audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
+"setInterval(function() { if (can_refresh) { window.location = \"\"; } }, 5000);\n";
+
 static const char INDEX_PAGE_TEMPLATE[] = 
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
@@ -32,18 +44,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<a href=\"/stop\">click to signal server stop</a><br><br>"
 		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a><br><br>"
 	"</p>"
-	"<script>"
-	"const audio = document.querySelector(\"#icecast_link\"); "
-	"var can_refresh = true; "
-	"function toggle_refresh(before) { "
-		"if (before !== null) { can_refresh = before; }"
-		"can_refresh = !can_refresh; "
-		"document.querySelector(\"#warn_disabled_refresh\").innerHTML = can_refresh ? \"\" : \" (auto refresh disabled)\";"
-	"}; "
-	"audio.addEventListener(\"play\", function() { toggle_refresh(true); }); "
-	"audio.addEventListener(\"pause\", function() { toggle_refresh(false); }); "
-	"setInterval(function() { if (can_refresh) { window.location = \"\"; } }, 5000); "
-	"</script>"
+	"<script src=\"/main.js\"></script>"
 	"</div>"
 	"</body>"
 "</html>";

@@ -35,6 +35,10 @@ void Daemon::HTTPServerLoop() {
 		(void)req;
 		res.set_content(MAIN_JS, "text/javascript");
 	});
+	srv.Get("/main.css", [](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
+		res.set_content(MAIN_CSS, "text/css");
+	});
 	srv.Get("/", [this, &httpenv, &index_page](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {

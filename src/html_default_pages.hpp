@@ -13,17 +13,18 @@ static const char MAIN_JS[] =
 "audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
 "setInterval(function() { if (can_refresh) { window.location = \"\"; } }, 5000);\n";
 
+static const char MAIN_CSS[] =
+"#page { margin: 0 auto; width: 60%; font-family: Arial, Helvetica, sans-serif; } "
+"td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
+"#details { width: 100%; text-align: center; } ";
+
 static const char INDEX_PAGE_TEMPLATE[] = 
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
 		"<title>coldcast page</title>"
 		"<meta charset=\"UTF-8\">"
-		"<style>"
-		"#page { margin: 0 auto; width: 60%; font-family: Arial, Helvetica, sans-serif; } "
-		"td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
-		"#details { width: 100%; text-align: center; } "
-		"</style>"
+		"<link rel=\"stylesheet\" href=\"/main.css\" />"
 	"</head>"
 	"<body>"
 	"<div id=\"page\">"

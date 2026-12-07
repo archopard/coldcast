@@ -14,7 +14,9 @@ static const char MAIN_JS[] =
 "setInterval(function() { if (can_refresh) { window.location = \"\"; } }, 5000);\n";
 
 static const char MAIN_CSS[] =
-"#page { margin: 0 auto; width: 60%; font-family: Arial, Helvetica, sans-serif; } "
+"#page { margin: 0 auto; width: 60%; } "
+"#page, #header { font-family: Arial, Helvetica, sans-serif; } "
+"#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; font-size: 1.3em; } "
 "td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
 "#details { width: 100%; text-align: center; } "
 "body { margin: 0; }";
@@ -28,8 +30,10 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<link rel=\"stylesheet\" href=\"/main.css\" />"
 	"</head>"
 	"<body>"
+	"<div id=\"header\">"
+		"<span style=\"text-align: left;\">coldcast status page</span>"
+	"</div>"
 	"<div id=\"page\">"
-	"<h1>coldcast status page</h1>"
 	"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"
 	"<h3>now streaming: {{ path }}</h3>"
 	"<p>"

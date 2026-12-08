@@ -60,7 +60,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a>"
 	"</p>"
 	"<div id=\"footer\">"
-		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast</a>"
+		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast v" VERSION "</a>"
 	"</div>"
 	"{% endif %}"
 	"</div>"

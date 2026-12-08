@@ -79,6 +79,8 @@ class Library {
 			bool ignore_bad_extensions,
 			bool force_refresh
 		);
+
+		long _PickWeightedSongFromList(std::vector<long> *from_list);
 };
 
 #endif

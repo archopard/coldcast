@@ -180,6 +180,25 @@ void Library::PreflightChecks() {
 	_preflight_checklist_checked = true;
 }
 
+long Library::_PickWeightedSongFromList(std::vector<long> *from_list) {
+	std::uniform_real_distribution<double> weightPoint(0, _weight_sum);
+	double pickedPoint = _weight_sum;
+	while (pickedPoint == _weight_sum)
+		pickedPoint = weightPoint(_randeng);
+	long unsigned max = from_list ? from_list->size() : _songs.size();
+	for (long unsigned i = 0; i < max; i++) {
+		long n = from_list ? (*from_list)[i] : i;
+		Song &song = _songs[n];
+		if (pickedPoint < song.selectionScore())
+			return n;
+		pickedPoint -= song.selectionScore();
+	}
+
+	std::cerr << "[err] Random selection failed! Ignoring weights..." << std::endl;
+	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, from_list->size() - 1);
+	return songselector(_randeng);
+}
+
 long Library::GetNextSongIndex() {
 	if (_songs.size() < 1)
 		return -1;

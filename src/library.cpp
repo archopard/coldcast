@@ -128,17 +128,14 @@ void Library::PreflightChecks() {
 
 	// check if unrepeat values can be respected
 	// and cache sum of song weights
-	_weight_sum = 0.0;
+	_total_weight_sum = 0.0;
 	bool warned_unrepeat_disrespect = false;
 	for (long unsigned int n = 0; n < _songs.size(); n++) {
 		Song &lhs = _songs[n];
 		// FIXME: the weights needs to be normalized aka non-negativited
-		_weight_sum += lhs.selectionScore();
+		_total_weight_sum += lhs.selectionScore();
+		_precompiled_weight_values[n] = 0.0;
 
-		if (_prevent_repeating_for < 1) {
-			_precompiled_unrepeat_values[n] = -1;
-			continue;
-		}
 		std::optional<double> lhs_energetic_score = lhs.energeticScore();
 		if (!lhs_energetic_score && _treat_null_energy_as_0)
 			lhs_energetic_score = std::optional{0.0};
@@ -152,14 +149,21 @@ void Library::PreflightChecks() {
 				rhs_energetic_score = std::optional{0.0};
 			if (lhs_energetic_score && rhs_energetic_score) {
 				double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
-				if (delta < _max_energy_delta)
+				if (delta < _max_energy_delta) {
+					_precompiled_weight_values[n] += rhs.selectionScore();
 					reachable++;
+				}
 			} else if (lhs_energetic_score && !rhs_energetic_score && !_only_energy_configured_songs) {
+				_precompiled_weight_values[n] += rhs.selectionScore();
 				reachable++;
-			} else if (!lhs_energetic_score)
+			} else if (!lhs_energetic_score) {
+				_precompiled_weight_values[n] += rhs.selectionScore();
 				reachable++;
+			}
 		}
-		if (_prevent_repeating_for < reachable)
+		if (_prevent_repeating_for < 1)
+			_precompiled_unrepeat_values[n] = -1;
+		else if (_prevent_repeating_for < reachable)
 			_precompiled_unrepeat_values[n] = _prevent_repeating_for;
 		else {
 			if (!warned_unrepeat_disrespect) {
@@ -180,12 +184,13 @@ void Library::PreflightChecks() {
 	_preflight_checklist_checked = true;
 }
 
-long Library::_PickWeightedSongFromList(std::vector<long> *from_list) {
-	std::uniform_real_distribution<double> weightPoint(0, _weight_sum);
-	double pickedPoint = _weight_sum;
-	while (pickedPoint == _weight_sum)
-		pickedPoint = weightPoint(_randeng);
+long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
+	double weight_sum = from_list ? _precompiled_weight_values[last_played] : _total_weight_sum;
+	std::uniform_real_distribution<double> weightPoint(0, weight_sum);
+	double pickedPoint = weight_sum;
 	long unsigned max = from_list ? from_list->size() : _songs.size();
+	while (pickedPoint == weight_sum)
+		pickedPoint = weightPoint(_randeng);
 	for (long unsigned i = 0; i < max; i++) {
 		long n = from_list ? (*from_list)[i] : i;
 		Song &song = _songs[n];
@@ -210,7 +215,7 @@ long Library::GetNextSongIndex() {
 		PreflightChecks();
 
 	if (_last_played.empty()) {
-		long picked = _PickWeightedSongFromList(nullptr);
+		long picked = _PickWeightedSongFromList(nullptr, -1);
 		_last_played.push_front(picked);
 		return picked;
 	}
@@ -243,7 +248,7 @@ long Library::GetNextSongIndex() {
 	long unsigned int possible_length = possible_songs.size();
 
 	while (true) {
-		long picked = _PickWeightedSongFromList(&possible_songs);
+		long picked = _PickWeightedSongFromList(&possible_songs, last_picked);
 		if (no_repeating_for == -1 || (possible_length <= (long unsigned int)no_repeating_for)) {
 			_last_played.push_front(picked);
 			return picked;

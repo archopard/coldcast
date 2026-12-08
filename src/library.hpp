@@ -61,12 +61,13 @@ class Library {
 		std::deque<long> _last_played;
 
 		std::unordered_map<long, long> _precompiled_unrepeat_values;
+		std::unordered_map<long, double> _precompiled_weight_values;
 
 		bool _only_energy_configured_songs;
 		bool _treat_null_energy_as_0;
 		double _max_energy_delta;
 
-		double _weight_sum;
+		double _total_weight_sum;
 
 		bool _preflight_checklist_checked;
 
@@ -80,7 +81,7 @@ class Library {
 			bool force_refresh
 		);
 
-		long _PickWeightedSongFromList(std::vector<long> *from_list);
+		long _PickWeightedSongFromList(std::vector<long> *from_list, long last_played);
 };
 
 #endif

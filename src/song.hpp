@@ -75,6 +75,7 @@ class Song {
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
+		PROTO(double, selectionScore);
 		OSETPROTO(double, energeticScore);
 
 		PROTO(int, dbRowid);
@@ -121,6 +122,7 @@ class Song {
 		double _mainEnd;
 		double _realEnd;
 		double _lastModify;
+		double _selectionScore;
 
 		// a value of inclusive range [-1.0, +1.0]
 		// closer to -1.0 is slow calm moody songs

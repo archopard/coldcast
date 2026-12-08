@@ -99,6 +99,7 @@ void create_song_table(sqlite3 *db) {
 		"	mainStart REAL, realStart REAL,\n"
 		"	mainEnd REAL, realEnd REAL,\n"
 		"	energeticScore REAL,\n"
+		"       selectionScore REAL DEFAULT 0.0,\n"
 
 		"	musicBrainzAlbum TEXT,\n"
 		"	musicBrainzAlbumArtists TEXT,\n"
@@ -159,7 +160,7 @@ sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent) {
 		MBRESET(Artists) MBRESET(ReleaseGroup) MBRESET(Recording) MBRESET(Work)
 		" lastModify=excluded.lastModify "
 		"RETURNING "
-		" mainStart, realStart, mainEnd, realEnd, energeticScore, rowid ",
+		" mainStart, realStart, mainEnd, realEnd, energeticScore, rowid, selectionScore ",
 		-1,
 		will_be_persistent ? SQLITE_PREPARE_PERSISTENT : 0,
 		&stmt,
@@ -182,7 +183,7 @@ sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent)
 		" musicBrainzAlbum, musicBrainzAlbumArtists, "
 		" musicBrainzReleaseInnerTrack, musicBrainzArtists, "
 		" musicBrainzReleaseGroup, musicBrainzRecording, musicBrainzWork, "
-		" energeticScore, rowid, date "
+		" energeticScore, rowid, date, selectionScore "
 		"FROM song "
 		"WHERE "
 		" path = ? AND lastModify = ?",

@@ -92,7 +92,7 @@ void Daemon::HTTPServerLoop() {
 						{"artist", song.commaSepArtists()},
 						{"album", song.album()},
 						{"duration", format_timestamp(song.duration())},
-						{"mb_track", song.mbReleaseInnerTrack().empty() ? NULL : song.mbReleaseInnerTrack()}
+						{"mb_track", song.mbReleaseInnerTrack().empty() ? "" : song.mbReleaseInnerTrack()}
 					});
 				}
 				args["last_played"] = last_played_details;

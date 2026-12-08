@@ -53,7 +53,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 	"<table id=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th>paused</th><th>track#</th><th>title</th><th>artist(s)</th><th>album</th><th>position</th></tr>"
 		"<tr id=\"details_current\"{% if more_present %} class=\"details_bottom_border\"{% endif %}><td>{{ is_paused }}</td><td>{{ track }}</td><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\">{{ title }}</a>{% else %}{{ title }}{% endif %}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
-		"{% if more_present %}{% for song in last_played %}<tr style=\"font-size: 0.8em\"><td></td><td>{{ song.track }}</td><td>{% if song.mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\">{{ song.title }}</a>{% else %}{{ song.title }}{% endif %}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
+		"{% if more_present %}{% for song in last_played %}<tr style=\"font-size: 0.8em\"><td></td><td>{{ song.track }}</td><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\">{{ song.title }}</a>{% else %}{{ song.title }}{% endif %}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
 	"</table>"
 	"<p id=\"controls\">"
 		"<a href=\"/switch\">click to signal song switching</a>"

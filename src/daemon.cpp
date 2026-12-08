@@ -176,11 +176,12 @@ int Daemon::Start() {
 	std::signal(SIGUSR1, SignalHandler);
 	std::signal(SIGUSR2, SignalHandler);
 
+	_launchedAt = std::chrono::system_clock::now();
+
 	if (_http_port) {
 		_http_thread = std::thread([this] { HTTPServerLoop(); });
 	}
 
-	_launchedAt = std::chrono::system_clock::now();
 	_is_running = 1;
 	return ServerLoop();
 }

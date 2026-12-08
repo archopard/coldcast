@@ -50,28 +50,34 @@ void Daemon::HTTPServerLoop() {
 		Song *current_song = _current_song;
 		nlohmann::json args;
 		args["status"] = status;
-		args["path"] = current_song->path();
-		args["is_paused"] = _is_paused ? "yes" : "no";
-		args["title"] = current_song->title();
-		args["artist"] = current_song->commaSepArtists();
-		args["album"] = current_song->album();
-		args["track"] = current_song->track();
-		args["position"] = format_timestamp(_current_pos);
-		args["duration"] = format_timestamp(current_song->duration());
-		args["proto"] = "http"; // FIXME support https streaming
-		args["port"] = _port;
-		args["host"] = _host;
-		args["stream_path"] = _path;
-		args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
-		args["stream_link"] = NULL;
 		args["uptime"] = format_timestamp(getUptime().count());
 		args["launch_date"] = format_date_time(launchedAt());
-		if (_stream_public_link)
-			args["stream_link"] = *_stream_public_link;
-		if (!current_song->mbReleaseInnerTrack().empty()) {
-			args["mb_track"] = (current_song->mbReleaseInnerTrack());
+
+		if (current_song) {
+			args["is_premature"] = false;
+			args["path"] = current_song->path();
+			args["is_paused"] = _is_paused ? "yes" : "no";
+			args["title"] = current_song->title();
+			args["artist"] = current_song->commaSepArtists();
+			args["album"] = current_song->album();
+			args["track"] = current_song->track();
+			args["position"] = format_timestamp(_current_pos);
+			args["duration"] = format_timestamp(current_song->duration());
+			args["proto"] = "http"; // FIXME support https streaming
+			args["port"] = _port;
+			args["host"] = _host;
+			args["stream_path"] = _path;
+			args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
+			args["stream_link"] = NULL;
+			if (_stream_public_link)
+				args["stream_link"] = *_stream_public_link;
+			if (!current_song->mbReleaseInnerTrack().empty()) {
+				args["mb_track"] = (current_song->mbReleaseInnerTrack());
+			} else {
+				args["mb_track"] = NULL;
+			}
 		} else {
-			args["mb_track"] = NULL;
+			args["is_premature"] = true;
 		}
 		std::string contents = httpenv.render(index_page, args);
 		res.set_content(contents, "text/html");

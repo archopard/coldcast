@@ -378,7 +378,7 @@ int Daemon::ServerLoop() {
 				src_delete(rate_engine);
 			}
 			while (true) {
-				currentSong = _library->GetRandomSongIndex();
+				currentSong = _library->GetNextSongIndex();
 				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();

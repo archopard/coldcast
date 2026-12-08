@@ -175,7 +175,7 @@ void Library::PreflightChecks() {
 	_preflight_checklist_checked = true;
 }
 
-long Library::GetRandomSongIndex() {
+long Library::GetNextSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
 

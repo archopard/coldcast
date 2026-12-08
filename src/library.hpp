@@ -40,7 +40,7 @@ class Library {
 
 		void PreflightChecks();
 
-		long GetRandomSongIndex();
+		long GetNextSongIndex();
 
 		PROTO(long, prevent_repeating_for);
 		VPROTO(std::string, excluded_paths);

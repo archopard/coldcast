@@ -180,7 +180,7 @@ int Daemon::Start() {
 		_http_thread = std::thread([this] { HTTPServerLoop(); });
 	}
 
-	_launched_at = std::chrono::system_clock::now();
+	_launchedAt = std::chrono::system_clock::now();
 	_is_running = 1;
 	return ServerLoop();
 }

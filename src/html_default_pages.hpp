@@ -35,7 +35,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 	"<body>"
 	"<div id=\"header\">"
 		"<span style=\"text-align: left\">coldcast status page</span>"
-		"<span style=\"text-align: right\">running for: {{ uptime }}</span>"
+		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
 	"</div>"
 	"<div id=\"page\">"
 	"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"

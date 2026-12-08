@@ -65,6 +65,7 @@ void Daemon::HTTPServerLoop() {
 		args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
 		args["stream_link"] = NULL;
 		args["uptime"] = format_timestamp(getUptime().count());
+		args["launch_date"] = format_date_time(launchedAt());
 		if (_stream_public_link)
 			args["stream_link"] = *_stream_public_link;
 		if (!current_song->mbReleaseInnerTrack().empty()) {

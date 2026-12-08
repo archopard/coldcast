@@ -16,7 +16,8 @@ static const char MAIN_JS[] =
 static const char MAIN_CSS[] =
 "#page { margin: 0 auto; width: 60%; } "
 "#page, #header { font-family: Arial, Helvetica, sans-serif; } "
-"#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; font-size: 1.3em; display: flex; justify-content: space-between } "
+"#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; font-size: 1.3em; display: flex; justify-content: space-between; } "
+"#footer { text-align: right; } "
 "td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
 "#details { width: 100%; text-align: center; } "
 "body { margin: 0; }";
@@ -51,8 +52,11 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<a href=\"/stop\">click to signal server stop</a><br><br>"
 		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a><br><br>"
 	"</p>"
-	"<script src=\"/main.js\"></script>"
+	"<div id=\"footer\">
+		"stream by <a href=\"https://github.com/archopard/coldcast\">coldcast</a>
 	"</div>"
+	"</div>"
+	"<script src=\"/main.js\"></script>"
 	"</body>"
 "</html>";
 

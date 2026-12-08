@@ -2,15 +2,17 @@
 #define HTML_DEFAULT_PAGES_HPP
 
 static const char MAIN_JS[] =
-"const audio = document.querySelector(\"#icecast_link\");\n"
 "var can_refresh = true;\n"
 "function toggle_refresh(before) {\n"
 "	if (before !== null) { can_refresh = before; }\n"
 "	can_refresh = !can_refresh;\n"
 "	document.querySelector(\"#warn_disabled_refresh\").innerHTML = can_refresh ? \"\" : \" (auto refresh disabled)\";\n"
 "}\n"
-"audio.addEventListener(\"play\", function() { toggle_refresh(true); });\n"
-"audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
+"const audio = document.querySelector(\"#icecast_link\");\n"
+"if (audio !== null) {\n"
+"	audio.addEventListener(\"play\", function() { toggle_refresh(true); });\n"
+"	audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
+"}\n"
 "setInterval(function() { if (can_refresh) { window.location = \"/\"; } }, 5000);\n";
 
 static const char MAIN_CSS[] =

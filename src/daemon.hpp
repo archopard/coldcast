@@ -78,7 +78,8 @@ class Daemon {
 		OPROTO(std::string, stream_public_link);
 
 		PROTO(sqlite3*, db);
-		std::chrono::duration<double> getUptime() { return std::chrono::steady_clock::now() - _launched_at; };
+		PROTO(std::chrono::time_point<>, launchedAt);
+		std::chrono::duration<double> getUptime() { return std::chrono::system_clock::now() - _launchedAt; };
 
 	private:
 		static void SignalHandler(int signumber);
@@ -128,7 +129,7 @@ class Daemon {
 		double _current_pos;
 		shout_t *_icy;
 		sqlite3* _db;
-		std::chrono::time_point<std::chrono::steady_clock> _launched_at;
+		std::chrono::time_point<std::chrono::system_clock> _launchedAt;
 };
 
 #endif

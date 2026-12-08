@@ -46,6 +46,7 @@ class Library {
 		VPROTO(std::string, excluded_paths);
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
+		PROTO(const std::deque<long>&, last_played)
 
 	private:
 		std::string _artist_splitters;

@@ -66,6 +66,8 @@ class Library {
 		bool _treat_null_energy_as_0;
 		double _max_energy_delta;
 
+		double _weight_sum;
+
 		bool _preflight_checklist_checked;
 
 		std::mt19937 _randeng;

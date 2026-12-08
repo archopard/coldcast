@@ -127,13 +127,18 @@ void Library::PreflightChecks() {
 		std::cerr << "Failed to finalize database changes! Database might stay locked." << std::endl;
 
 	// check if unrepeat values can be respected
+	// and cache sum of song weights
+	_weight_sum = 0.0;
 	bool warned_unrepeat_disrespect = false;
 	for (long unsigned int n = 0; n < _songs.size(); n++) {
+		Song &lhs = _songs[n];
+		// FIXME: the weights needs to be normalized aka non-negativited
+		_weight_sum += lhs.selectionScore();
+
 		if (_prevent_repeating_for < 1) {
 			_precompiled_unrepeat_values[n] = -1;
 			continue;
 		}
-		Song &lhs = _songs[n];
 		std::optional<double> lhs_energetic_score = lhs.energeticScore();
 		if (!lhs_energetic_score && _treat_null_energy_as_0)
 			lhs_energetic_score = std::optional{0.0};

@@ -76,6 +76,29 @@ void Daemon::HTTPServerLoop() {
 			} else {
 				args["mb_track"] = NULL;
 			}
+
+			long unsigned last_played = _library->last_played().size();
+			if (last_played > 21)
+				last_played = 21;
+			// this '1' here carefully skips the first entry in the deque being the current entry
+			if (last_played > 1) {
+				args["more_present"] = true;
+				nlohmann::json last_played_details;
+				for (long unsigned n = 1; n < last_played; n++) {
+					const Song &song = _library->songs()[_library->last_played()[n]];
+					last_played_details.push_back({
+						{"track", song.track()},
+						{"title", song.title()},
+						{"artist", song.commaSepArtists()},
+						{"album", song.album()},
+						{"duration", format_timestamp(song.duration())},
+						{"mb_track", song.mbReleaseInnerTrack().empty() ? NULL : song.mbReleaseInnerTrack()}
+					});
+				}
+				args["last_played"] = last_played_details;
+			} else {
+				args["more_present"] = false;
+			}
 		} else {
 			args["is_premature"] = true;
 		}

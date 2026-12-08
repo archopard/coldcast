@@ -20,6 +20,8 @@ static const char MAIN_CSS[] =
 "#footer { text-align: right; } "
 "td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
 "#details { width: 100%; text-align: center; } "
+"#controls { display: grid; grid-template-columns: auto auto; } "
+"#controls > a { margin: 10px; } "
 "body { margin: 0; }";
 
 static const char INDEX_PAGE_TEMPLATE[] = 
@@ -46,14 +48,14 @@ static const char INDEX_PAGE_TEMPLATE[] =
 		"<tr><th>paused</th><th>track#</th><th>title</th><th>artist(s)</th><th>album</th><th>position</th></tr>"
 		"<tr><td>{{ is_paused }}</td><td>{{ track }}</td><td>{% if mb_track %}<a href=\"https://musicbrainz.org/track/{{ mb_track }}\">{{ title }}</a>{% else %}{{ title }}{% endif %}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
 	"</table>"
-	"<p>"
-		"<a href=\"/switch\">click to signal song switching</a><br><br>"
-		"<a href=\"/pause\">click to signal stream pause toggling</a><br><br>"
-		"<a href=\"/stop\">click to signal server stop</a><br><br>"
-		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a><br><br>"
+	"<p id=\"controls\">"
+		"<a href=\"/switch\">click to signal song switching</a>"
+		"<a href=\"/pause\">click to signal stream pause toggling</a>"
+		"<a href=\"/stop\">click to signal server stop</a>"
+		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a>"
 	"</p>"
-	"<div id=\"footer\">
-		"stream by <a href=\"https://github.com/archopard/coldcast\">coldcast</a>
+	"<div id=\"footer\">"
+		"stream by <a href=\"https://github.com/archopard/coldcast\">coldcast</a>"
 	"</div>"
 	"</div>"
 	"<script src=\"/main.js\"></script>"

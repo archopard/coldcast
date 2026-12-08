@@ -11,7 +11,7 @@ static const char MAIN_JS[] =
 "}\n"
 "audio.addEventListener(\"play\", function() { toggle_refresh(true); });\n"
 "audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
-"setInterval(function() { if (can_refresh) { window.location = \"\"; } }, 5000);\n";
+"setInterval(function() { if (can_refresh) { window.location = \"/\"; } }, 5000);\n";
 
 static const char MAIN_CSS[] =
 "#page { margin: 0 auto; width: 60%; } "

@@ -1,6 +1,7 @@
 #ifndef UTIL_HPP
 #define UTIL_HPP
 
+#include <chrono>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,7 @@ std::vector<std::string> split_by_char(std::string str, std::string delims);
 #define emptyelse(str, fallback) (str.empty() ? fallback : str)
 std::string httpEscape(std::string str);
 std::string format_timestamp(double timestamp);
+std::string format_date_time(std::chrono::time_point<std::chrono::system_clock> timestamp);
 
 void create_song_table(sqlite3 *db);
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);

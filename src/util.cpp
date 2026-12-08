@@ -56,6 +56,15 @@ std::string format_timestamp(double timestamp) {
 	return str;
 }
 
+std::string format_date_time(std::chrono::time_point<std::chrono::system_clock> timestamp) {
+	std::time_t now = std::chrono::system_clock::to_time_t(timestamp);
+	std::tm *tm = std::localtime(&now);
+	char datetime[128];
+	datetime[127] = 0;
+	std::strftime(datetime, 127, "%Y-%m-%d %H:%M:%S", tm);
+	return std::string(datetime);
+}
+
 std::vector<std::string> split_by_char(std::string str, std::string delims) {
 	if (delims == "") {
 		return { str };

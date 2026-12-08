@@ -195,8 +195,11 @@ long Library::_PickWeightedSongFromList(std::vector<long> *from_list) {
 	}
 
 	std::cerr << "[err] Random selection failed! Ignoring weights..." << std::endl;
-	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, from_list->size() - 1);
-	return songselector(_randeng);
+	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, max - 1);
+	long picked = songselector(_randeng);
+	if (from_list)
+		picked = (*from_list)[picked];
+	return picked;
 }
 
 long Library::GetNextSongIndex() {
@@ -206,9 +209,8 @@ long Library::GetNextSongIndex() {
 	if (!_preflight_checklist_checked)
 		PreflightChecks();
 
-	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, _songs.size() - 1);
 	if (_last_played.empty()) {
-		long picked = songselector(_randeng);
+		long picked = _PickWeightedSongFromList(nullptr);
 		_last_played.push_front(picked);
 		return picked;
 	}
@@ -241,7 +243,7 @@ long Library::GetNextSongIndex() {
 	long unsigned int possible_length = possible_songs.size();
 
 	while (true) {
-		long picked = possible_songs[songselector(_randeng) % possible_length];
+		long picked = _PickWeightedSongFromList(&possible_songs);
 		if (no_repeating_for == -1 || (possible_length <= (long unsigned int)no_repeating_for)) {
 			_last_played.push_front(picked);
 			return picked;

@@ -5,7 +5,7 @@
 #include "html_default_pages.hpp"
 #include "util.hpp"
 
-void Daemon::HTTPServerLoop() {
+void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
 	inja::Environment httpenv;
 	httpenv.set_html_autoescape(true);
@@ -41,7 +41,7 @@ void Daemon::HTTPServerLoop() {
 		res.set_header("Cache-Control", "Cache-Control: public, max-age=3600");
 		res.set_content(MAIN_CSS, "text/css");
 	});
-	srv.Get("/", [this, &httpenv, &index_page](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		std::string status = "";
 		if (req.has_param("switchsignal")) {
 			status = "song switching is signalled. refresh to see any changes.";
@@ -54,6 +54,7 @@ void Daemon::HTTPServerLoop() {
 		args["status"] = status;
 		args["uptime"] = format_timestamp(getUptime().count());
 		args["launch_date"] = format_date_time(launchedAt());
+		args["tagline"] = tagline;
 
 		if (current_song) {
 			args["is_premature"] = false;

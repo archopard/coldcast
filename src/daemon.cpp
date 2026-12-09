@@ -74,6 +74,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_stream_genre = GETJSONOPT("stream_genre");
 	_stream_lang = GETJSONOPT("stream_lang");
 	_stream_public_link = GETJSONOPT("stream_public_link");
+	_tagline = jsonfile.count("stream_tagline") ? jsonfile["stream_tagline"] : "";
 	_stream_rate = jsonfile.count("stream_rate") ? (long)jsonfile["stream_rate"] : 48000;
 	if (_stream_rate < 1200)
 		throw "Denying improper stream sample rate!";
@@ -186,7 +187,7 @@ int Daemon::Start() {
 	_launchedAt = std::chrono::system_clock::now();
 
 	if (_http_port) {
-		_http_thread = std::thread([this] { HTTPServerLoop(); });
+		_http_thread = std::thread([this] { HTTPServerLoop(_tagline); });
 	}
 
 	_is_running = 1;

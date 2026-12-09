@@ -37,7 +37,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"</head>"
 	"<body>"
 	"<div id=\"header\">"
-		"<span style=\"text-align: left\">coldcast status page</span>"
+		"<span style=\"text-align: left\">coldcast status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
 		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
 	"</div>"
 	"<div id=\"page\">"

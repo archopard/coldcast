@@ -78,6 +78,7 @@ class Daemon {
 
 		OPROTO(std::string, stream_public_link);
 
+		PROTO(std::string, tagline);
 		PROTO(sqlite3*, db);
 		PROTO(std::chrono::time_point<std::chrono::system_clock>, launchedAt);
 		std::chrono::duration<double> getUptime() { return std::chrono::system_clock::now() - _launchedAt; };
@@ -86,7 +87,7 @@ class Daemon {
 		static void SignalHandler(int signumber);
 
 		int ServerLoop();
-		void HTTPServerLoop();
+		void HTTPServerLoop(std::string tagline);
 
 		std::optional<std::thread> _http_thread;
 		httplib::Server *_http_server;
@@ -125,6 +126,7 @@ class Daemon {
 		int _stream_fmt_sf;
 
 		std::optional<std::string> _stream_public_link;
+		std::string _tagline;
 
 		Song *_current_song;
 		double _current_pos;

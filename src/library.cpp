@@ -135,8 +135,10 @@ void Library::PreflightChecks() {
 	if (lowest_selection_score < 0.0) {
 		lowest_selection_score *= -1.0;
 		std::cout << "[warn] Normalizing song weights by adding " << lowest_selection_score << " to all weights. Please edit your configured song selection scores to avoid negative values." << std::endl;
-		for (auto s : _songs)
-			s.set_selectionScore(s.selectionScore() + lowest_selection_score);
+		for (auto &s : _songs) {
+			double target = s.selectionScore() + lowest_selection_score;
+			s.set_selectionScore(target);
+		}
 	}
 
 	// check if unrepeat values can be respected

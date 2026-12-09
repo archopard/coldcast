@@ -105,9 +105,7 @@ void Song::LoadDetailsFromDB(
 		_sampleRate = sqlite3_column_int(stmt, 2);
 		_channels = sqlite3_column_int(stmt, 3);
 		_title = load_text_from_stmt(stmt, 4);
-		nlohmann::json artists = nlohmann::json::parse(load_text_from_stmt(stmt, 5));
-		_artists = artists;
-		// artists
+		_artists = std::vector<std::string>(nlohmann::json::parse(load_text_from_stmt(stmt, 5)));
 		_album = load_text_from_stmt(stmt, 6);
 		_track = sqlite3_column_int(stmt, 7);
 		_year = sqlite3_column_int(stmt, 8);
@@ -118,11 +116,9 @@ void Song::LoadDetailsFromDB(
 		_origArtists = load_text_from_stmt(stmt, 13);
 		_commaSepArtists = load_text_from_stmt(stmt, 14);
 		_mbAlbum = load_text_from_stmt(stmt, 15);
-		nlohmann::json mbalbum_artists = nlohmann::json::parse(load_text_from_stmt(stmt, 16));
-		_mbAlbumArtists = mbalbum_artists;
+		_mbAlbumArtists = std::vector<std::string>(nlohmann::json::parse(load_text_from_stmt(stmt, 16)));
 		_mbReleaseInnerTrack = load_text_from_stmt(stmt, 17);
-		nlohmann::json mbartist = nlohmann::json::parse(load_text_from_stmt(stmt, 18));
-		_mbArtists = mbartist;
+		_mbArtists = std::vector<std::string>(nlohmann::json::parse(load_text_from_stmt(stmt, 18)));
 		_mbReleaseGroup = load_text_from_stmt(stmt, 19);
 		_mbRecording = load_text_from_stmt(stmt, 20);
 		_mbWork = load_text_from_stmt(stmt, 21);

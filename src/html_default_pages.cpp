@@ -25,7 +25,7 @@ const char *MAIN_CSS =
 "#controls { display: grid; grid-template-columns: auto auto; } "
 "#controls > a { margin: 10px; } "
 ".details_previous { font-size: 0.75em; } "
-"tr:nth-child(odd) { background-color: lightgray; } "
+"tr:nth-child(2n+3) { background-color: lightgray; } "
 "body { margin: 0; }";
 
 const char *REDIRECT_TEMPLATE =

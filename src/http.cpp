@@ -55,6 +55,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_content(MAIN_CSS, "text/css");
 	});
 	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		(void)req;
 		Song *current_song = _current_song;
 		nlohmann::json args;
 		args["status"] = "";

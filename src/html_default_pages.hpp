@@ -3,6 +3,7 @@
 
 extern const char *MAIN_JS;
 extern const char *MAIN_CSS;
+extern const char *REDIRECT_TEMPLATE;
 extern const char *INDEX_PAGE_TEMPLATE;
 
 #endif

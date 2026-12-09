@@ -11,20 +11,33 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	httpenv.set_html_autoescape(true);
 
 	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
+	inja::Template redirect_page = httpenv.parse(REDIRECT_TEMPLATE);
 
-	srv.Get("/switch", [this](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		(void)req;
 		SignalSwitch();
-		res.set_header("Location", "/?switchsignal=1");
-		res.status = httplib::StatusCode::Found_302;
-		res.set_content("Redirecting...", "text/plain");
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", "2"},
+			{"redirect_target", "/"},
+			{"redirect_status", "song switching is signalled. refreshing in 2 seconds..."}
+		});
+		res.set_content(contents, "text/html");
 	});
-	srv.Get("/pause", [this](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/pause", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		(void)req;
 		SignalPause();
-		res.set_header("Location", "/?pausesignal=1");
-		res.status = httplib::StatusCode::Found_302;
-		res.set_content("Redirecting...", "text/plain");
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", "2"},
+			{"redirect_target", "/"},
+			{"redirect_status", "stream pause toggling is signalled. refreshing in 2 seconds..."}
+		});
+		res.set_content(contents, "text/html");
 	});
 	srv.Get("/stop", [this](const httplib::Request& req, httplib::Response& res) {
 		(void)req;
@@ -42,16 +55,9 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_content(MAIN_CSS, "text/css");
 	});
 	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		std::string status = "";
-		if (req.has_param("switchsignal")) {
-			status = "song switching is signalled. refresh to see any changes.";
-		} else if (req.has_param("pausesignal")) {
-			status = "stream pause toggling is signalled. refresh to see any changes.";
-		}
-
 		Song *current_song = _current_song;
 		nlohmann::json args;
-		args["status"] = status;
+		args["status"] = "";
 		args["uptime"] = format_timestamp(getUptime().count());
 		args["launch_date"] = format_date_time(launchedAt());
 		args["tagline"] = tagline;

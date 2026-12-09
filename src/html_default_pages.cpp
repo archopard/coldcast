@@ -28,6 +28,26 @@ const char *MAIN_CSS =
 "tr:nth-child(odd) { background-color: lightgray; } "
 "body { margin: 0; }";
 
+const char *REDIRECT_TEMPLATE =
+"<!DOCTYPE html>"
+"<html lang=\"en\">"
+	"<head>"
+		"<title>coldcast page</title>"
+		"<meta charset=\"UTF-8\">"
+		"<meta http-equiv=\"Refresh\" content=\"{{ redirect_seconds }}; URL={{ redirect_target }}\" />"
+		"<link rel=\"stylesheet\" href=\"/main.css\">"
+	"</head>"
+	"<body>"
+	"<div id=\"header\">"
+		"<span style=\"text-align: left\">coldcast status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
+		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
+	"</div>"
+	"<div id=\"page\">"
+	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }}</p>"
+	"</div>"
+	"</body>"
+"</html>";
+
 const char *INDEX_PAGE_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"

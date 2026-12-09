@@ -15,9 +15,16 @@ void dblog(void *_, int error, char *err) {
 bool Daemon::_global_stop_signalled = false;
 bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
+int Daemon::_pending_stop_signals = 0;
 
 void Daemon::SignalHandler(int signumber) {
 	_global_stop_signalled |= signumber == SIGINT || signumber == SIGTERM;
+	if (_global_stop_signalled)
+		_pending_stop_signals++;
+	if (_pending_stop_signals > 2) {
+		std::cerr << "[err] Detected multiple SIGINT/SIGTERM signals, exiting..." << std::endl;
+		std::abort();
+	}
 	_global_switch_signalled |= signumber == SIGUSR1;
 	_global_pause_signalled |= signumber == SIGUSR2;
 }
@@ -541,6 +548,7 @@ int Daemon::ServerLoop() {
 			remaining -= ret;
 		}
 	}
+	_pending_stop_signals = 0;
 
 	Stop();
 	return 0;

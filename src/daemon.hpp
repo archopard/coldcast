@@ -25,6 +25,7 @@ class Daemon {
 	static bool _global_stop_signalled;
 	static bool _global_switch_signalled;
 	static bool _global_pause_signalled;
+	static int _pending_stop_signals;
 
 	public:
 		Daemon() : _icy(nullptr), _is_paused(0), _http_thread(std::nullopt), _is_running(0) {}

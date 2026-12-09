@@ -76,6 +76,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr id=\"details_current\"{% if more_present %} class=\"details_bottom_border\"{% endif %}><td>{{ is_paused }}</td><td>{{ track }}</td><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\">{{ title }}</a>{% else %}{{ title }}{% endif %}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
 		"{% if more_present %}{% for song in last_played %}<tr class=\"details_previous\"><td></td><td>{{ song.track }}</td><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\">{{ song.title }}</a>{% else %}{{ song.title }}{% endif %}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
 	"</table>"
+	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"<p id=\"controls\">"
 		"<a href=\"/switch\">click to signal song switching</a>"
 		"<a href=\"/pause\">click to signal stream pause toggling</a>"

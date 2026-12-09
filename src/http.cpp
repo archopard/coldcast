@@ -92,6 +92,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				last_played = 21;
 			// this '1' here carefully skips the first entry in the deque being the current entry
 			if (last_played > 1) {
+				args["last_played_count"] = _library->last_played().size() - 1;
 				args["more_present"] = true;
 				nlohmann::json last_played_details;
 				for (long unsigned n = 1; n < last_played; n++) {
@@ -107,6 +108,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				}
 				args["last_played"] = last_played_details;
 			} else {
+				args["last_played_count"] = 0;
 				args["more_present"] = false;
 			}
 		} else {

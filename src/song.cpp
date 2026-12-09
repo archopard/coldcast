@@ -22,11 +22,11 @@ void Song::LoadDetails() {
 		return;
 	}
 
-	_duration = (float)audioprops->lengthInMilliseconds() / 1000.0;
+	_duration = (double)audioprops->lengthInMilliseconds() / 1000.0;
 	_bitrate = audioprops->bitrate();
 	_sampleRate = audioprops->sampleRate();
 	_channels = audioprops->channels();
-	if (_channels < 1 || _sampleRate < 1 || _duration < 0.01f) {
+	if (_channels < 1 || _sampleRate < 1 || _duration < 0.01) {
 		std::cerr << "[warn] Refusing to load song with unknown channels, sample rate or duration: " << _path << std::endl;
 		return;
 	}

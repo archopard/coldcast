@@ -186,13 +186,21 @@ void Library::PreflightChecks() {
 
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
 	double weight_sum = from_list ? _precompiled_weight_values[last_played] : _total_weight_sum;
-	std::uniform_real_distribution<double> weightPoint(0, weight_sum);
 	long unsigned max = from_list ? from_list->size() : _songs.size();
+
+	std::uniform_real_distribution<double> weightPoint(0, weight_sum);
+	std::uniform_int_distribution<long> songselector(0, max - 1);
+	std::vector<long> _looked_at_songs;
+
 	if (weight_sum > 0.0) {
 		double pickedPoint = weight_sum;
 		while (pickedPoint == weight_sum)
 			pickedPoint = weightPoint(_randeng);
-		for (long unsigned i = 0; i < max; i++) {
+		while (_looked_at_songs.size() != max) {
+			long i = songselector(_randeng);
+			if (std::find(_looked_at_songs.begin(), _looked_at_songs.end(), i) != _looked_at_songs.end())
+				continue;
+			_looked_at_songs.push_back(i);
 			long n = from_list ? (*from_list)[i] : i;
 			Song &song = _songs[n];
 			if (pickedPoint < song.selectionScore())
@@ -202,7 +210,7 @@ long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_
 
 		std::cerr << "[err] Random selection failed! Ignoring weights..." << std::endl;
 	}
-	std::uniform_int_distribution<std::mt19937::result_type> songselector(0, max - 1);
+
 	long picked = songselector(_randeng);
 	if (from_list)
 		picked = (*from_list)[picked];

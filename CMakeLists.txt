@@ -84,4 +84,4 @@ else()
 	)
 endif()
 
-install(TARGETS coldcast DESTINATION /usr/bin)
+install(TARGETS coldcast DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)

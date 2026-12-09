@@ -126,6 +126,19 @@ void Library::PreflightChecks() {
 	if (sqret != SQLITE_OK)
 		std::cerr << "Failed to finalize database changes! Database might stay locked." << std::endl;
 
+	double lowest_selection_score = 0.0;
+	for (auto s : _songs) {
+		double curr_score = s.selectionScore();
+		if (curr_score < lowest_selection_score)
+			lowest_selection_score = curr_score;
+	}
+	if (lowest_selection_score < 0.0) {
+		lowest_selection_score *= -1.0;
+		std::cout << "[warn] Normalizing song weights by adding " << lowest_selection_score << " to all weights. Please edit your configured song selection scores to avoid negative values." << std::endl;
+		for (auto s : _songs)
+			s.set_selectionScore(s.selectionScore() + lowest_selection_score);
+	}
+
 	// check if unrepeat values can be respected
 	// and cache sum of song weights
 	_total_weight_sum = 0.0;

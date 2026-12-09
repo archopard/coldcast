@@ -75,7 +75,7 @@ class Song {
 		PROTO(double, mainEnd);
 		PROTO(double, realEnd);
 		PROTO(double, lastModify);
-		PROTO(double, selectionScore);
+		SETPROTO(double, selectionScore);
 		OSETPROTO(double, energeticScore);
 
 		PROTO(int, dbRowid);

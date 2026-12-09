@@ -45,7 +45,7 @@ static const char INDEX_PAGE_TEMPLATE[] =
 	"{% if is_premature %}"
 	"<p style=\"font-weight: bold; font-size: 1.25em\">the server is still starting...</p>"
 	"{% else %}"
-	"<p style=\"font-weight: bold; font-size: 1.25em\">now streaming: {{ path }}</p>"
+	"<p style=\"font-weight: bold; font-size: 1.25em\">now streaming:<br><code>{{ path }}</code></p>"
 	"<p>"
 		"icecast link being streamed to{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"></span><br>"
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"

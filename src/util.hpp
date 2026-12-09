@@ -19,6 +19,7 @@
 
 #define OPTSET(cond, value) (cond ? std::optional{value} : std::nullopt)
 
+std::string quote(std::string str);
 std::vector<std::string> split_by_char(std::string str, std::string delims);
 #define emptyelse(str, fallback) (str.empty() ? fallback : str)
 std::string httpEscape(std::string str);

@@ -1,8 +1,16 @@
 #include <cmath>
 #include <ctime>
+#include <string>
+#include <sstream>
 #include <iomanip>
 
 #include "util.hpp"
+
+std::string quote(std::string str) {
+	std::stringstream ss;
+	ss << std::quoted(str);
+	return ss.str();
+}
 
 std::string httpEscape(std::string str) {
 	std::string newstr;

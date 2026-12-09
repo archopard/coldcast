@@ -468,9 +468,7 @@ int Daemon::ServerLoop() {
 			if (song.title() == "[no title]") {
 				std::cout << song.path();
 			} else {
-				nlohmann::json title = song.title();
-				nlohmann::json album = song.album();
-				std::cout << title.dump() << " by " << song.commaSepArtists() << ", from " << album.dump();
+				std::cout << quote(song.title()) << " by " << song.commaSepArtists() << ", from " << quote(song.album());
 			}
 			std::cout << std::endl;
 		}

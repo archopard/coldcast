@@ -43,7 +43,7 @@ const char *REDIRECT_TEMPLATE =
 		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
 	"</div>"
 	"<div id=\"page\">"
-	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }}</p>"
+	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }} <a href=\"{{ redirect_target }}\">[click if impatient]</a></p>"
 	"</div>"
 	"</body>"
 "</html>";

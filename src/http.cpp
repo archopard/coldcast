@@ -1,4 +1,5 @@
 #include <string>
+#include <httplib.h>
 #include <inja/inja.hpp>
 
 #include "daemon.hpp"
@@ -7,6 +8,9 @@
 
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
+	_http_server_stop = [&srv]() {
+		srv.stop();
+	};
 	inja::Environment httpenv;
 	httpenv.set_html_autoescape(true);
 
@@ -118,6 +122,5 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_content(contents, "text/html");
 	});
 
-	_http_server = &srv;
 	srv.listen("127.0.0.1", (*_http_port));
 }

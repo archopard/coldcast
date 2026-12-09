@@ -31,7 +31,6 @@ void Daemon::SignalHandler(int signumber) {
 
 Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_http_thread(std::nullopt),
-	// _http_server_stop(std::nullopt),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
@@ -200,7 +199,7 @@ int Daemon::Stop() {
 
 	_global_stop_signalled = true;
 	if (_http_thread) {
-		_http_server->stop();
+		_http_server_stop();
 		(*_http_thread).join();
 	}
 	shout_close(_icy);

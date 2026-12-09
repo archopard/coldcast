@@ -7,7 +7,6 @@
 #include <thread>
 #include <optional>
 
-#include <httplib.h>
 #include <shout/shout.h>
 #include <sqlite3.h>
 
@@ -90,7 +89,7 @@ class Daemon {
 		void HTTPServerLoop(std::string tagline);
 
 		std::optional<std::thread> _http_thread;
-		httplib::Server *_http_server;
+		std::function<void()> _http_server_stop;
 		// std::optional<[]()> _http_server_stop;
 
 		int _is_running;

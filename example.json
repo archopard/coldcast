@@ -2,13 +2,20 @@
 	"libraries": [
 		"/var/lib/music"
 	],
+	"excluded_paths": [
+		"/var/lib/music/private_music",
+		"/var/lib/music/dont_you_dare_put_this_on_air.mp3"
+	],
 	"database": "/var/lib/coldcast.db",
 	"host": "127.0.0.1",
 	"port": 8000,
+	"stream_is_over_https": true,
 	"pass": "hackme",
 	"path": "/example.ogg",
 	"stream_name": "my coldcast stream",
 	"stream_fmt": "vorbis",
 	"stream_lang": "en-US",
+	"stream_genre": "pop, rock, jazz, whatever is best",
+	"respect_main_start_ends": true,
 	"http_port": 8001
 }

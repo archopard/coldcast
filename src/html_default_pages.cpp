@@ -1,5 +1,13 @@
 #include "html_default_pages.hpp"
 
+const char *MUSICBRAINZ_LOGO =
+"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 28\">"
+"<!-- this logo is copied and trimmed from https://static.metabrainz.org/MB/header-logo-1f7dc2a.svg -->"
+"<defs><style>.a{fill:#ba478f;}.b{fill:#eb743b;}</style></defs>"
+"<polygon class=\"a\" points=\"12 0 0 7 0 21 12 28 12 0\"/>"
+"<polygon class=\"b\" points=\"13 0 25 7 25 21 13 28 13 0\"/>"
+"</svg>";
+
 const char *MAIN_JS =
 "var can_refresh = true;\n"
 "function toggle_refresh(before) {\n"
@@ -55,7 +63,6 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<title>coldcast page</title>"
 		"<meta charset=\"UTF-8\">"
 		"<link rel=\"stylesheet\" href=\"/main.css\">"
-		"<style> .musicbrainz_left { fill: #ba478f; } .musicbrainz_right { fill:#eb743b; } </style>"
 	"</head>"
 	"<body>"
 	"<div id=\"header\">"
@@ -74,8 +81,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"</p>"
 	"<table id=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>position</th></tr>"
-		"<tr id=\"details_current\"{% if more_present %} class=\"details_bottom_border\"{% endif %}><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><svg style=\"width: 1em; height: 1em; vertical-align: middle\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 28\"><polygon class=\"musicbrainz_left\" points=\"12 0 0 7 0 21 12 28 12 0\"/><polygon class=\"musicbrainz_right\" points=\"13 0 25 7 25 21 13 28 13 0\"/></svg></a>{% endif %}</td><td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
-		"{% if more_present %}{% for song in last_played %}<tr class=\"details_previous\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><svg style=\"width: 1em; height: 1em; vertical-align: middle\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 28\"><polygon class=\"musicbrainz_left\" points=\"12 0 0 7 0 21 12 28 12 0\"/><polygon class=\"musicbrainz_right\" points=\"13 0 25 7 25 21 13 28 13 0\"/></svg></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
+		"<tr id=\"details_current\"{% if more_present %} class=\"details_bottom_border\"{% endif %}><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
+		"{% if more_present %}{% for song in last_played %}<tr class=\"details_previous\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"<p id=\"controls\">"

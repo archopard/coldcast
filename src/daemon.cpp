@@ -546,10 +546,6 @@ int Daemon::ServerLoop() {
 					buffer[i] = 0;
 				ret = 9600 / (monoToStereoNeeded ? 2 : reader.channels());
 			}
-			for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
-				if (i <= 0.990 && i >= -0.990)
-					buffer[i] += ditherer(_randeng);
-			}
 		} else {
 			long framesToRead = available_frames - frame_adjustment;
 			double secondsToRead = (double)framesToRead / reader.samplerate();

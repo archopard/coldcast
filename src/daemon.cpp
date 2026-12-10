@@ -548,7 +548,6 @@ int Daemon::ServerLoop() {
 				if (i <= 0.990 && i >= -0.990)
 					buffer[i] += ditherer(_randeng);
 			}
-			remaining = ret;
 		} else {
 			long framesToRead = available_frames - frame_adjustment;
 			double secondsToRead = (double)framesToRead / reader.samplerate();
@@ -564,16 +563,11 @@ int Daemon::ServerLoop() {
 			if (monoToStereoNeeded) {
 				handleMonoToStereo(buffer.data(), ret);
 			}
-			remaining = ret;
 			_current_pos += (double)ret / reader.samplerate();
 			remainingRuntime -= (double)ret / reader.samplerate();
-			for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
-				if (i <= 0.990 && i >= -0.990)
-					buffer[i] += ditherer(_randeng);
-			}
 			if (rate_engine) {
 				// oh no
-				remaining = resample(
+				ret = resample(
 					buffer.data(),
 					ret,
 					source_sample_rate,
@@ -585,6 +579,11 @@ int Daemon::ServerLoop() {
 				);
 			}
 		}
+		for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
+			if (i <= 0.990 && i >= -0.990)
+				buffer[i] += ditherer(_randeng);
+		}
+		remaining = ret;
 		sf_count_t offset = 0;
 		while (remaining) {
 			ret = writer.writef(buffer.data() + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);

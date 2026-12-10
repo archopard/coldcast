@@ -3,6 +3,7 @@
 #include <string>
 #include <sstream>
 #include <iomanip>
+#include <sys/stat.h>
 
 #include "util.hpp"
 
@@ -71,6 +72,14 @@ std::string format_date_time(std::chrono::time_point<std::chrono::system_clock> 
 	datetime[127] = 0;
 	std::strftime(datetime, 127, "%Y-%m-%d %H:%M:%S", tm);
 	return std::string(datetime);
+}
+
+double get_last_modified_via_libc(std::string path) {
+	struct stat sb;
+	if (stat(path.c_str(), &sb) == 0)
+		return (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
+	perror("[warn] Failed to resolve file modification date (using UNIX epoch)");
+	return 0.0;
 }
 
 std::vector<std::string> split_by_char(std::string str, std::string delims) {

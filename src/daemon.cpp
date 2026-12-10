@@ -115,13 +115,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	if (jsonfile.count("pause_jingle")) {
 		try {
 			std::filesystem::path real_path = std::filesystem::canonical(jsonfile["pause_jingle"]);
-			struct stat sb;
-			double modified = 0.0;
-			if (stat(real_path.c_str(), &sb) != 0) {
-				perror("[warn] Failed to resolve song modification date (using UNIX epoch)");
-			} else {
-				modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
-			}
+			double modified = get_last_modified_via_libc(real_path);
 			_song_to_play_when_paused = std::optional{Song(real_path, _db, nullptr, force_refresh ? -2.0 : modified, ",;&/")};
 			if ((*_song_to_play_when_paused).is_loaded())
 				(*_song_to_play_when_paused).CommitToDB(_db, modified, nullptr);

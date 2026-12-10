@@ -26,6 +26,8 @@ std::string httpEscape(std::string str);
 std::string format_timestamp(double timestamp);
 std::string format_date_time(std::chrono::time_point<std::chrono::system_clock> timestamp);
 
+double get_last_modified_via_libc(std::string path);
+
 void create_song_table(sqlite3 *db);
 sqlite3_stmt *prepare_song_insertion(sqlite3 *db, bool will_be_persistent);
 sqlite3_stmt *prepare_song_existence_check(sqlite3 *db, bool will_be_persistent);

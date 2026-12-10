@@ -46,13 +46,7 @@ void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool d
 
 	// file_time_type is inconsistent with c++17 and i don't wanna require
 	// c++20 when clocks were stabilized so good old rock stable libc is used here
-	struct stat sb;
-	double modified = 0.0;
-	if (stat(real_path.c_str(), &sb) != 0) {
-		perror("[warn] Failed to resolve song modification date (using UNIX epoch)");
-	} else {
-		modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
-	}
+	double modified = get_last_modified_via_libc(real_path);
 
 	Song song(
 		real_path,
@@ -154,7 +148,6 @@ void Library::PreflightChecks() {
 	bool warned_unrepeat_disrespect = false;
 	for (long unsigned int n = 0; n < _songs.size(); n++) {
 		Song &lhs = _songs[n];
-		// FIXME: the weights needs to be normalized aka non-negativited
 		_total_weight_sum += lhs.selectionScore();
 		_precompiled_weight_values[n] = 0.0;
 

@@ -388,10 +388,11 @@ int Daemon::ServerLoop() {
 	bool use_pause_jingle = false;
 	bool redo_jingle_channels = false;
 	try {
-		if (_song_to_play_when_paused)
+		if (_song_to_play_when_paused) {
 			jingle_reader = (*_song_to_play_when_paused).Open();
-		use_pause_jingle = true;
-		redo_jingle_channels = jingle_reader.channels() == 1;
+			use_pause_jingle = true;
+			redo_jingle_channels = jingle_reader.channels() == 1;
+		}
 	} catch (...) {
 		std::cerr << "[err] Failed to prepare pause jingle. Will stream silence when paused." << std::endl;
 	}

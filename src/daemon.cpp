@@ -104,6 +104,9 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 			throw "Unsupported stream format!";
 	}
 
+	if (GETJSONOPTBOOL("start_as_paused"))
+		SignalPause();
+
 	std::cerr << "Scanning library..." << std::endl;
 	std::vector<std::string> excluded_paths;
 	if (jsonfile.count("excluded_paths"))

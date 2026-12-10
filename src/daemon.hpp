@@ -125,6 +125,8 @@ class Daemon {
 		long _stream_rate;
 		int _stream_fmt_sf;
 
+		std::optional<Song> _song_to_play_when_paused;
+
 		std::optional<std::string> _stream_public_link;
 		std::string _tagline;
 

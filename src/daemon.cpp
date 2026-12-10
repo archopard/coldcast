@@ -1,6 +1,8 @@
 #include <csignal>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <sys/stat.h>
 
 #include <samplerate.h>
 #include <nlohmann/json.hpp>
@@ -30,6 +32,7 @@ void Daemon::SignalHandler(int signumber) {
 }
 
 Daemon::Daemon(std::string config_path, bool force_refresh) :
+	_song_to_play_when_paused(std::nullopt),
 	_http_thread(std::nullopt),
 	_icy(nullptr),
 	_is_running(0),
@@ -114,6 +117,30 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		excluded_paths
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
+
+	if (jsonfile.count("pause_jingle")) {
+		try {
+			std::filesystem::path real_path = std::filesystem::canonical(jsonfile["pause_jingle"]);
+			struct stat sb;
+			double modified = 0.0;
+			if (stat(real_path.c_str(), &sb) != 0) {
+				perror("[warn] Failed to resolve song modification date (using UNIX epoch)");
+			} else {
+				modified = (double)sb.st_mtim.tv_sec + ((double)sb.st_mtim.tv_nsec / 1000000000.0);
+			}
+			_song_to_play_when_paused = std::optional{Song(real_path, _db, nullptr, force_refresh ? -2.0 : modified, ",;&/")};
+			if ((*_song_to_play_when_paused).is_loaded())
+				(*_song_to_play_when_paused).CommitToDB(_db, modified, nullptr);
+			else
+				throw "Song refused to load, see above.";
+		} catch (const std::exception &err) {
+			std::cerr << "[warn] Failed to load pause jingle path " << jsonfile["pause_jingle"] << ":" << err.what() << std::endl;
+			return;
+		} catch (const std::string &err) {
+			std::cerr << "[warn] Failed to load pause jingle path " << jsonfile["pause_jingle"] << ":" << err << std::endl;
+			return;
+		}
+	}
 
 	_library->PreflightChecks();
 

@@ -6,6 +6,7 @@
 #include <vector>
 #include <thread>
 #include <optional>
+#include <functional>
 
 #include <shout/shout.h>
 #include <sqlite3.h>

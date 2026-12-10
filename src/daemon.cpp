@@ -64,6 +64,10 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_treat_null_energy_as_0 = GETJSONOPTBOOL("treat_null_energy_as_0");
 	_broadcast_database_metadata = GETJSONOPTBOOL("broadcast_database_metadata");
 	_stream_is_https = GETJSONOPTBOOL("stream_is_over_https");
+#if !defined(SHOUT_TLS) || !SHOUT_TLS
+	if (_stream_is_https)
+		throw "Linked libshout doesn't support HTTPS but config mandates an HTTPS stream. Please inspect your libshout installation.";
+#endif
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];

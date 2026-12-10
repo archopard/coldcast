@@ -124,6 +124,7 @@ class Daemon {
 		std::optional<std::string> _stream_lang;
 		long _stream_rate;
 		int _stream_fmt_sf;
+		bool _stream_is_https;
 
 		std::optional<Song> _song_to_play_when_paused;
 

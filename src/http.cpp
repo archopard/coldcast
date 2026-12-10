@@ -82,7 +82,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["track"] = current_song->track();
 			args["position"] = format_timestamp(_current_pos);
 			args["duration"] = format_timestamp(current_song->duration());
-			args["proto"] = "http"; // FIXME support https streaming
+			args["proto"] = _stream_is_https ? "https" : "http";
 			args["port"] = _port;
 			args["host"] = _host;
 			args["stream_path"] = _path;

@@ -63,6 +63,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_only_energy_configured_songs = GETJSONOPTBOOL("only_energy_configured_songs");
 	_treat_null_energy_as_0 = GETJSONOPTBOOL("treat_null_energy_as_0");
 	_broadcast_database_metadata = GETJSONOPTBOOL("broadcast_database_metadata");
+	_stream_is_https = GETJSONOPTBOOL("stream_is_over_https");
 
 	_host = jsonfile["host"];
 	_port = jsonfile["port"];
@@ -177,6 +178,7 @@ int Daemon::Reconnect() {
 #define OPTSHOUT(field, ...) \
 	if (field) { DOSHOUT(__VA_ARGS__, (*field).c_str()) }
 
+		DOSHOUT(tls, _stream_is_https ? SHOUT_TLS_RFC2818 : SHOUT_TLS_DISABLED);
 		DOSHOUT(host, _host.c_str());
 		DOSHOUT(port, _port);
 		OPTSHOUT(_user, user);

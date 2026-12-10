@@ -70,7 +70,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		if (current_song) {
 			args["is_premature"] = false;
 			args["path"] = current_song->path();
-			args["is_paused"] = _is_paused ? "yes" : "no";
+			args["is_paused"] = _is_paused;
 			args["title"] = current_song->title();
 			args["artist"] = current_song->commaSepArtists();
 			args["album"] = current_song->album();

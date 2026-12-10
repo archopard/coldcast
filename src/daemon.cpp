@@ -384,6 +384,18 @@ int Daemon::ServerLoop() {
 	SndfileHandle reader;
 	SndfileHandle writer;
 
+	SndfileHandle jingle_reader;
+	bool use_pause_jingle = false;
+	bool redo_jingle_channels = false;
+	try {
+		if (_song_to_play_when_paused)
+			jingle_reader = (*_song_to_play_when_paused).Open();
+		use_pause_jingle = true;
+		redo_jingle_channels = jingle_reader.channels() == 1;
+	} catch (...) {
+		std::cerr << "[err] Failed to prepare pause jingle. Will stream silence when paused." << std::endl;
+	}
+
 	std::array<double, MAX_FRAMES> buffer;
 	long available_frames = -1;
 	long source_sample_rate = -1;
@@ -500,11 +512,31 @@ int Daemon::ServerLoop() {
 		}
 		sf_count_t ret, remaining;
 		if (_is_paused) {
-			// fill the buffer with zeroes
-			// 100ms for 48k2ch streams, about the same for 44.1k ones
-			for (long i = 0; i < 9600; i++)
-				buffer[i] = ditherer(_randeng);
-			ret = 9600 / (monoToStereoNeeded ? 2 : reader.channels());
+			// fill the buffer with either pause jingle or zeroes
+			long framesToRead = available_frames;
+			if (use_pause_jingle) {
+				ret = jingle_reader.readf(buffer.data(), framesToRead);
+				if (ret >= 0) {
+					if (redo_jingle_channels)
+						handleMonoToStereo(buffer.data(), ret);
+				} else {
+					try {
+						jingle_reader = (*_song_to_play_when_paused).Open();
+					} catch (...) {
+						std::cerr << "[err] Failed to rewind pause jingle. Will stream silence when paused." << std::endl;
+						use_pause_jingle = false;
+					}
+				}
+			}
+			if (!use_pause_jingle) {
+				for (long i = 0; i < 9600; i++)
+					buffer[i] = 0;
+				ret = 9600 / (monoToStereoNeeded ? 2 : reader.channels());
+			}
+			for (long i = 0; i < ret * (monoToStereoNeeded ? 2 : reader.channels()); i++) {
+				if (i <= 0.990 && i >= -0.990)
+					buffer[i] += ditherer(_randeng);
+			}
 			remaining = ret;
 		} else {
 			long framesToRead = available_frames - frame_adjustment;

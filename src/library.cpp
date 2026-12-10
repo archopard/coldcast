@@ -127,7 +127,7 @@ void Library::PreflightChecks() {
 		std::cerr << "Failed to finalize database changes! Database might stay locked." << std::endl;
 
 	double lowest_selection_score = 0.0;
-	for (auto s : _songs) {
+	for (auto &s : _songs) {
 		double curr_score = s.selectionScore();
 		if (curr_score < lowest_selection_score)
 			lowest_selection_score = curr_score;

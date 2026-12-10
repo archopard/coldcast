@@ -522,6 +522,7 @@ int Daemon::ServerLoop() {
 				} else {
 					try {
 						jingle_reader = (*_song_to_play_when_paused).Open();
+						redo_jingle_channels = jingle_reader.channels() == 1;
 					} catch (...) {
 						std::cerr << "[err] Failed to rewind pause jingle. Will stream silence when paused." << std::endl;
 						use_pause_jingle = false;

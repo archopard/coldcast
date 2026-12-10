@@ -516,7 +516,7 @@ int Daemon::ServerLoop() {
 			long framesToRead = available_frames;
 			if (use_pause_jingle) {
 				ret = jingle_reader.readf(buffer.data(), framesToRead);
-				if (ret >= 0) {
+				if (ret > 0) {
 					if (redo_jingle_channels)
 						handleMonoToStereo(buffer.data(), ret);
 				} else {

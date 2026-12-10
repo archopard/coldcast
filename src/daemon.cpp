@@ -387,6 +387,7 @@ int Daemon::ServerLoop() {
 	SndfileHandle jingle_reader;
 	bool use_pause_jingle = false;
 	bool redo_jingle_channels = false;
+	long jingle_restart_remaining = 10;
 	try {
 		if (_song_to_play_when_paused) {
 			jingle_reader = (*_song_to_play_when_paused).Open();
@@ -518,14 +519,19 @@ int Daemon::ServerLoop() {
 			if (use_pause_jingle) {
 				ret = jingle_reader.readf(buffer.data(), framesToRead);
 				if (ret > 0) {
+					jingle_restart_remaining = 10;
 					if (redo_jingle_channels)
 						handleMonoToStereo(buffer.data(), ret);
+				} else if (jingle_restart_remaining == 0) {
+					std::cerr << "[err] Failed to rewind pause jingle 10 times in a row. Will stream silence when paused from now on." << std::endl;
+					use_pause_jingle = false;
 				} else {
+					jingle_restart_remaining--;
 					try {
 						jingle_reader = (*_song_to_play_when_paused).Open();
 						redo_jingle_channels = jingle_reader.channels() == 1;
 					} catch (...) {
-						std::cerr << "[err] Failed to rewind pause jingle. Will stream silence when paused." << std::endl;
+						std::cerr << "[err] Failed to rewind pause jingle. Will stream silence when paused from now on." << std::endl;
 						use_pause_jingle = false;
 					}
 				}

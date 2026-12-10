@@ -30,8 +30,15 @@ void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool d
 		std::cerr << "[warn] Failed to resolve song path " << path << ":" << err.what() << std::endl;
 		return;
 	}
-	for (auto excl : _excluded_paths) {
-		if (!dont_exclude && real_path.string().find(excl) == 0)
+	if (!dont_exclude) {
+		std::string real_path_str = real_path.string();
+		if (std::any_of(
+			_excluded_paths.cbegin(),
+			_excluded_paths.cend(),
+			[&real_path_str](std::string excl) {
+				return (excl.back() == '/') ? (real_path_str.find(excl) == 0) : (real_path_str == excl);
+			}
+		))
 			return;
 	}
 	if (ignore_bad_extensions && check_if_bad(real_path))
@@ -308,7 +315,10 @@ Library::Library(
 	_song_existence_check(prepare_song_existence_check(db, true))
 {
 	for (auto s : excluded_paths) {
-		std::string finalpath = std::filesystem::canonical(std::filesystem::path{s}) / "";
+		std::filesystem::path canonpath = std::filesystem::canonical(std::filesystem::path{s});
+		if (std::filesystem::is_directory(canonpath))
+			canonpath /= "";
+		std::string finalpath = canonpath;
 		_excluded_paths.push_back(finalpath);
 	}
 	std::random_device dev;

@@ -34,8 +34,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 	}
 
-	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalSwitch();
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
@@ -47,8 +46,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/pause", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/pause", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalPause();
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
@@ -60,8 +58,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalStop();
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
@@ -73,23 +70,19 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/main.js", [](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/main.js", [](const httplib::Request&, httplib::Response& res) {
 		res.set_header("Cache-Control", "Cache-Control: public, max-age=3600");
 		res.set_content(MAIN_JS, "text/javascript");
 	});
-	srv.Get("/main.css", [](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/main.css", [](const httplib::Request&, httplib::Response& res) {
 		res.set_header("Cache-Control", "Cache-Control: public, max-age=3600");
 		res.set_content(MAIN_CSS, "text/css");
 	});
-	srv.Get("/musicbrainz.svg", [](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
 		res.set_header("Cache-Control", "Cache-Control: public, max-age=86400");
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
 	});
-	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		(void)req;
+	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		Song *current_song = _current_song;
 		nlohmann::json args;
 		args["status"] = "";

@@ -9,8 +9,7 @@
 
 #include "daemon.hpp"
 
-void dblog(void *_, int error, char *err) {
-	(void)_;
+void dblog(void *, int error, char *err) {
 	std::cerr << "[err] SQLite Error: (" << error << ") " << err << std::endl;
 }
 
@@ -291,14 +290,10 @@ sf_count_t SndfileCallback(const void *audio, sf_count_t length, void *_classhan
 	Daemon *hand = (Daemon*)_classhand;
 	return hand->SendToIcecast(audio, length);
 }
-sf_count_t _tell(void *_) {
-	(void)_;
+sf_count_t _tell(void*) {
 	return 0;
 }
-sf_count_t _seek(sf_count_t _a, int _b, void *_) {
-	(void)_a;
-	(void)_b;
-	(void)_;
+sf_count_t _seek(sf_count_t, int, void*) {
 	return 0;
 }
 

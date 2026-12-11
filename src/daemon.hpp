@@ -75,6 +75,7 @@ class Daemon {
 		OPROTO(std::string, stream_lang);
 		PROTO(long, stream_rate);
 		PROTO(int, stream_fmt_sf);
+		PROTO(bool, is_stream_public);
 
 		OPROTO(std::string, stream_public_link);
 
@@ -125,6 +126,7 @@ class Daemon {
 		long _stream_rate;
 		int _stream_fmt_sf;
 		bool _stream_is_https;
+		bool _is_stream_public;
 
 		std::optional<Song> _song_to_play_when_paused;
 

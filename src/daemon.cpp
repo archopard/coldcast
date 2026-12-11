@@ -81,6 +81,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_stream_genre = GETJSONOPT("stream_genre");
 	_stream_lang = GETJSONOPT("stream_lang");
 	_stream_public_link = GETJSONOPT("stream_public_link");
+	_is_stream_public = GETJSONOPTBOOL("is_stream_public");
 	_tagline = jsonfile.count("stream_tagline") ? jsonfile["stream_tagline"] : "";
 	_stream_rate = jsonfile.count("stream_rate") ? (long)jsonfile["stream_rate"] : 48000;
 	if (_stream_rate < 1200)
@@ -188,6 +189,7 @@ int Daemon::Reconnect() {
 		OPTSHOUT(_stream_url, meta, SHOUT_META_URL);
 		OPTSHOUT(_stream_genre, meta, SHOUT_META_GENRE);
 		OPTSHOUT(_stream_lang, content_language);
+		DOSHOUT(public, _is_stream_public);
 
 		if (shout_open(_icy) != SHOUTERR_SUCCESS) {
 			std::cerr << "Failed to (re)connect to Icecast: " << shout_get_error(_icy) << std::endl;

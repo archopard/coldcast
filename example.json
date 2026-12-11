@@ -10,6 +10,7 @@
 	"host": "127.0.0.1",
 	"port": 8000,
 	"stream_is_over_https": true,
+	"is_stream_public": false,
 	"pass": "hackme",
 	"path": "/example.ogg",
 	"stream_name": "my coldcast stream",

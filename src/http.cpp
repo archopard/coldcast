@@ -60,10 +60,18 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/stop", [this](const httplib::Request& req, httplib::Response& res) {
+	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		(void)req;
 		SignalStop();
-		res.set_content("Server stop signalled.", "text/plain");
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", "5"},
+			{"redirect_target", "/"},
+			{"redirect_status", "server stop is signalled. refreshing to a blank page in 5 seconds..."}
+		});
+		res.set_content(contents, "text/html");
 	});
 	srv.Get("/main.js", [](const httplib::Request& req, httplib::Response& res) {
 		(void)req;

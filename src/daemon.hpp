@@ -86,6 +86,7 @@ class Daemon {
 		PROTO(sqlite3*, db);
 		PROTO(std::chrono::time_point<std::chrono::system_clock>, launchedAt);
 		std::chrono::duration<double> getUptime() { return std::chrono::system_clock::now() - _launchedAt; };
+		PROTO(bool, acknowledged_post_track_stop);
 
 	private:
 		static void SignalHandler(int signumber);
@@ -95,7 +96,6 @@ class Daemon {
 
 		std::optional<std::thread> _http_thread;
 		std::function<void()> _http_server_stop;
-		// std::optional<[]()> _http_server_stop;
 
 		int _is_running;
 		int _is_paused;
@@ -142,6 +142,7 @@ class Daemon {
 		shout_t *_icy;
 		sqlite3* _db;
 		std::chrono::time_point<std::chrono::system_clock> _launchedAt;
+		bool _acknowledged_post_track_stop;
 };
 
 #endif

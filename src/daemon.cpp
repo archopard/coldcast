@@ -20,7 +20,8 @@ bool Daemon::_global_switch_signalled = false;
 int Daemon::_pending_stop_signals = 0;
 
 void Daemon::SignalHandler(int signumber) {
-	_global_stop_signalled |= signumber == SIGINT || signumber == SIGTERM;
+	_global_stop_signalled |= signumber == SIGTERM || (signumber == SIGINT && _global_post_track_stop_signalled);
+	_global_post_track_stop_signalled |= signumber == SIGINT;
 	if (_global_stop_signalled)
 		_pending_stop_signals++;
 	if (_pending_stop_signals > 2) {
@@ -33,6 +34,7 @@ void Daemon::SignalHandler(int signumber) {
 
 Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_song_to_play_when_paused(std::nullopt),
+	_acknowledged_post_track_stop(false),
 	_http_thread(std::nullopt),
 	_icy(nullptr),
 	_is_running(0),
@@ -418,14 +420,21 @@ int Daemon::ServerLoop() {
 	SRC_STATE *rate_engine = NULL;
 
 	while (!_global_stop_signalled) {
-		if (currentSong == -1 && _global_post_track_stop_signalled)
+		if (_acknowledged_post_track_stop && currentSong == -1)
 			break;
+		if (_global_post_track_stop_signalled) {
+			if (!_acknowledged_post_track_stop)
+				std::cout << "Requested stream stop after current track." << std::endl;
+			_acknowledged_post_track_stop = true;
+		}
 		if (_global_pause_signalled) {
 			TogglePause();
 			_global_pause_signalled = false;
 		}
 		if (_global_switch_signalled) {
 			std::cout << "Song switch requested." << std::endl;
+			if (_global_post_track_stop_signalled)
+				std::cout << "This will delay the active \"post track server halt\" until this new track ends." << std::endl;
 			currentSong = -1;
 			_global_switch_signalled = false;
 		}

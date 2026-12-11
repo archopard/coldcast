@@ -14,6 +14,7 @@ void dblog(void *, int error, char *err) {
 }
 
 bool Daemon::_global_stop_signalled = false;
+bool Daemon::_global_post_track_stop_signalled = false;
 bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
 int Daemon::_pending_stop_signals = 0;
@@ -267,6 +268,9 @@ void Daemon::SignalPause() {
 }
 void Daemon::SignalStop() {
 	_global_stop_signalled = true;
+}
+void Daemon::SignalStopPostTrack() {
+	_global_post_track_stop_signalled = true;
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {

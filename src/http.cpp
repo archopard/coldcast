@@ -6,6 +6,8 @@
 #include "html_default_pages.hpp"
 #include "util.hpp"
 
+#include "tobiaslocker_base64.hpp"
+
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
 	_http_server_stop = [&srv]() {
@@ -16,6 +18,21 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 
 	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
 	inja::Template redirect_page = httpenv.parse(REDIRECT_TEMPLATE);
+
+	if (_http_admin_pass) {
+		std::string wanted_auth_header = "Basic " + base64::to_base64("admin:" + *_http_admin_pass);
+		srv.set_pre_request_handler([wanted_auth_header](const auto& req, auto& res) {
+			if (req.matched_route != "/stop" && req.matched_route != "/switch" && req.matched_route != "/pause")
+				return httplib::Server::HandlerResponse::Unhandled;
+			std::string auth_head = req.get_header_value("Authorization");
+			if (auth_head == wanted_auth_header)
+				return httplib::Server::HandlerResponse::Unhandled;
+			res.status = httplib::StatusCode::Unauthorized_401;
+			res.set_header("WWW-Authenticate", "Basic realm=\"coldcast admin\"");
+			res.set_content("Authentication required for admin operation.", "text/plain");
+			return httplib::Server::HandlerResponse::Handled;
+		});
+	}
 
 	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		(void)req;

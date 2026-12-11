@@ -73,6 +73,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_port = jsonfile["port"];
 	_user = GETJSONOPT("user");
 	_http_port = GETJSONOPT("http_port");
+	_http_admin_pass = GETJSONOPT("http_admin_pass");
 	_pass = jsonfile["pass"];
 	_path = jsonfile["path"];
 	_stream_name = jsonfile["stream_name"];

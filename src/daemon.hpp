@@ -58,6 +58,7 @@ class Daemon {
 		PROTO(bool, broadcast_database_metadata);
 
 		OPROTO(int, http_port);
+		OPROTO(std::string, http_admin_pass);
 
 		PROTO(std::string, host);
 		PROTO(int, port);
@@ -108,6 +109,7 @@ class Daemon {
 		bool _writer_restart_needed;
 
 		std::optional<int> _http_port;
+		std::optional<std::string> _http_admin_pass;
 
 		std::string _host;
 		int _port;

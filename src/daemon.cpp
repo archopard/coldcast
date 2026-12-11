@@ -418,6 +418,8 @@ int Daemon::ServerLoop() {
 	SRC_STATE *rate_engine = NULL;
 
 	while (!_global_stop_signalled) {
+		if (currentSong == -1 && _global_post_track_stop_signalled)
+			break;
 		if (_global_pause_signalled) {
 			TogglePause();
 			_global_pause_signalled = false;
@@ -430,6 +432,7 @@ int Daemon::ServerLoop() {
 		if (currentSong == -1) {
 			if (rate_engine) {
 				src_delete(rate_engine);
+				rate_engine = NULL;
 			}
 			while (true) {
 				currentSong = _library->GetNextSongIndex();
@@ -450,7 +453,6 @@ int Daemon::ServerLoop() {
 			available_frames = buffer.size() / (monoToStereoNeeded ? 2 : reader.channels());
 			source_sample_rate = reader.samplerate();
 			target_sample_rate = _target_sample_rate;
-			rate_engine = NULL;
 			frame_adjustment = 0;
 			if (source_sample_rate != target_sample_rate) {
 				// sample rate conversion is needed here
@@ -614,6 +616,11 @@ int Daemon::ServerLoop() {
 		}
 	}
 	_pending_stop_signals = 0;
+
+	if (rate_engine) {
+		src_delete(rate_engine);
+		rate_engine = NULL;
+	}
 
 	Stop();
 	return 0;

@@ -92,6 +92,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 
 		if (current_song) {
 			args["is_premature"] = false;
+			args["stop_post_track"] = _acknowledged_post_track_stop;
 			args["path"] = current_song->path();
 			args["is_paused"] = _is_paused;
 			args["title"] = current_song->title();

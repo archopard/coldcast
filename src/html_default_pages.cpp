@@ -75,7 +75,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"{% if is_premature %}"
 	"<p style=\"font-weight: bold; font-size: 1.25em\">the server is still starting...</p>"
 	"{% else %}"
-	"<p style=\"font-weight: bold; font-size: 1.25em\">now streaming{% if is_paused %}<span style=\"color: gray\"> (stream currently paused)</span>{% endif %}:<br><code>{{ path }}</code></p>"
+	"<p style=\"font-weight: bold; font-size: 1.25em\">now streaming{% if is_paused %}<span style=\"color: gray\"> (stream currently paused)</span>{% endif %}{% if stop_post_track %}<span style=\"color: gray\"> (stream will stop after current track if not changed)</span>{% endif %}:<br><code>{{ path }}</code></p>"
 	"<p style=\"display: flex; flex-flow: row wrap\">"
 		"<span style=\"flex: 1\">icecast link being streamed to{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"></span></span>"
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\" style=\"flex: 3\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"

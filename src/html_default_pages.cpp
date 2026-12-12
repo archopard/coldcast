@@ -39,14 +39,17 @@ const char *MAIN_CSS =
 "tr:nth-child(2n+3) { background-color: lightgray; } "
 "body { margin: 0; }";
 
+#define COMMON_HEAD(title) \
+	"<title>" title "</title>" \
+	"<meta charset=\"UTF-8\">" \
+	"<link rel=\"stylesheet\" href=\"/main.css\">"
+
 const char *REDIRECT_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		"<title>coldcast page</title>"
-		"<meta charset=\"UTF-8\">"
+		COMMON_HEAD("coldcast page")
 		"<meta http-equiv=\"Refresh\" content=\"{{ redirect_seconds }}; URL={{ redirect_target }}\" />"
-		"<link rel=\"stylesheet\" href=\"/main.css\">"
 	"</head>"
 	"<body>"
 	"<div id=\"header\">"
@@ -63,9 +66,7 @@ const char *TRACKLIST_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		"<title>coldcast page</title>"
-		"<meta charset=\"UTF-8\">"
-		"<link rel=\"stylesheet\" href=\"/main.css\">"
+		COMMON_HEAD("coldcast tracklist")
 	"</head>"
 	"<body>"
 	"<div id=\"header\">"
@@ -90,9 +91,7 @@ const char *INDEX_PAGE_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		"<title>coldcast page</title>"
-		"<meta charset=\"UTF-8\">"
-		"<link rel=\"stylesheet\" href=\"/main.css\">"
+		COMMON_HEAD("coldcast page")
 	"</head>"
 	"<body>"
 	"<div id=\"header\">"

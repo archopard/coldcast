@@ -114,7 +114,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr class=\"details_current\"><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ path }}</code></td>{% else %}<td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td>{% endif %}<td>{{ position }} / {{ duration }}</td></tr>"
 	"</table>"
 	"<p style=\"display: flex; flex-flow: row wrap\">"
-		"<span style=\"flex: 1\">icecast link being streamed to{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"></span></span>"
+		"<span style=\"flex: 1\">listen to the stream right here{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"></span></span>"
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\" style=\"flex: 3\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"
 	"</p>"
 	"{% if more_present %}"

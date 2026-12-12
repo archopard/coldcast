@@ -120,6 +120,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<a href=\"/pause\">click to signal stream pause toggling</a>"
 		"<a href=\"/stop\">click to signal server stop</a>"
 		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh</a>"
+		"<a href=\"/tracklist\">see active tracklist</a>"
 	"</p>"
 	"{% endif %}"
 	"<div id=\"footer\" style=\"margin-bottom: 3em\">"

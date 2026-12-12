@@ -35,7 +35,7 @@ const char *MAIN_CSS =
 "#controls { display: grid; grid-template-columns: auto auto; } "
 "#controls > a { margin: 10px; } "
 ".details_previous { font-size: 0.75em; } "
-".details_previous:hover { background-color: #999; } "
+".details_wanted_hover:hover { background-color: #999; } "
 "tr:nth-child(2n+3) { background-color: lightgray; } "
 "body { margin: 0; }";
 
@@ -76,7 +76,7 @@ const char *TRACKLIST_TEMPLATE =
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table id=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
-		"{% for song in songs %}<tr><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>{{ song.duration }}</td></tr>{% endfor %}"
+		"{% for song in songs %}<tr class=\"details_wanted_hover\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>{{ song.duration }}</td></tr>{% endfor %}"
 	"</table>"
 	"<div id=\"footer\" style=\"margin-bottom: 3em\">"
 		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast v" VERSION "</a>. musicbrainz logo copied from <a href=\"https://static.metabrainz.org/MB/header-logo-1f7dc2a.svg\">here</a>."
@@ -112,7 +112,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<table id=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>position</th></tr>"
 		"<tr id=\"details_current\"{% if more_present %} class=\"details_bottom_border\"{% endif %}><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td><td>{{ position }} / {{ duration }}</td></tr>"
-		"{% if more_present %}{% for song in last_played %}<tr class=\"details_previous\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
+		"{% if more_present %}{% for song in last_played %}<tr class=\"details_previous details_wanted_hover\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"<p id=\"controls\">"

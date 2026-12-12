@@ -57,6 +57,33 @@ const char *REDIRECT_TEMPLATE =
 	"</body>"
 "</html>";
 
+const char *TRACKLIST_TEMPLATE =
+"<!DOCTYPE html>"
+"<html lang=\"en\">"
+	"<head>"
+		"<title>coldcast page</title>"
+		"<meta charset=\"UTF-8\">"
+		"<link rel=\"stylesheet\" href=\"/main.css\">"
+	"</head>"
+	"<body>"
+	"<div id=\"header\">"
+		"<span style=\"text-align: left\">coldcast status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
+		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
+	"</div>"
+	"<div id=\"page\">"
+	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
+	"<table id=\"details\">"
+		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>position</th></tr>"
+		"{% for song in songs %}<tr><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td><td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td><td>[finished] / {{ song.duration }}</td></tr>{% endfor %}{% endif %}"
+	"</table>"
+	"<div id=\"footer\" style=\"margin-bottom: 3em\">"
+		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast v" VERSION "</a>. musicbrainz logo copied from <a href=\"https://static.metabrainz.org/MB/header-logo-1f7dc2a.svg\">here</a>."
+	"</div>"
+	"</div>"
+	"<script src=\"/main.js\"></script>"
+	"</body>"
+"</html>";
+
 const char *INDEX_PAGE_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"

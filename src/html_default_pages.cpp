@@ -59,7 +59,7 @@ const char *REDIRECT_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		COMMON_HEAD("coldcast page")
+		COMMON_HEAD("redirecting...")
 		"<meta http-equiv=\"Refresh\" content=\"{{ redirect_seconds }}; URL={{ redirect_target }}\" />"
 	"</head>"
 	"<body>"
@@ -75,7 +75,7 @@ const char *TRACKLIST_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		COMMON_HEAD("coldcast tracklist")
+		COMMON_HEAD("tracks of this coldcast server")
 	"</head>"
 	"<body>"
 	COMMON_HEADER

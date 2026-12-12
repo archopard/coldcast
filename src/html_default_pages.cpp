@@ -44,6 +44,12 @@ const char *MAIN_CSS =
 	"<meta charset=\"UTF-8\">" \
 	"<link rel=\"stylesheet\" href=\"/main.css\">"
 
+#define COMMON_HEADER \
+	"<div id=\"header\">" \
+		"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>" \
+		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>" \
+	"</div>"
+
 #define COMMON_FOOTER \
 	"<div id=\"footer\" style=\"margin: 1.5em 0\">" \
 		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast v" VERSION "</a>. musicbrainz logo copied from <a href=\"https://static.metabrainz.org/MB/header-logo-1f7dc2a.svg\">here</a>." \
@@ -57,10 +63,7 @@ const char *REDIRECT_TEMPLATE =
 		"<meta http-equiv=\"Refresh\" content=\"{{ redirect_seconds }}; URL={{ redirect_target }}\" />"
 	"</head>"
 	"<body>"
-	"<div id=\"header\">"
-		"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
-		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
-	"</div>"
+	COMMON_HEADER
 	"<div id=\"page\">"
 	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }} <a href=\"{{ redirect_target }}\">[click if impatient]</a></p>"
 	COMMON_FOOTER
@@ -75,10 +78,7 @@ const char *TRACKLIST_TEMPLATE =
 		COMMON_HEAD("coldcast tracklist")
 	"</head>"
 	"<body>"
-	"<div id=\"header\">"
-		"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
-		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
-	"</div>"
+	COMMON_HEADER
 	"<div id=\"page\">"
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table id=\"details\">"
@@ -98,10 +98,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		COMMON_HEAD("coldcast page")
 	"</head>"
 	"<body>"
-	"<div id=\"header\">"
-		"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>"
-		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>"
-	"</div>"
+	COMMON_HEADER
 	"<div id=\"page\">"
 	"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"
 	"{% if is_premature %}"

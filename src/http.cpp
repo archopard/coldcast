@@ -126,6 +126,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["title"] = current_song->title();
 			args["artist"] = current_song->commaSepArtists();
 			args["album"] = current_song->album();
+			args["path"] = current_song->path();
 			args["track"] = current_song->track();
 			args["position"] = format_timestamp(_current_pos);
 			args["duration"] = format_timestamp(current_song->duration());

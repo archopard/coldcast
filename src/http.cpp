@@ -45,6 +45,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			{"redirect_target", "/"},
 			{"redirect_status", "song switching is signalled. refreshing in 2 seconds..."}
 		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
 	srv.Get("/pause", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
@@ -57,6 +59,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			{"redirect_target", "/"},
 			{"redirect_status", "stream pause toggling is signalled. refreshing in 2 seconds..."}
 		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
 	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
@@ -69,6 +73,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			{"redirect_target", "/"},
 			{"redirect_status", "server stop is signalled. refreshing to a blank page in 5 seconds..."}
 		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
 	srv.Get("/main.js", [](const httplib::Request&, httplib::Response& res) {

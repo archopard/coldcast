@@ -72,15 +72,15 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_content(contents, "text/html");
 	});
 	srv.Get("/main.js", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "Cache-Control: public, max-age=3600");
+		res.set_header("Cache-Control", "public, max-age=3600");
 		res.set_content(MAIN_JS, "text/javascript");
 	});
 	srv.Get("/main.css", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "Cache-Control: public, max-age=3600");
+		res.set_header("Cache-Control", "public, max-age=3600");
 		res.set_content(MAIN_CSS, "text/css");
 	});
 	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "Cache-Control: public, max-age=86400");
+		res.set_header("Cache-Control", "public, max-age=86400");
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
 	});
 	srv.Get("/tracklist", [this, &httpenv, &tracklist_page, &tagline](const httplib::Request&, httplib::Response& res) {

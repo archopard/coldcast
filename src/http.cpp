@@ -97,6 +97,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		args["songs"] = nlohmann::json{};
 		for (const Song &song : _library->songs()) {
 			args["songs"].push_back({
+				{"path", song.path()},
 				{"track", song.track()},
 				{"title", song.title()},
 				{"artist", song.commaSepArtists()},
@@ -153,6 +154,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				for (long unsigned n = 1; n < last_played; n++) {
 					const Song &song = _library->songs()[_library->last_played()[n]];
 					last_played_details.push_back({
+						{"path", song.path()},
 						{"track", song.track()},
 						{"title", song.title()},
 						{"artist", song.commaSepArtists()},

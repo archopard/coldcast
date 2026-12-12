@@ -95,7 +95,7 @@ const char *INDEX_PAGE_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"
 	"<head>"
-		COMMON_HEAD("coldcast page")
+		COMMON_HEAD("{% if is_premature %}coldcast is starting...{% else if title == \"[no title]\" %}coldcast is online{% else %}{{ quoted_title }} streaming on coldcast{% endif %}")
 	"</head>"
 	"<body>"
 	COMMON_HEADER

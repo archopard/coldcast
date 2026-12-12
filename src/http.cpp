@@ -17,6 +17,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	httpenv.set_html_autoescape(true);
 
 	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
+	inja::Template tracklist_page = httpenv.parse(TRACKLIST_TEMPLATE);
 	inja::Template redirect_page = httpenv.parse(REDIRECT_TEMPLATE);
 
 	if (_http_admin_pass) {
@@ -81,6 +82,26 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
 		res.set_header("Cache-Control", "Cache-Control: public, max-age=86400");
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
+	});
+	srv.Get("/tracklist", [this, &httpenv, &tracklist_page, &tagline](const httplib::Request&, httplib::Response& res) {
+		nlohmann::json args;
+		args["uptime"] = format_timestamp(getUptime().count());
+		args["launch_date"] = format_date_time(launchedAt());
+		args["tagline"] = tagline;
+		args["songs"] = nlohmann::json{};
+		for (const Song &song : _library->songs()) {
+			args["songs"].push_back({
+				{"track", song.track()},
+				{"title", song.title()},
+				{"artist", song.commaSepArtists()},
+				{"album", song.album()},
+				{"duration", format_timestamp(song.duration())},
+				{"mb_track", song.mbReleaseInnerTrack().empty() ? "" : song.mbReleaseInnerTrack()}
+			});
+		}
+		args["songs_length"] = _library->songs().size();
+		std::string contents = httpenv.render(tracklist_page, args);
+		res.set_content(contents, "text/html");
 	});
 	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		Song *current_song = _current_song;

@@ -32,12 +32,12 @@ const char *MAIN_CSS =
 "#controls { display: grid; grid-template-columns: auto auto auto; } "
 "#controls > a { margin: 10px; } "
 "body { margin: 0; }"
-".details > td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
+"td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
 ".details { width: 100%; text-align: center; border: 2px solid black; border-radius: 1em; } "
 ".details_bottom_border > th, .details_bottom_border > td { border-bottom: 2px dotted black; } "
 ".details_previous { font-size: 0.75em; } "
-".details_wanted_hover:hover { background-color: #999; } "
-".details > tr:nth-child(2n+3) { background-color: lightgray; } ";
+".details_wanted_hover:nth-child(2n+3) { background-color: lightgray; } "
+".details_wanted_hover:hover { background-color: #999; } ";
 
 #define COMMON_HEAD(title) \
 	"<title>" title "</title>" \

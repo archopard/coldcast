@@ -232,6 +232,10 @@ long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_
 	return picked;
 }
 
+void Library::ManualRecordNextSong(long index) {
+	_last_played.push_front(index);
+}
+
 long Library::GetNextSongIndex() {
 	if (_songs.size() < 1)
 		return -1;

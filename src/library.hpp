@@ -41,6 +41,7 @@ class Library {
 		void PreflightChecks();
 
 		long GetNextSongIndex();
+		void ManualRecordNextSong(long index);
 
 		PROTO(long, prevent_repeating_for);
 		VPROTO(std::string, excluded_paths);

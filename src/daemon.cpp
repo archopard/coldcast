@@ -278,6 +278,9 @@ void Daemon::SignalStopPostTrack() {
 void Daemon::SignalRepeatCurrent() {
 	_global_repeat_signalled = true;
 }
+void Daemon::RequestThisSong(long index) {
+	_play_this_after_current_song = index;
+}
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	if (_writer_restart_needed)
@@ -448,8 +451,16 @@ int Daemon::ServerLoop() {
 				rate_engine = NULL;
 			}
 			while (true) {
-				currentSong = _global_repeat_signalled ? _library->last_played()[0] : _library->GetNextSongIndex();
+				if (_global_repeat_signalled) {
+					currentSong = _library->last_played()[0];
+				} else if (_play_this_after_current_song > -1) {
+					_library->ManualRecordNextSong(_play_this_after_current_song);
+					currentSong = _play_this_after_current_song;
+				} else {
+					currentSong = _library->GetNextSongIndex();
+				}
 				_global_repeat_signalled = false;
+				_play_this_after_current_song = -1;
 				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();

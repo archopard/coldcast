@@ -48,6 +48,7 @@ class Daemon {
 		void SignalStop();
 		void SignalStopPostTrack();
 		void SignalRepeatCurrent();
+		void RequestThisSong(long index);
 
 		PROTO(int, is_running);
 		PROTO(int, is_paused);
@@ -135,6 +136,8 @@ class Daemon {
 		bool _is_stream_public;
 
 		std::optional<Song> _song_to_play_when_paused;
+
+		long _play_this_after_current_song;
 
 		std::optional<std::string> _stream_public_link;
 		std::string _tagline;

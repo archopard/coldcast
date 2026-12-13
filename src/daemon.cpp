@@ -17,6 +17,7 @@ bool Daemon::_global_stop_signalled = false;
 bool Daemon::_global_post_track_stop_signalled = false;
 bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
+bool Daemon::_global_repeat_signalled = false;
 int Daemon::_pending_stop_signals = 0;
 
 void Daemon::SignalHandler(int signumber) {
@@ -274,6 +275,9 @@ void Daemon::SignalStop() {
 void Daemon::SignalStopPostTrack() {
 	_global_post_track_stop_signalled = true;
 }
+void Daemon::SignalRepeatCurrent() {
+	_global_repeat_signalled = true;
+}
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	if (_writer_restart_needed)
@@ -444,7 +448,7 @@ int Daemon::ServerLoop() {
 				rate_engine = NULL;
 			}
 			while (true) {
-				currentSong = _library->GetNextSongIndex();
+				currentSong = _global_repeat_signalled ? _library->last_played()[0] : _library->GetNextSongIndex();
 				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();

@@ -26,6 +26,7 @@ class Daemon {
 	static bool _global_post_track_stop_signalled;
 	static bool _global_switch_signalled;
 	static bool _global_pause_signalled;
+	static bool _global_repeat_signalled;
 	static int _pending_stop_signals;
 
 	public:
@@ -46,6 +47,7 @@ class Daemon {
 		void SignalPause();
 		void SignalStop();
 		void SignalStopPostTrack();
+		void SignalRepeatCurrent();
 
 		PROTO(int, is_running);
 		PROTO(int, is_paused);

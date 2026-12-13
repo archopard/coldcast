@@ -63,6 +63,20 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
+	srv.Get("/repeat_current", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
+		SignalRepeatCurrent();
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", "2"},
+			{"redirect_target", "/"},
+			{"redirect_status", "current song will repeat after it ends. refreshing in 2 seconds..."}
+		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
+	});
 	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalStop();
 		std::string contents = httpenv.render(redirect_page, {
@@ -123,6 +137,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["stop_post_track"] = _acknowledged_post_track_stop;
 			args["path"] = current_song->path();
 			args["is_paused"] = _is_paused;
+			args["will_repeat"] = _global_repeat_signalled;
 			args["title"] = current_song->title();
 			args["quoted_title"] = quote(current_song->title());
 			args["artist"] = current_song->commaSepArtists();

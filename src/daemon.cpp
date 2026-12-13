@@ -449,6 +449,7 @@ int Daemon::ServerLoop() {
 			}
 			while (true) {
 				currentSong = _global_repeat_signalled ? _library->last_played()[0] : _library->GetNextSongIndex();
+				_global_repeat_signalled = false;
 				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();

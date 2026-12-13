@@ -145,6 +145,16 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["mb_track"] = NULL;
 			}
 
+			// for the progress bar we first need to map current position to n/105
+			// 0-5: "lightgray 0%, white [n]%"
+			// 5-100: "lightgray [n - 5]%, white [n]%"
+			// 100-105: "lightgray [n - 5]%, white 100%"
+			double current = (_current_pos / current_song->duration()) * 105;
+			if (current < 0.0)
+				current = 0.0;
+			args["progress_bar_left"] = (current < 5.0) ? 0 : (current - 5.0);
+			args["progress_bar_right"] = (current < 100.0) ? current : 100.0;
+
 			long unsigned last_played = _library->last_played().size();
 			if (last_played > 21)
 				last_played = 21;

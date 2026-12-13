@@ -424,7 +424,7 @@ int Daemon::ServerLoop() {
 			break;
 		if (_global_post_track_stop_signalled) {
 			if (!_acknowledged_post_track_stop)
-				std::cout << "Requested stream stop after current track." << std::endl;
+				std::cout << "Requested stream stop after current track. Send a signal again to stop now." << std::endl;
 			_acknowledged_post_track_stop = true;
 		}
 		if (_global_pause_signalled) {

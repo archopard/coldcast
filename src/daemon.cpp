@@ -37,6 +37,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_song_to_play_when_paused(std::nullopt),
 	_acknowledged_post_track_stop(false),
 	_http_thread(std::nullopt),
+	_play_this_after_current_song(-1),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)

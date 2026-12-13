@@ -8,7 +8,7 @@
 
 #include "tobiaslocker_base64.hpp"
 
-const std::array<std::string, 4> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current"};
+const std::array<std::string, 5> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx"};
 
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
@@ -110,14 +110,44 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_header("Cache-Control", "public, max-age=86400");
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
 	});
+	srv.Get("/next_song/:libidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		unsigned long libidx = -1;
+		try {
+			libidx = std::stol(req.path_params.at("libidx"));
+		} catch (...) {
+			libidx = -1;
+		}
+		std::string rettext = "that song will play after current song. refreshing in 2 seconds...";
+		long retsecs = 2;
+		if (libidx < 0 || libidx > _library->songs().size() - 1) {
+			res.status = httplib::StatusCode::BadRequest_400;
+			rettext = "invalid song index. can't process. refreshing in 10 seconds...";
+			retsecs = 10;
+		} else {
+			RequestThisSong(libidx);
+		}
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", retsecs},
+			{"redirect_target", "/"},
+			{"redirect_status", rettext}
+		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
+	});
 	srv.Get("/tracklist", [this, &httpenv, &tracklist_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		nlohmann::json args;
 		args["uptime"] = format_timestamp(getUptime().count());
 		args["launch_date"] = format_date_time(launchedAt());
 		args["tagline"] = tagline;
 		args["songs"] = nlohmann::json{};
+		long index = 0;
 		for (const Song &song : _library->songs()) {
 			args["songs"].push_back({
+				{"library_index", index++},
 				{"path", song.path()},
 				{"track", song.track()},
 				{"title", song.title()},

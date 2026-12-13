@@ -82,8 +82,8 @@ const char *TRACKLIST_TEMPLATE =
 	"<div id=\"page\">"
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table class=\"details\">"
-		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
-		"{% for song in songs %}<tr class=\"details_wanted_hover\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if song.title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>{% else %}<td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td>{% endif %}<td>{{ song.duration }}</td></tr>{% endfor %}"
+		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th><th>enqueue</th></tr>"
+		"{% for song in songs %}<tr class=\"details_wanted_hover\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if song.title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>{% else %}<td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td>{% endif %}<td>{{ song.duration }}</td><td><a href=\"/next_song/{{ song.library_index }}\">go</a></td></tr>{% endfor %}"
 	"</table>"
 	COMMON_FOOTER
 	"</div>"

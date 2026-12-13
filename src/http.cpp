@@ -8,6 +8,8 @@
 
 #include "tobiaslocker_base64.hpp"
 
+const std::array<std::string, 4> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current"};
+
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
 	_http_server_stop = [&srv]() {
@@ -23,7 +25,12 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	if (_http_admin_pass) {
 		std::string wanted_auth_header = "Basic " + base64::to_base64("admin:" + *_http_admin_pass);
 		srv.set_pre_request_handler([wanted_auth_header](const auto& req, auto& res) {
-			if (req.matched_route != "/stop" && req.matched_route != "/switch" && req.matched_route != "/pause")
+			auto route = req.matched_route;
+			if (std::none_of(
+				PROTECTED_PAGES.cbegin(),
+				PROTECTED_PAGES.cend(),
+				[&route](std::string protpage) { return protpage == route; }
+			))
 				return httplib::Server::HandlerResponse::Unhandled;
 			std::string auth_head = req.get_header_value("Authorization");
 			if (auth_head == wanted_auth_header)

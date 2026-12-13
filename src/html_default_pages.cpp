@@ -111,7 +111,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>position</th></tr>"
 		"<tr class=\"details_current\" style=\"background: linear-gradient(90deg, lightgray {{ progress_bar_left }}%, white {{ progress_bar_right }}%)\"><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ path }}</code></td>{% else %}<td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td>{% endif %}<td>{{ position }} / {{ duration }}</td></tr>"
 	"</table>"
-	"{% if is_paused or stop_post_track %}"
+	"{% if is_paused or stop_post_track or will_repeat %}"
 	"<p>active notices:"
 		"<ul>"
 			"{% if will_repeat %}<li>the current song will repeat after it ends.</li>{% endif %}"

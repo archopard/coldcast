@@ -29,15 +29,15 @@ const char *MAIN_CSS =
 "#page, #header { font-family: Arial, Helvetica, sans-serif; } "
 "#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; font-size: 1.3em; display: flex; justify-content: space-between; } "
 "#footer { text-align: right; } "
-"td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
-".details { width: 100%; text-align: center; border: 2px solid black; border-radius: 1em; } "
-".details_bottom_border > th, .details_bottom_border > td { border-bottom: 2px dotted black; } "
 "#controls { display: grid; grid-template-columns: auto auto auto; } "
 "#controls > a { margin: 10px; } "
+"body { margin: 0; }"
+".details > td { font-size: 1.2em; font-family: \"Times New Roman\", Times, Georgia, serif; } "
+".details { width: 100%; text-align: center; border: 2px solid black; border-radius: 1em; } "
+".details_bottom_border > th, .details_bottom_border > td { border-bottom: 2px dotted black; } "
 ".details_previous { font-size: 0.75em; } "
 ".details_wanted_hover:hover { background-color: #999; } "
-"tr:nth-child(2n+3) { background-color: lightgray; } "
-"body { margin: 0; }";
+".details > tr:nth-child(2n+3) { background-color: lightgray; } ";
 
 #define COMMON_HEAD(title) \
 	"<title>" title "</title>" \

@@ -7,10 +7,18 @@ find_package(nlohmann_json 3.11 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(ZLIB)
+pkg_check_modules(ZSTD IMPORTED_TARGET libzstd>=1.5.0)
+pkg_check_modules(BrotliEnc IMPORTED_TARGET libbrotlienc>=1.1.0)
 pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
 pkg_check_modules(SampleRate REQUIRED IMPORTED_TARGET samplerate>=0.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
+
+if (BrotliEnc_FOUND)
+	pkg_check_modules(BrotliDec REQUIRED IMPORTED_TARGET libbrotlidec>=1.1.0)
+	pkg_check_modules(BrotliCommon REQUIRED IMPORTED_TARGET libbrotlicommon>=1.1.0)
+endif()
 
 find_package(httplib)
 if (NOT HTTPLIB_FOUND)
@@ -82,6 +90,38 @@ else()
 	target_link_libraries(coldcast
 		PRIVATE
 		PkgConfig::pantor_inja
+	)
+endif()
+if (ZLIB_FOUND)
+	target_link_libraries(coldcast
+		PRIVATE
+		ZLIB::ZLIB
+	)
+	target_compile_options(coldcast
+		PRIVATE
+		-DZLIB_READY
+	)
+endif()
+if (ZSTD_FOUND)
+	target_link_libraries(coldcast
+		PRIVATE
+		PkgConfig::ZSTD
+	)
+	target_compile_options(coldcast
+		PRIVATE
+		-DZSTD_READY
+	)
+endif()
+if (BrotliEnc_FOUND)
+	target_link_libraries(coldcast
+		PRIVATE
+		PkgConfig::BrotliEnc
+		PkgConfig::BrotliDec
+		PkgConfig::BrotliCommon
+	)
+	target_compile_options(coldcast
+		PRIVATE
+		-DBROTLI_READY
 	)
 endif()
 

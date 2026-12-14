@@ -1,3 +1,13 @@
+#ifdef ZLIB_READY
+#define CPPHTTPLIB_ZLIB_SUPPORT
+#endif
+#ifdef BROTLI_READY
+#define CPPHTTPLIB_BROTLI_SUPPORT
+#endif
+#ifdef ZSTD_READY
+#define CPPHTTPLIB_ZSTD_SUPPORT
+#endif
+
 #include <string>
 #include <httplib.h>
 #include <inja/inja.hpp>
@@ -25,6 +35,7 @@ nlohmann::json format_song(long index, const Song &song) {
 
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
+	srv.set_compress(true);
 	_http_server_stop = [&srv]() {
 		srv.stop();
 	};

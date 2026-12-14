@@ -30,7 +30,10 @@ const char *MAIN_JS =
 const char *MAIN_CSS =
 "#page { margin: 0 auto; width: 60%; } "
 "#page, #header { font-family: Arial, Helvetica, sans-serif; } "
-"#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; font-size: 1.3em; display: flex; justify-content: space-between; } "
+"#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; } "
+"#navbar > a { color: white; } "
+".danger_link, .danger_link > a { color: #f88; } "
+"#header_flex { display: flex; justify-content: space-between; font-size: 1.3em; } "
 "#footer { text-align: right; } "
 "#controls { display: grid; grid-template-columns: auto auto auto; } "
 "#controls > a { margin: 10px; } "
@@ -51,10 +54,13 @@ const char *MAIN_CSS =
 	"<link rel=\"stylesheet\" href=\"/main.css\">" \
 	"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
 
-#define COMMON_HEADER \
+#define COMMON_HEADER(navbar) \
 	"<div id=\"header\">" \
-		"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>" \
-		"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>" \
+		"<div id=\"header_flex\">" \
+			"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>" \
+			"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>" \
+		"</div>" \
+		"<div id=\"navbar\">" navbar " | <a href=\"/switch\" class=\"admin_link\">switch</a> | <a href=\"/pause\" class=\"admin_link\">pause/resume</a> | <a href=\"/repeat_current\">repeat current</a> | <span class=\"danger_link\"><a href=\"/stop\" class=\"admin_link\">stop stream<a> (<a href=\"/stop?post_track=1\" class=\"admin_link\">after current track</a>)</span></div>" \
 	"</div>"
 
 #define COMMON_FOOTER \
@@ -70,7 +76,7 @@ const char *REDIRECT_TEMPLATE =
 		"<meta http-equiv=\"Refresh\" content=\"{{ redirect_seconds }}; URL={{ redirect_target }}\" />"
 	"</head>"
 	"<body>"
-	COMMON_HEADER
+	COMMON_HEADER("<a href=\"/\">index</a> | <a href=\"/tracklist\">tracklist</a>")
 	"<div id=\"page\">"
 	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }} <a href=\"{{ redirect_target }}\">[click if impatient]</a></p>"
 	COMMON_FOOTER
@@ -85,7 +91,7 @@ const char *TRACKLIST_TEMPLATE =
 		COMMON_HEAD("tracks of this coldcast server")
 	"</head>"
 	"<body>"
-	COMMON_HEADER
+	COMMON_HEADER("<a href=\"/\">index</a> | <span style=\"font-weight: bold\">tracklist</span>")
 	"<div id=\"page\">"
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table class=\"details\">"
@@ -105,7 +111,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		COMMON_HEAD("{% if is_premature %}coldcast is starting...{% else if title == \"[no title]\" %}coldcast is online{% else %}{{ quoted_title }} streaming on coldcast{% endif %}")
 	"</head>"
 	"<body>"
-	COMMON_HEADER
+	COMMON_HEADER("<span style=\"font-weight: bold\">index</span> | <a href=\"/tracklist\">tracklist</a>")
 	"<div id=\"page\">"
 	"{% if status != \"\" %}<p>{{ status }}</p>{% endif %}"
 	"{% if is_premature %}"
@@ -133,13 +139,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\" style=\"flex: 3\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"
 	"</p>"
 	"<p id=\"controls\">"
-		"<a href=\"/switch\" class=\"admin_link\">switch current track</a>"
-		"<a href=\"/pause\" class=\"admin_link\">pause/resume stream</a>"
-		"<a href=\"/repeat_current\" class=\"admin_link\">play this song again</a>"
-		"<a href=\"/stop\" class=\"admin_link\">stop stream</a>"
-		"<a href=\"/stop?post_track=1\" class=\"admin_link\">stop stream after current track</a>"
 		"<a href=\"#\" onclick=\"toggle_refresh(null)\">toggle auto refresh of this page</a>"
-		"<a href=\"/tracklist\">see active tracklist</a>"
 	"</p>"
 	"{% if more_present %}"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"

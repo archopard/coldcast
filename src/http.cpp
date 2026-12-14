@@ -189,6 +189,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["stream_path"] = _path;
 			args["stream_format"] = _stream_fmt == MP3 ? "mp3" : "ogg";
 			args["stream_link"] = NULL;
+			args["next_song"] = _play_this_after_current_song;
 			if (_stream_public_link)
 				args["stream_link"] = *_stream_public_link;
 			if (!current_song->mbReleaseInnerTrack().empty()) {

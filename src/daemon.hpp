@@ -85,6 +85,8 @@ class Daemon {
 
 		OPROTO(std::string, stream_public_link);
 
+		PROTO(long, play_this_after_current_song);
+
 		PROTO(std::string, tagline);
 		PROTO(sqlite3*, db);
 		PROTO(std::chrono::time_point<std::chrono::system_clock>, launchedAt);

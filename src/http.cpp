@@ -139,7 +139,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
 	});
 	srv.Get("/next_song/:libidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
-		unsigned long libidx = -1;
+		long libidx = -1;
 		try {
 			libidx = std::stol(req.path_params.at("libidx"));
 		} catch (...) {
@@ -147,7 +147,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		}
 		std::string rettext = "that song will play after current song. refreshing in 2 seconds...";
 		long retsecs = 2;
-		if (libidx < 0 || libidx > _library->songs().size() - 1) {
+		if (libidx < 0 || (unsigned long)libidx > _library->songs().size() - 1) {
 			res.status = httplib::StatusCode::BadRequest_400;
 			rettext = "invalid song index. can't process. refreshing in 10 seconds...";
 			retsecs = 10;

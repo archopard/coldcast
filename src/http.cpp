@@ -10,6 +10,19 @@
 
 const std::array<std::string, 5> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx"};
 
+nlohmann::json format_song(long index, const Song &song) {
+	return {
+		{"library_index", index},
+		{"path", song.path()},
+		{"track", song.track()},
+		{"title", song.title()},
+		{"artist", song.commaSepArtists()},
+		{"album", song.album()},
+		{"duration", format_timestamp(song.duration())},
+		{"mb_track", song.mbReleaseInnerTrack().empty() ? "" : song.mbReleaseInnerTrack()}
+	};
+}
+
 void Daemon::HTTPServerLoop(std::string tagline) {
 	httplib::Server srv;
 	_http_server_stop = [&srv]() {
@@ -146,16 +159,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		args["songs"] = nlohmann::json{};
 		long index = 0;
 		for (const Song &song : _library->songs()) {
-			args["songs"].push_back({
-				{"library_index", index++},
-				{"path", song.path()},
-				{"track", song.track()},
-				{"title", song.title()},
-				{"artist", song.commaSepArtists()},
-				{"album", song.album()},
-				{"duration", format_timestamp(song.duration())},
-				{"mb_track", song.mbReleaseInnerTrack().empty() ? "" : song.mbReleaseInnerTrack()}
-			});
+			args["songs"].push_back(format_song(index++, song));
 		}
 		args["songs_length"] = _library->songs().size();
 		std::string contents = httpenv.render(tracklist_page, args);
@@ -218,15 +222,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				nlohmann::json last_played_details;
 				for (long unsigned n = 1; n < last_played; n++) {
 					const Song &song = _library->songs()[_library->last_played()[n]];
-					last_played_details.push_back({
-						{"path", song.path()},
-						{"track", song.track()},
-						{"title", song.title()},
-						{"artist", song.commaSepArtists()},
-						{"album", song.album()},
-						{"duration", format_timestamp(song.duration())},
-						{"mb_track", song.mbReleaseInnerTrack().empty() ? "" : song.mbReleaseInnerTrack()}
-					});
+					last_played_details.push_back(format_song(-1, song));
 				}
 				args["last_played"] = last_played_details;
 			} else {

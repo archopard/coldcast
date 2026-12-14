@@ -41,7 +41,9 @@ const char *MAIN_CSS =
 ".details_bottom_border > th, .details_bottom_border > td { border-bottom: 2px dotted black; } "
 ".details_previous { font-size: 0.75em; } "
 ".details_wanted_hover:nth-child(2n+3) { background-color: lightgray; } "
-".details_wanted_hover:hover { background-color: #999; } ";
+".details_wanted_hover:hover { background-color: #999; } "
+".details_wanted_hover:target { background-color: aqua; } "
+;
 
 #define COMMON_HEAD(title) \
 	"<title>" title "</title>" \

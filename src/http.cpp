@@ -108,15 +108,19 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
-		SignalStop();
+	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		bool post_track = req.get_param_value("post_track") == "1";
+		if (post_track)
+			SignalStopPostTrack();
+		else
+			SignalStop();
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
-			{"redirect_seconds", "5"},
+			{"redirect_seconds", post_track ? "2" : "5"},
 			{"redirect_target", "/"},
-			{"redirect_status", "server stop is signalled. refreshing to a blank page in 5 seconds..."}
+			{"redirect_status", post_track ? "server stop after current track is signalled. refreshing in 2 seconds..." : "server stop is signalled. refreshing to a blank page in 5 seconds..."}
 		});
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");

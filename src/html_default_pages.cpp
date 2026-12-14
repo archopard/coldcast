@@ -87,7 +87,7 @@ const char *TRACKLIST_TEMPLATE =
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table class=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th><th>enqueue</th></tr>"
-		"{% for song in songs %}<tr class=\"details_wanted_hover\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if song.title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>{% else %}<td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td>{% endif %}<td>{{ song.duration }}</td><td><a href=\"/next_song/{{ song.library_index }}\">go</a></td></tr>{% endfor %}"
+		"{% for song in songs %}<tr class=\"details_wanted_hover\" id=\"tracklist_song_{{ song.library_index }}\"><td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if song.title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>{% else %}<td>{{ song.track }}</td><td>{{ song.title }}</td><td>{{ song.artist }}</td><td>{{ song.album }}</td>{% endif %}<td>{{ song.duration }}</td><td><a href=\"/next_song/{{ song.library_index }}\">go</a></td></tr>{% endfor %}"
 	"</table>"
 	COMMON_FOOTER
 	"</div>"
@@ -118,7 +118,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"{% if is_paused or stop_post_track or will_repeat or next_song > -1 %}"
 	"<p>active notices:"
 		"<ul>"
-			"{% if next_song > -1 %}<li>the song <span class=\"italic-serif\">{{ next_song_title_quoted }}</span> by artist(s) <span class=\"italic-serif\">{{ next_song_details.artist }}</span> from <span class=\"italic-serif\">{{ next_song_details.album }}</span> will play next.</li>{% endif %}"
+			"{% if next_song > -1 %}<li>the song <span class=\"italic-serif\">{{ next_song_title_quoted }}</span> by artist(s) <span class=\"italic-serif\">{{ next_song_details.artist }}</span> from <span class=\"italic-serif\">{{ next_song_details.album }}</span> will play next. <a href=\"/tracklist#tracklist_song_{{ next_song }}\">see in tracklist.</a></li>{% endif %}"
 			"{% if will_repeat %}<li>the current song will repeat after it ends.</li>{% endif %}"
 			"{% if is_paused %}<li>the stream is currently paused.</li>{% endif %}"
 			"{% if stop_post_track %}<li>the stream will stop after the current track finishes without being switched</li>{% endif %}"

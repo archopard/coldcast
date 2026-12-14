@@ -48,7 +48,8 @@ const char *MAIN_CSS =
 #define COMMON_HEAD(title) \
 	"<title>" title "</title>" \
 	"<meta charset=\"UTF-8\">" \
-	"<link rel=\"stylesheet\" href=\"/main.css\">"
+	"<link rel=\"stylesheet\" href=\"/main.css\">" \
+	"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
 
 #define COMMON_HEADER \
 	"<div id=\"header\">" \

@@ -21,6 +21,9 @@ const char *MAIN_JS =
 "		audio.addEventListener(\"play\", function() { toggle_refresh(true); });\n"
 "		audio.addEventListener(\"pause\", function() { toggle_refresh(false); });\n"
 "	}\n"
+"	for (elem_a of document.querySelectorAll(\"a\")) {\n"
+"		elem_a.addEventListener(\"click\", function() { toggle_refresh(true); });\n"
+"	}\n"
 "	setInterval(function() { if (can_refresh) { window.location = \"/\"; } }, 5000);\n"
 "}";
 

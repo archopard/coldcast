@@ -150,6 +150,11 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 
+	if (jsonfile.count("jingles")) {
+		_jingle_library = new Library(_db, -1, false, true, 1.0, {});
+		_jingle_library->AddDirectory(jsonfile["jingles"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
+	}
+
 	_library->PreflightChecks();
 
 	std::cerr << "Config successfully parsed." << std::endl;

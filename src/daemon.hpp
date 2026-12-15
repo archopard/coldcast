@@ -106,6 +106,8 @@ class Daemon {
 		int _is_paused;
 
 		Library *_library;
+		Library *_jingle_library;
+
 		bool _respect_real_start_ends;
 		bool _respect_main_start_ends;
 

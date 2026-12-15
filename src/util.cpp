@@ -67,10 +67,10 @@ std::string format_timestamp(double timestamp) {
 
 std::string format_date_time(std::chrono::time_point<std::chrono::system_clock> timestamp) {
 	std::time_t now = std::chrono::system_clock::to_time_t(timestamp);
-	std::tm *tm = std::localtime(&now);
+	std::tm *tm = std::gmtime(&now);
 	char datetime[128];
 	datetime[127] = 0;
-	std::strftime(datetime, 127, "%Y-%m-%d %H:%M:%S", tm);
+	std::strftime(datetime, 127, "%Y-%m-%d %H:%M:%S UTC", tm);
 	return std::string(datetime);
 }
 

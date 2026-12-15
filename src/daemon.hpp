@@ -54,6 +54,9 @@ class Daemon {
 		PROTO(int, is_paused);
 
 		PROTO(Library*, library);
+		PROTO(Library*, jingle_library);
+		PROTO(long, min_tracks_before_jingle);
+
 		PROTO(bool, respect_real_start_ends);
 		PROTO(bool, respect_main_start_ends);
 
@@ -106,7 +109,9 @@ class Daemon {
 		int _is_paused;
 
 		Library *_library;
+
 		Library *_jingle_library;
+		long _min_tracks_before_jingle;
 
 		bool _respect_real_start_ends;
 		bool _respect_main_start_ends;

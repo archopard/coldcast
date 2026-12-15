@@ -153,6 +153,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	if (jsonfile.count("jingles")) {
 		_jingle_library = new Library(_db, -1, false, true, 1.0, {});
 		_jingle_library->AddDirectory(jsonfile["jingles"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
+		_min_tracks_before_jingle = jsonfile.count("prevent_repeating_for") ? std::abs((long)jsonfile["prevent_repeating_for"]) : 3;
 	}
 
 	_library->PreflightChecks();

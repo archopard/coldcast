@@ -429,6 +429,10 @@ int Daemon::ServerLoop() {
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.0003, 0.0003);
 
+	bool respect_main_start_ends;
+	bool respect_real_start_ends;
+	bool playing_jingle;
+
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
 
@@ -476,6 +480,9 @@ int Daemon::ServerLoop() {
 				if (reader.channels() > 0)
 					break;
 			}
+			playing_jingle = false;
+			respect_real_start_ends = _respect_real_start_ends && !playing_jingle;
+			respect_main_start_ends = _respect_main_start_ends && !playing_jingle;
 			_current_song = &song;
 			_current_pos = 0.0;
 			_writer_restart_needed = false;
@@ -517,7 +524,7 @@ int Daemon::ServerLoop() {
 				CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
 			}
 
-			double secondsToSkip = _respect_main_start_ends ? song.mainStart() : (_respect_real_start_ends ? song.realStart() : 0.0);
+			double secondsToSkip = respect_main_start_ends ? song.mainStart() : (respect_real_start_ends ? song.realStart() : 0.0);
 			if (secondsToSkip > 0.0)
 				_framesToSkip = framesToSkip = secondsToSkip * source_sample_rate;
 			sf_count_t ret;
@@ -536,9 +543,9 @@ int Daemon::ServerLoop() {
 			}
 			if (currentSong == -1)
 				continue;
-			if (_respect_main_start_ends && song.mainEnd() > 0.0) {
+			if (respect_main_start_ends && song.mainEnd() > 0.0) {
 				remainingRuntime = song.mainEnd() - _current_pos;
-			} else if (_respect_real_start_ends && song.realEnd() > 0.0) {
+			} else if (respect_real_start_ends && song.realEnd() > 0.0) {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 

@@ -457,11 +457,11 @@ int Daemon::ServerLoop() {
 				} else if (_play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);
 					currentSong = _play_this_after_current_song;
+					_play_this_after_current_song = -1;
 				} else {
 					currentSong = _library->GetNextSongIndex();
 				}
 				_global_repeat_signalled = false;
-				_play_this_after_current_song = -1;
 				song = _library->songs()[currentSong];
 				try {
 					reader = song.Open();

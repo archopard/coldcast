@@ -39,6 +39,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_http_thread(std::nullopt),
 	_play_this_after_current_song(-1),
 	_tracks_since_last_jingle(0),
+	_playing_jingle(false),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
@@ -435,7 +436,6 @@ int Daemon::ServerLoop() {
 
 	bool respect_main_start_ends;
 	bool respect_real_start_ends;
-	bool playing_jingle = false;
 
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
@@ -464,16 +464,16 @@ int Daemon::ServerLoop() {
 				src_delete(rate_engine);
 				rate_engine = NULL;
 			}
-			if (playing_jingle) {
-				playing_jingle = _global_repeat_signalled;
+			if (_playing_jingle) {
+				_playing_jingle = _global_repeat_signalled;
 			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
-				playing_jingle = (playing_jingle && _global_repeat_signalled) || (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
+				_playing_jingle = (_playing_jingle && _global_repeat_signalled) || (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
 			}
 			while (true) {
-				Library *thislib = playing_jingle ? _jingle_library : _library;
+				Library *thislib = _playing_jingle ? _jingle_library : _library;
 				if (_global_repeat_signalled) {
 					currentSong = thislib->last_played()[0];
-				} else if (!playing_jingle && _play_this_after_current_song > -1) {
+				} else if (!_playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);
 					currentSong = _play_this_after_current_song;
 					_play_this_after_current_song = -1;
@@ -491,12 +491,12 @@ int Daemon::ServerLoop() {
 				if (reader.channels() > 0)
 					break;
 			}
-			if (playing_jingle)
+			if (_playing_jingle)
 				_tracks_since_last_jingle = 0;
 			else
 				_tracks_since_last_jingle++;
-			respect_real_start_ends = _respect_real_start_ends && !playing_jingle;
-			respect_main_start_ends = _respect_main_start_ends && !playing_jingle;
+			respect_real_start_ends = _respect_real_start_ends && !_playing_jingle;
+			respect_main_start_ends = _respect_main_start_ends && !_playing_jingle;
 			_current_song = &song;
 			_current_pos = 0.0;
 			_writer_restart_needed = false;
@@ -564,7 +564,7 @@ int Daemon::ServerLoop() {
 			}
 
 			std::cout << "Now streaming: [" << song.dbRowid();
-			if (playing_jingle)
+			if (_playing_jingle)
 				std::cout << "!jingle";
 			std::cout << "] ";
 			if (song.title() == "[no title]") {

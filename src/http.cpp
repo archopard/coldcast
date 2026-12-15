@@ -234,14 +234,15 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["progress_bar_right"] = (current < 100.0) ? current : 100.0;
 
 			long unsigned last_played = _library->last_played().size();
-			if (last_played > 21)
-				last_played = 21;
-			// this '1' here carefully skips the first entry in the deque being the current entry
+			unsigned long jingle_factor = _playing_jingle ? 0 : 1;
+			if (last_played > 20 + jingle_factor)
+				last_played = 20 + jingle_factor;
+			// this '1' here carefully skips the first entry in the deque being the current entry if it's not a jingle
 			if (last_played > 1) {
-				args["last_played_count"] = _library->last_played().size() - 1;
+				args["last_played_count"] = _library->last_played().size() - jingle_factor;
 				args["more_present"] = true;
 				nlohmann::json last_played_details;
-				for (long unsigned n = 1; n < last_played; n++) {
+				for (long unsigned n = jingle_factor; n < last_played; n++) {
 					const Song &song = _library->songs()[_library->last_played()[n]];
 					last_played_details.push_back(format_song(-1, song));
 				}

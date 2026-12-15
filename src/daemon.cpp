@@ -38,6 +38,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_acknowledged_post_track_stop(false),
 	_http_thread(std::nullopt),
 	_play_this_after_current_song(-1),
+	_tracks_since_last_jingle(0),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
@@ -153,7 +154,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	if (jsonfile.count("jingles")) {
 		_jingle_library = new Library(_db, -1, false, true, 1.0, {});
 		_jingle_library->AddDirectory(jsonfile["jingles"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
-		_min_tracks_before_jingle = jsonfile.count("prevent_repeating_for") ? std::abs((long)jsonfile["prevent_repeating_for"]) : 3;
+		_jingle_library->PreflightChecks();
+		_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;
 	}
 
 	_library->PreflightChecks();
@@ -429,10 +431,11 @@ int Daemon::ServerLoop() {
 	std::random_device dev;
 	std::mt19937 _randeng(dev());
 	std::uniform_real_distribution<> ditherer(-0.0003, 0.0003);
+	std::uniform_int_distribution<long> do_a_jingle(0, 100);
 
 	bool respect_main_start_ends;
 	bool respect_real_start_ends;
-	bool playing_jingle;
+	bool playing_jingle = false;
 
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
@@ -461,18 +464,25 @@ int Daemon::ServerLoop() {
 				src_delete(rate_engine);
 				rate_engine = NULL;
 			}
+			if (playing_jingle) {
+				playing_jingle = _global_repeat_signalled;
+			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
+				playing_jingle = (playing_jingle && _global_repeat_signalled) || (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
+			}
 			while (true) {
+				Library *thislib = playing_jingle ? _jingle_library : _library;
 				if (_global_repeat_signalled) {
-					currentSong = _library->last_played()[0];
-				} else if (_play_this_after_current_song > -1) {
+					currentSong = thislib->last_played()[0];
+				} else if (!playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);
 					currentSong = _play_this_after_current_song;
 					_play_this_after_current_song = -1;
 				} else {
-					currentSong = _library->GetNextSongIndex();
+					currentSong = thislib->GetNextSongIndex();
 				}
+
 				_global_repeat_signalled = false;
-				song = _library->songs()[currentSong];
+				song = thislib->songs()[currentSong];
 				try {
 					reader = song.Open();
 				} catch (...) {
@@ -481,7 +491,10 @@ int Daemon::ServerLoop() {
 				if (reader.channels() > 0)
 					break;
 			}
-			playing_jingle = false;
+			if (playing_jingle)
+				_tracks_since_last_jingle = 0;
+			else
+				_tracks_since_last_jingle++;
 			respect_real_start_ends = _respect_real_start_ends && !playing_jingle;
 			respect_main_start_ends = _respect_main_start_ends && !playing_jingle;
 			_current_song = &song;
@@ -550,7 +563,10 @@ int Daemon::ServerLoop() {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 
-			std::cout << "Now streaming: [" << song.dbRowid() << "] ";
+			std::cout << "Now streaming: [" << song.dbRowid();
+			if (playing_jingle)
+				std::cout << "!jingle";
+			std::cout << "] ";
 			if (song.title() == "[no title]") {
 				std::cout << song.path();
 			} else {

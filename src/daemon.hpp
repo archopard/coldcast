@@ -153,6 +153,7 @@ class Daemon {
 
 		Song *_current_song;
 		double _current_pos;
+		long _tracks_since_last_jingle;
 		shout_t *_icy;
 		sqlite3* _db;
 		std::chrono::time_point<std::chrono::system_clock> _launchedAt;

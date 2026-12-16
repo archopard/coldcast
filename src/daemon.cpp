@@ -320,7 +320,13 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 		return length;
 	int ret = shout_send(_icy, (const unsigned char*)audio, length);
 	if (ret == SHOUTERR_SUCCESS) {
-		shout_sync(_icy);
+		int wanted_delay = shout_delay(_icy);
+		if (wanted_delay > 1500) {
+			std::cerr << "Libshout reports " << wanted_delay << "ms sleep request. Are we spamming song switches? Manually sleeping 500ms less..." << std::endl;
+			std::this_thread::sleep_for(std::chrono::milliseconds(wanted_delay - 500));
+		} else {
+			shout_sync(_icy);
+		}
 		return length;
 	}
 	std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;

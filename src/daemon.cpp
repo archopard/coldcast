@@ -570,7 +570,7 @@ int Daemon::ServerLoop() {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 
-			std::cout << "Now streaming: [" << song.dbRowid();
+			std::cout << "Now streaming: [D" << song.dbRowid() << ", L" << currentSong;
 			if (_playing_jingle)
 				std::cout << "!jingle";
 			std::cout << "] ";

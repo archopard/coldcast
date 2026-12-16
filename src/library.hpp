@@ -17,6 +17,11 @@ class Library {
 			bool treat_null_energy_as_0,
 			double max_energy_delta,
 			std::vector<std::string> excluded_paths,
+			std::vector<std::string> accepted_extensions = {
+				".flac", ".ogg", ".opus", ".mp3",
+				".m4a", ".wav", ".wv", ".aac",
+				".mp2", ".aiff", ".alac"
+			},
 			std::string artist_splitters = ",;&/"
 		);
 		~Library();
@@ -53,6 +58,7 @@ class Library {
 		std::string _artist_splitters;
 		std::vector<std::string> _paths;
 		std::vector<std::string> _excluded_paths;
+		std::vector<std::string> _accepted_extensions;
 		std::vector<Song> _songs;
 		std::unordered_map<std::string, long> _known_song_paths;
 

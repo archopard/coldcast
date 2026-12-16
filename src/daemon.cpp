@@ -140,6 +140,13 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 
 	std::cerr << "Scanning library..." << std::endl;
 	std::vector<std::string> excluded_paths;
+	std::vector<std::string> accepted_extensions = {
+		".flac", ".ogg", ".opus", ".mp3",
+		".m4a", ".wav", ".wv", ".aac",
+		".mp2", ".aiff", ".alac"
+	};
+	if (jsonfile.count("accepted_extensions"))
+		accepted_extensions = jsonfile["accepted_extensions"];
 	if (jsonfile.count("excluded_paths"))
 		excluded_paths = jsonfile["excluded_paths"];
 	_library = new Library(
@@ -148,12 +155,12 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		_only_energy_configured_songs,
 		_treat_null_energy_as_0,
 		jsonfile.count("max_energy_delta") ? std::abs((double)jsonfile["max_energy_delta"]) : 0.2,
-		excluded_paths
+		excluded_paths, accepted_extensions
 	);
 	_library->AddDirectories(jsonfile["libraries"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 
 	if (jsonfile.count("jingles")) {
-		_jingle_library = new Library(_db, -1, false, true, 1.0, {});
+		_jingle_library = new Library(_db, -1, false, true, 1.0, {}, accepted_extensions);
 		_jingle_library->AddDirectory(jsonfile["jingles"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
 		_jingle_library->PreflightChecks();
 		_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;

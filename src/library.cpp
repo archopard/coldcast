@@ -9,10 +9,11 @@
 #include "library.hpp"
 #include "util.hpp"
 
-int check_if_bad(std::filesystem::path path) {
+int check_if_bad(std::filesystem::path path, std::vector<std::string> accepted_extensions) {
+	if (accepted_extensions.empty())
+		return 0;
 	std::string ext = path.extension();
-	// FIXME this list should be configurable
-	for (auto s : {".flac", ".ogg", ".opus", ".mp3", ".m4a", ".wav", ".wv", ".aac", ".mp2", ".aiff", ".alac"})
+	for (auto s : accepted_extensions)
 		if (s == ext)
 			return 0;
 	return 1;
@@ -41,7 +42,7 @@ void Library::_ProcessFile(const std::filesystem::directory_entry &entry, bool d
 		))
 			return;
 	}
-	if (ignore_bad_extensions && check_if_bad(real_path))
+	if (ignore_bad_extensions && check_if_bad(real_path, _accepted_extensions))
 		return;
 
 	// file_time_type is inconsistent with c++17 and i don't wanna require
@@ -298,12 +299,14 @@ Library::Library(
 	bool treat_null_energy_as_0,
 	double max_energy_delta,
 	std::vector<std::string> excluded_paths,
+	std::vector<std::string> accepted_extensions,
 	std::string artist_splitters
 ) :
 	_db(db),
 	_empty_song(Song()),
 	_max_energy_delta(max_energy_delta),
 	_artist_splitters(artist_splitters),
+	_accepted_extensions(accepted_extensions),
 	_preflight_checklist_checked(false),
 	_only_energy_configured_songs(only_energy_configured_songs),
 	_treat_null_energy_as_0(treat_null_energy_as_0),

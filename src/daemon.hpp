@@ -91,6 +91,7 @@ class Daemon {
 		PROTO(long, play_this_after_current_song);
 
 		PROTO(std::string, tagline);
+		OPROTO(std::string, pidfile);
 		PROTO(sqlite3*, db);
 		PROTO(long, tracks_since_last_jingle);
 		PROTO(bool, playing_jingle);
@@ -152,6 +153,8 @@ class Daemon {
 
 		std::optional<std::string> _stream_public_link;
 		std::string _tagline;
+
+		std::optional<std::string> _pidfile;
 
 		Song *_current_song;
 		double _current_pos;

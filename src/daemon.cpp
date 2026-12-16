@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <unistd.h>
 #include <sys/stat.h>
 
 #include <samplerate.h>
@@ -82,6 +83,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_http_admin_pass = GETJSONOPT("http_admin_pass");
 	_pass = jsonfile["pass"];
 	_path = jsonfile["path"];
+	_pidfile = GETJSONOPT("pidfile");
 	_stream_name = jsonfile["stream_name"];
 	_stream_desc = GETJSONOPT("stream_desc");
 	_stream_url = GETJSONOPT("stream_url");
@@ -227,6 +229,13 @@ int Daemon::Start() {
 	if (_is_running)
 		return 1;
 
+	if (_pidfile) {
+		std::fstream pidfd{*_pidfile, pidfd.binary | pidfd.out | pidfd.trunc};
+		if (!pidfd.is_open())
+			throw "Failed to open configured pidfile!";
+		pidfd << getpid() << std::endl;
+	}
+
 	_icy = NULL;
 	if (!Reconnect())
 		throw "Failed to connect!";
@@ -249,6 +258,11 @@ int Daemon::Start() {
 int Daemon::Stop() {
 	if (!_is_running)
 		return 1;
+
+	if (_pidfile) {
+		// std::filesystem::path pidfile{*_pidfile};
+		std::filesystem::remove(*_pidfile);
+	}
 
 	_global_stop_signalled = true;
 	if (_http_thread) {

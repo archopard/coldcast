@@ -322,8 +322,8 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 	if (ret == SHOUTERR_SUCCESS) {
 		int wanted_delay = shout_delay(_icy);
 		if (wanted_delay > 1500) {
-			std::cerr << "Libshout reports " << wanted_delay << "ms sleep request. Are we spamming song switches? Manually sleeping 500ms less..." << std::endl;
-			std::this_thread::sleep_for(std::chrono::milliseconds(wanted_delay - 500));
+			std::cerr << "Libshout reports " << wanted_delay << "ms sleep request. Are we spamming song switches? Manually sleeping 750ms less..." << std::endl;
+			std::this_thread::sleep_for(std::chrono::milliseconds(wanted_delay - 750));
 		} else {
 			shout_sync(_icy);
 		}

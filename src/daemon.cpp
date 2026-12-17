@@ -304,8 +304,10 @@ void Daemon::SignalPause() {
 void Daemon::SignalStop() {
 	_global_stop_signalled = true;
 }
-void Daemon::SignalStopPostTrack() {
-	_global_post_track_stop_signalled = true;
+void Daemon::SignalStopPostTrack(bool dont_stop) {
+	_global_post_track_stop_signalled = !dont_stop;
+	if (dont_stop)
+		_acknowledged_post_track_stop = false;
 }
 void Daemon::SignalRepeatCurrent() {
 	_global_repeat_signalled = true;

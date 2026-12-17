@@ -114,7 +114,10 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	});
 	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		bool post_track = req.get_param_value("post_track") == "1";
-		if (post_track)
+		bool dont_stop = req.get_param_value("dont_stop") == "1";
+		if (dont_stop)
+			SignalStopPostTrack(true);
+		else if (post_track)
 			SignalStopPostTrack();
 		else
 			SignalStop();

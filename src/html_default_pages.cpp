@@ -148,7 +148,7 @@ const char *INDEX_PAGE_TEMPLATE =
 			"{% if next_song > -1 %}<li>the song <span class=\"italic-serif\">{{ next_song_title_quoted }}</span> by artist(s) <span class=\"italic-serif\">{{ next_song_details.artist }}</span> from <span class=\"italic-serif\">{{ next_song_details.album }}</span> will play next. <a href=\"/tracklist#tracklist_song_{{ next_song }}\">see in tracklist.</a></li>{% endif %}"
 			"{% if will_repeat %}<li>the current song will repeat after it ends.</li>{% endif %}"
 			"{% if is_paused %}<li>the stream is currently paused.</li>{% endif %}"
-			"{% if stop_post_track %}<li>the stream will stop after the current track finishes without being switched</li>{% endif %}"
+			"{% if stop_post_track %}<li>the stream will stop after the current track finishes without being switched. <a href=\"/stop?dont_stop=1\">click here to not stop.</a></li>{% endif %}"
 		"</ul>"
 	"</p>"
 	"{% endif %}"

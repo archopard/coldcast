@@ -47,7 +47,7 @@ class Daemon {
 		void SignalSwitch();
 		void SignalPause();
 		void SignalStop();
-		void SignalStopPostTrack();
+		void SignalStopPostTrack(bool dont_stop = false);
 		void SignalRepeatCurrent();
 		void SignalRepeatCurrentNow();
 		void RequestThisSong(long index);

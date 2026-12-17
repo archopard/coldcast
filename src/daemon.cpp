@@ -19,6 +19,7 @@ bool Daemon::_global_post_track_stop_signalled = false;
 bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
 bool Daemon::_global_repeat_signalled = false;
+bool Daemon::_global_rewind_signalled = false;
 int Daemon::_pending_stop_signals = 0;
 
 void Daemon::SignalHandler(int signumber) {
@@ -309,6 +310,9 @@ void Daemon::SignalStopPostTrack() {
 void Daemon::SignalRepeatCurrent() {
 	_global_repeat_signalled = true;
 }
+void Daemon::SignalRepeatCurrentNow() {
+	_global_rewind_signalled = true;
+}
 void Daemon::RequestThisSong(long index) {
 	_play_this_after_current_song = index;
 }
@@ -486,7 +490,7 @@ int Daemon::ServerLoop() {
 			currentSong = -1;
 			_global_switch_signalled = false;
 		}
-		if (currentSong == -1) {
+		if (currentSong == -1 || _global_rewind_signalled) {
 			if (rate_engine) {
 				src_delete(rate_engine);
 				rate_engine = NULL;
@@ -494,11 +498,14 @@ int Daemon::ServerLoop() {
 			if (_playing_jingle) {
 				_playing_jingle = _global_repeat_signalled;
 			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
-				_playing_jingle = (_playing_jingle && _global_repeat_signalled) || (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
+				_playing_jingle = (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
 			}
 			while (true) {
 				Library *thislib = _playing_jingle ? _jingle_library : _library;
-				if (_global_repeat_signalled) {
+				if (_global_rewind_signalled) {
+					std::cout << "Song rewind signalled." << std::endl;
+					currentSong = currentSong > -1 ? currentSong : thislib->last_played()[0];
+				} else if (_global_repeat_signalled) {
 					currentSong = thislib->last_played()[0];
 				} else if (!_playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);

@@ -7,36 +7,55 @@ cmake_minimum_required(VERSION 3.10)
 
 project(coldcast VERSION 0.0.5 LANGUAGES C CXX)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED On)
+set(CMAKE_CXX_EXTENSIONS Off)
 
 find_package(nlohmann_json 3.11 REQUIRED)
 find_package(argparse 3.2 REQUIRED)
 find_package(taglib 2.3 REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(ZLIB)
-pkg_check_modules(ZSTD IMPORTED_TARGET libzstd>=1.5.0)
-pkg_check_modules(BrotliEnc IMPORTED_TARGET libbrotlienc>=1.1.0)
 pkg_check_modules(SndFile REQUIRED IMPORTED_TARGET sndfile>=1.2)
 pkg_check_modules(SampleRate REQUIRED IMPORTED_TARGET samplerate>=0.2)
 pkg_check_modules(LibShout REQUIRED IMPORTED_TARGET shout>=2.4)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3>=3.30)
 
+set(COMPRESSOR_MACROS "")
+set(COMPRESSOR_LIBS "")
+
+find_package(ZLIB)
+if (ZLIB_FOUND)
+	set(COMPRESSOR_MACROS "-DZLIB_READY")
+	set(COMPRESSOR_LIBS ZLIB::ZLIB)
+endif()
+
+pkg_check_modules(ZSTD IMPORTED_TARGET libzstd>=1.5.0)
+if (ZSTD_FOUND)
+	set(COMPRESSOR_MACROS "${COMPRESSOR_MACROS} -DZSTD_READY")
+	set(COMPRESSOR_LIBS  ${COMPRESSOR_LIBS} PkgConfig::ZSTD)
+endif()
+
+pkg_check_modules(BrotliEnc IMPORTED_TARGET libbrotlienc>=1.1.0)
 if (BrotliEnc_FOUND)
+	set(COMPRESSOR_MACROS "${COMPRESSOR_MACROS} -DBROTLI_READY")
+	set(COMPRESSOR_LIBS  ${COMPRESSOR_LIBS} PkgConfig::BrotliEnc PkgConfig::BrotliDec PkgConfig::BrotliCommon)
 	pkg_check_modules(BrotliDec REQUIRED IMPORTED_TARGET libbrotlidec>=1.1.0)
 	pkg_check_modules(BrotliCommon REQUIRED IMPORTED_TARGET libbrotlicommon>=1.1.0)
 endif()
 
 find_package(httplib)
+set(HTTPLIB_PTR httplib::httplib)
 if (NOT HTTPLIB_FOUND)
 	pkg_check_modules(CppHTTPLib REQUIRED IMPORTED_TARGET cpp-httplib>=0.41)
-endif()
-find_package(inja)
-if (NOT INJA_FOUND)
-	pkg_check_modules(pantor_inja REQUIRED IMPORTED_TARGET inja>=3.5)
+	set(HTTPLIB_PTR PkgConfig::CppHTTPLib)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED On)
-set(CMAKE_CXX_EXTENSIONS Off)
+find_package(inja)
+set(INJA_PTR pantor::inja)
+if (NOT INJA_FOUND)
+	set(INJA_PTR PkgConfig::pantor_inja)
+	pkg_check_modules(pantor_inja REQUIRED IMPORTED_TARGET inja>=3.5)
+endif()
 
 add_executable(coldcast)
 target_compile_options(coldcast
@@ -48,6 +67,7 @@ target_compile_options(coldcast
 	-fstack-protector-strong
 	-fPIC -fPIE
 	-fstack-clash-protection
+	${COMPRESSOR_MACROS}
 )
 target_link_options(coldcast
 	PRIVATE
@@ -74,60 +94,9 @@ target_link_libraries(coldcast
 	PkgConfig::SQLite3
 	PkgConfig::SndFile
 	PkgConfig::SampleRate
+	${HTTPLIB_PTR}
+	${INJA_PTR}
+	${COMPRESSOR_LIBS}
 )
-if (HTTPLIB_FOUND)
-	target_link_libraries(coldcast
-		PRIVATE
-		httplib::httplib
-	)
-else()
-	target_link_libraries(coldcast
-		PRIVATE
-		PkgConfig::CppHTTPLib
-	)
-endif()
-if (INJA_FOUND)
-	target_link_libraries(coldcast
-		PRIVATE
-		pantor::inja
-	)
-else()
-	target_link_libraries(coldcast
-		PRIVATE
-		PkgConfig::pantor_inja
-	)
-endif()
-if (ZLIB_FOUND)
-	target_link_libraries(coldcast
-		PRIVATE
-		ZLIB::ZLIB
-	)
-	target_compile_options(coldcast
-		PRIVATE
-		-DZLIB_READY
-	)
-endif()
-if (ZSTD_FOUND)
-	target_link_libraries(coldcast
-		PRIVATE
-		PkgConfig::ZSTD
-	)
-	target_compile_options(coldcast
-		PRIVATE
-		-DZSTD_READY
-	)
-endif()
-if (BrotliEnc_FOUND)
-	target_link_libraries(coldcast
-		PRIVATE
-		PkgConfig::BrotliEnc
-		PkgConfig::BrotliDec
-		PkgConfig::BrotliCommon
-	)
-	target_compile_options(coldcast
-		PRIVATE
-		-DBROTLI_READY
-	)
-endif()
 
 install(TARGETS coldcast DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)

@@ -170,8 +170,14 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	if (jsonfile.count("jingles")) {
 		_jingle_library = new Library(_db, -1, false, true, 1.0, {}, accepted_extensions);
 		_jingle_library->AddDirectory(jsonfile["jingles"], !GETJSONOPTBOOL("accept_bad_extensions"), force_refresh);
-		_jingle_library->PreflightChecks();
-		_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;
+		if (_jingle_library->songs().size() < 1) {
+			std::cerr << "[warn] Defined jingle library has no suitable jingles; empty folder? Ignoring the folder and not playing any jingles." << std::endl;
+			delete _jingle_library;
+			_jingle_library = nullptr;
+		} else {
+			_jingle_library->PreflightChecks();
+			_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;
+		}
 	}
 
 	_library->PreflightChecks();

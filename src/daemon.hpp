@@ -159,6 +159,7 @@ class Daemon {
 		std::optional<std::string> _pidfile;
 
 		Song *_current_song;
+		long _current_song_index;
 		double _current_pos;
 		long _tracks_since_last_jingle;
 		bool _playing_jingle;

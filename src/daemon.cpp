@@ -433,7 +433,7 @@ int Daemon::ServerLoop() {
 	virtualsound.write = SndfileCallback;
 
 	double remainingRuntime = -1.0;
-	long currentSong = -1;
+	_current_song_index = -1;
 	bool monoToStereoNeeded = false;
 	Song song;
 	SndfileHandle reader;
@@ -472,7 +472,7 @@ int Daemon::ServerLoop() {
 	SRC_STATE *rate_engine = NULL;
 
 	while (!_global_stop_signalled) {
-		if (_acknowledged_post_track_stop && currentSong == -1)
+		if (_acknowledged_post_track_stop && _current_song_index == -1)
 			break;
 		if (_global_post_track_stop_signalled) {
 			if (!_acknowledged_post_track_stop)
@@ -487,10 +487,10 @@ int Daemon::ServerLoop() {
 			std::cout << "Song switch requested." << std::endl;
 			if (_global_post_track_stop_signalled)
 				std::cout << "This will delay the active \"post track server halt\" until this new track ends." << std::endl;
-			currentSong = -1;
+			_current_song_index = -1;
 			_global_switch_signalled = false;
 		}
-		if (currentSong == -1 || _global_rewind_signalled) {
+		if (_current_song_index == -1 || _global_rewind_signalled) {
 			if (rate_engine) {
 				src_delete(rate_engine);
 				rate_engine = NULL;
@@ -505,19 +505,19 @@ int Daemon::ServerLoop() {
 				if (_global_rewind_signalled) {
 					_global_rewind_signalled = false;
 					std::cout << "Song rewind signalled." << std::endl;
-					currentSong = currentSong > -1 ? currentSong : thislib->last_played()[0];
+					_current_song_index = _current_song_index > -1 ? _current_song_index : thislib->last_played()[0];
 				} else if (_global_repeat_signalled) {
-					currentSong = thislib->last_played()[0];
+					_current_song_index = thislib->last_played()[0];
 				} else if (!_playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);
-					currentSong = _play_this_after_current_song;
+					_current_song_index = _play_this_after_current_song;
 					_play_this_after_current_song = -1;
 				} else {
-					currentSong = thislib->GetNextSongIndex();
+					_current_song_index = thislib->GetNextSongIndex();
 				}
 
 				_global_repeat_signalled = false;
-				song = thislib->songs()[currentSong];
+				song = thislib->songs()[_current_song_index];
 				try {
 					reader = song.Open();
 				} catch (...) {
@@ -584,13 +584,13 @@ int Daemon::ServerLoop() {
 						<< "[warn] Attempted to skip to the defined start point but start point is past the song's length." << std::endl
 						<< "[warn] Start point: " << secondsToSkip << ", frames supposed to be skipped: " << _framesToSkip << std::endl
 						<< "[warn] Song path: " << song.path() << std::endl;
-					currentSong = -1;
+					_current_song_index = -1;
 					break;
 				}
 				_current_pos += (double)ret / reader.samplerate();
 				framesToSkip -= ret;
 			}
-			if (currentSong == -1)
+			if (_current_song_index == -1)
 				continue;
 			if (respect_main_start_ends && song.mainEnd() > 0.0) {
 				remainingRuntime = song.mainEnd() - _current_pos;
@@ -598,7 +598,7 @@ int Daemon::ServerLoop() {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 
-			std::cout << "Now streaming: [D" << song.dbRowid() << ", L" << currentSong;
+			std::cout << "Now streaming: [D" << song.dbRowid() << ", L" << _current_song_index;
 			if (_playing_jingle)
 				std::cout << "!jingle";
 			std::cout << "] ";
@@ -642,12 +642,12 @@ int Daemon::ServerLoop() {
 			long framesToRead = available_frames - frame_adjustment;
 			double secondsToRead = (double)framesToRead / reader.samplerate();
 			if (remainingRuntime > -1.0 && secondsToRead > remainingRuntime) {
-				currentSong = -1;
+				_current_song_index = -1;
 				framesToRead = (remainingRuntime * reader.samplerate());
 			}
 			ret = reader.readf(buffer.data(), framesToRead);
 			if (ret < 1) {
-				currentSong = -1;
+				_current_song_index = -1;
 				continue;
 			}
 			if (monoToStereoNeeded) {
@@ -699,7 +699,7 @@ int Daemon::ServerLoop() {
 			}
 			if (ret < 0) {
 				std::cerr << "Failed to read: " << writer.strError() << std::endl;
-				currentSong = -1;
+				_current_song_index = -1;
 			}
 			offset += ret;
 			remaining -= ret;

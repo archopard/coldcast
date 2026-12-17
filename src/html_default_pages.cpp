@@ -85,6 +85,22 @@ const char *MAIN_CSS =
 	"</tr>" \
 	"{% endfor %}"
 
+const char *FAILURE_TEMPLATE =
+"<!DOCTYPE html>"
+"<html lang=\"en\">"
+	"<head>"
+		COMMON_HEAD("internal coldcast error")
+	"</head>"
+	"<body>"
+	COMMON_HEADER("<a href=\"/\">index</a> | <a href=\"/tracklist\">tracklist</a>")
+	"<div id=\"page\">"
+	"<p style=\"font-weight: bold; color: red; font-size: 1.25em\">an exception was hit whilst rendering this request or page.</p>"
+	"<p>error details:<br><pre style=\"padding: 1em; border: 2px dotted black\">{{ error_details }}</pre><p>"
+	COMMON_FOOTER
+	"</div>"
+	"</body>"
+"</html>";
+
 const char *REDIRECT_TEMPLATE =
 "<!DOCTYPE html>"
 "<html lang=\"en\">"

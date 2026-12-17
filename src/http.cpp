@@ -45,6 +45,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	inja::Template index_page = httpenv.parse(INDEX_PAGE_TEMPLATE);
 	inja::Template tracklist_page = httpenv.parse(TRACKLIST_TEMPLATE);
 	inja::Template redirect_page = httpenv.parse(REDIRECT_TEMPLATE);
+	inja::Template failure_page = httpenv.parse(FAILURE_TEMPLATE);
 
 	if (_http_admin_pass) {
 		std::string wanted_auth_header = "Basic " + base64::to_base64("admin:" + *_http_admin_pass);
@@ -65,6 +66,31 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			return httplib::Server::HandlerResponse::Handled;
 		});
 	}
+
+	srv.set_exception_handler([&httpenv, &failure_page, &tagline](const httplib::Request&, httplib::Response& res, std::exception_ptr pex) {
+		res.status = httplib::StatusCode::InternalServerError_500;
+		try {
+			nlohmann::json args = {
+				{"uptime", format_timestamp(0)},
+				{"launch_date", "1970-01-01 00:00:00 UTC"},
+				{"tagline", tagline}
+			};
+			try {
+				std::rethrow_exception(pex);
+			} catch (const std::exception &e) {
+				args["error_details"] = e.what();
+			} catch (const std::string &e) {
+				args["error_details"] = e;
+			} catch (const char *e) {
+				args["error_details"] = e;
+			} catch (...) {
+				args["error_details"] = "[unknown exception type! can't extract!]";
+			}
+			res.set_content(httpenv.render(failure_page, args), "text/html");
+		} catch (...) {
+			res.set_content("An exception was hit while rendering this page and another exception was hit while trying to describe the first exception. This seems very bad.", "text/plain");
+		}
+	});
 
 	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalSwitch();

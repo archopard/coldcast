@@ -1,3 +1,8 @@
+//
+// coldcast - a simple Icecast streamer written in C++
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+
 #include <cmath>
 #include <ctime>
 #include <string>

@@ -1,3 +1,8 @@
+//
+// coldcast - a simple Icecast streamer written in C++
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+
 #ifndef HTML_DEFAULT_PAGES_HPP
 #define HTML_DEFAULT_PAGES_HPP
 

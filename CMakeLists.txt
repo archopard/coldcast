@@ -1,3 +1,8 @@
+#
+# coldcast - a simple Icecast streamer written in C++
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+
 cmake_minimum_required(VERSION 3.10)
 
 project(coldcast VERSION 0.0.5 LANGUAGES C CXX)

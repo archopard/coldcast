@@ -118,7 +118,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"font-weight: bold; font-size: 1.25em\">the server is still starting...</p>"
 	"{% else %}"
 	"<p style=\"font-weight: bold; font-size: 1.25em; margin-bottom: 0.5em\">"
-		"now streaming (out of <a href=\"/tracklist\">{{ songs_length }}</a> tracks):"
+		"now streaming (<a href=\"/tracklist{% if library_index > -1 %}#tracklist_song_{{ library_index }}{% endif %}\">out of {{ songs_length }} tracks</a>):"
 	"</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>position</th></tr>"

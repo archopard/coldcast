@@ -193,6 +193,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		args["tagline"] = tagline;
 
 		if (current_song) {
+			args["library_index"] = _current_song_index;
 			args["songs_length"] = _library->songs().size();
 			args["is_premature"] = false;
 			args["stop_post_track"] = _acknowledged_post_track_stop;

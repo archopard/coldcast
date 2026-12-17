@@ -115,19 +115,24 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		bool post_track = req.get_param_value("post_track") == "1";
 		bool dont_stop = req.get_param_value("dont_stop") == "1";
-		if (dont_stop)
+		const char *retmsg;
+		if (dont_stop) {
+			retmsg = "the server will keep on after current track. refreshing in 2 seconds...";
 			SignalStopPostTrack(true);
-		else if (post_track)
+		} else if (post_track) {
+			retmsg = "server stop after current track is signalled. refreshing in 2 seconds...";
 			SignalStopPostTrack();
-		else
+		} else {
+			retmsg = "server stop is signalled. refreshing to a blank page in 5 seconds...";
 			SignalStop();
+		}
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
-			{"redirect_seconds", post_track ? "2" : "5"},
+			{"redirect_seconds", (post_track || dont_stop) ? "2" : "5"},
 			{"redirect_target", "/"},
-			{"redirect_status", post_track ? "server stop after current track is signalled. refreshing in 2 seconds..." : "server stop is signalled. refreshing to a blank page in 5 seconds..."}
+			{"redirect_status", retmsg}
 		});
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");

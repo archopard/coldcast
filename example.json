@@ -3,21 +3,31 @@
 		"/var/lib/music"
 	],
 	"excluded_paths": [
+		"/var/lib/music/best_jingles_of_da_net",
 		"/var/lib/music/private_music",
 		"/var/lib/music/dont_you_dare_put_this_on_air.mp3"
 	],
+	"jingle_library": "/var/lib/music/best_jingles_of_da_net",
+	"respect_main_start_ends": true,
+
 	"database": "/var/lib/coldcast.db",
+	"pidfile": "/run/coldcast.pid",
+
 	"host": "127.0.0.1",
 	"port": 8000,
-	"stream_is_over_https": true,
-	"http_admin_pass": "hackmeplease",
 	"is_stream_public": false,
 	"pass": "hackme",
-	"path": "/example.ogg",
-	"stream_name": "my coldcast stream",
+	"path": "/bestsongs.ogg",
+	"stream_is_over_https": true,
+	"stream_name": "best songs of example.com",
 	"stream_fmt": "vorbis",
 	"stream_lang": "en-US",
 	"stream_genre": "pop, rock, jazz, whatever is best",
-	"respect_main_start_ends": true,
-	"http_port": 8001
+	"stream_public_link": "https://personalradio.example.com:8000/bestsongs.ogg",
+
+	"only_energy_configured_songs": false,
+	"prevent_repeating_for": 30,
+
+	"http_port": 8001,
+	"http_admin_pass": "hackmeplease"
 }

@@ -60,7 +60,7 @@ const char *MAIN_CSS =
 			"<span style=\"text-align: left\"><a href=\"/\" style=\"color: white\">coldcast</a> status page{% if tagline != \"\" %}<br><sup>{{ tagline }}</sup>{% endif %}</span>" \
 			"<span style=\"text-align: right\">running for: {{ uptime }}<br><sup>running since: {{ launch_date }}</sup></span>" \
 		"</div>" \
-		"<div id=\"navbar\">" navbar " | <a href=\"/switch\" class=\"admin_link\">switch</a> | <a href=\"/pause\" class=\"admin_link\">pause/resume</a> | <a href=\"/repeat_current\">repeat current</a> | <span class=\"danger_link\"><a href=\"/stop\" class=\"admin_link\">stop stream<a> (<a href=\"/stop?post_track=1\" class=\"admin_link\">after current track</a>)</span></div>" \
+		"<div id=\"navbar\">" navbar " | <a href=\"/switch\" class=\"admin_link\">switch</a> | <a href=\"/pause\" class=\"admin_link\">pause/resume</a> | <a href=\"/repeat_current\">repeat current</a> (<a href=\"/repeat_current?now=1\">now</a>) | <span class=\"danger_link\"><a href=\"/stop\" class=\"admin_link\">stop stream<a> (<a href=\"/stop?post_track=1\" class=\"admin_link\">after current track</a>)</span></div>" \
 	"</div>"
 
 #define COMMON_FOOTER \

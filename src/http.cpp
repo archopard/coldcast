@@ -94,15 +94,19 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/repeat_current", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
-		SignalRepeatCurrent();
+	srv.Get("/repeat_current", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		bool act_now = req.get_param_value("now") == "1";
+		if (act_now)
+			SignalRepeatCurrentNow();
+		else
+			SignalRepeatCurrent();
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", "2"},
 			{"redirect_target", "/"},
-			{"redirect_status", "current song will repeat after it ends. refreshing in 2 seconds..."}
+			{"redirect_status", act_now ? "current song will repeat now. refreshing in 2 seconds..." : "current song will repeat after it ends. refreshing in 2 seconds..."}
 		});
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");

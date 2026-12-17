@@ -503,6 +503,7 @@ int Daemon::ServerLoop() {
 			while (true) {
 				Library *thislib = _playing_jingle ? _jingle_library : _library;
 				if (_global_rewind_signalled) {
+					_global_rewind_signalled = false;
 					std::cout << "Song rewind signalled." << std::endl;
 					currentSong = currentSong > -1 ? currentSong : thislib->last_played()[0];
 				} else if (_global_repeat_signalled) {

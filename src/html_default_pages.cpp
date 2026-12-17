@@ -68,9 +68,9 @@ const char *MAIN_CSS =
 		"stream by <a target=\"_blank\" href=\"https://github.com/archopard/coldcast\">coldcast v" VERSION "</a>. musicbrainz logo copied from <a href=\"https://static.metabrainz.org/MB/header-logo-1f7dc2a.svg\">here</a>." \
 	"</div>"
 
-#define FORMAT_SONGS_FROM_LIST(list, extra, class) \
+#define FORMAT_SONGS_FROM_LIST(list, extra, class, id) \
 	"{% for song in " list " %}" \
-	"<tr class=\"" class " details_wanted_hover\" id=\"tracklist_song_{{ song.library_index }}\">" \
+	"<tr class=\"" class " details_wanted_hover\" " id " >" \
 		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
@@ -113,7 +113,7 @@ const char *TRACKLIST_TEMPLATE =
 	"<p style=\"font-size: 1.25em\">this coldcast server has <span style=\"font-weight: bold\">{{ songs_length }}</span> track(s) ready to go.</p>"
 	"<table class=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th><th>enqueue</th></tr>"
-		FORMAT_SONGS_FROM_LIST("songs", "<td><a href=\"/next_song/{{ song.library_index }}\">go</a></td>", "")
+		FORMAT_SONGS_FROM_LIST("songs", "<td><a href=\"/next_song/{{ song.library_index }}\">go</a></td>", "", "id=\"tracklist_song_{{ song.library_index }}\"")
 	"</table>"
 	COMMON_FOOTER
 	"</div>"
@@ -161,7 +161,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
-		FORMAT_SONGS_FROM_LIST("last_played", "", "details_previous")
+		FORMAT_SONGS_FROM_LIST("last_played", "", "details_previous", "")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"{% endif %}"

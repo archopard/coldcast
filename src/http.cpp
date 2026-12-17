@@ -248,8 +248,9 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["more_present"] = true;
 				nlohmann::json last_played_details;
 				for (long unsigned n = jingle_factor; n < last_played; n++) {
-					const Song &song = _library->songs()[_library->last_played()[n]];
-					last_played_details.push_back(format_song(-1, song));
+					long song_index = _library->last_played()[n];
+					const Song &song = _library->songs()[song_index];
+					last_played_details.push_back(format_song(song_index, song));
 				}
 				args["last_played"] = last_played_details;
 			} else {

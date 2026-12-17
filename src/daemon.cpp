@@ -496,7 +496,7 @@ int Daemon::ServerLoop() {
 				rate_engine = NULL;
 			}
 			if (_playing_jingle) {
-				_playing_jingle = _global_repeat_signalled;
+				_playing_jingle = _global_repeat_signalled || _global_rewind_signalled;
 			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
 				_playing_jingle = (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
 			}

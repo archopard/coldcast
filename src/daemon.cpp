@@ -344,8 +344,10 @@ int Daemon::SendToIcecast(const void *audio, sf_count_t length) {
 		} else {
 			shout_sync(_icy);
 		}
+		_connection_failures = 0;
 		return length;
 	}
+	_connection_failures++;
 	std::cerr << "Shout failed, reconnecting after 50ms: " << shout_get_error(_icy) << std::endl;
 	std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	Reconnect();
@@ -447,6 +449,7 @@ int Daemon::ServerLoop() {
 
 	double remainingRuntime = -1.0;
 	_current_song_index = -1;
+	_connection_failures = 0;
 	bool monoToStereoNeeded = false;
 	Song song;
 	SndfileHandle reader;

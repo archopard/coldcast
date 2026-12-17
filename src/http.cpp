@@ -230,6 +230,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		args["uptime"] = format_timestamp(getUptime().count());
 		args["launch_date"] = format_date_time(launchedAt());
 		args["tagline"] = tagline;
+		args["connfails"] = _connection_failures;
 
 		if (current_song) {
 			args["library_index"] = _current_song_index;

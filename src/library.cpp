@@ -250,8 +250,13 @@ void Library::ManualRecordNextSong(long index) {
 long Library::GetNextSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
-	if (!_upcoming_songs.empty())
-		return _upcoming_songs.pop_front();
+	if (!_upcoming_songs.empty()) {
+		if (_upcoming_songs.size() < 51)
+			PrepareUpcomingTracks(100);
+		long idx = _upcoming_songs.front();
+		_upcoming_songs.pop_front();
+		return idx;
+	}
 
 	if (!_preflight_checklist_checked)
 		PreflightChecks();

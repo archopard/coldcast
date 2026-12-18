@@ -207,7 +207,7 @@ void Library::PreflightChecks() {
 
 void Library::PrepareUpcomingTracks(long number) {
 	for (long _ = 0; _ < number; _++)
-		_upcoming_songs.push_back(GetNextSongIndex());
+		_upcoming_songs.push_back(GetNextSongIndex(true));
 }
 
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
@@ -247,10 +247,11 @@ void Library::ManualRecordNextSong(long index) {
 	_last_played.push_front(index);
 }
 
-long Library::GetNextSongIndex() {
+long Library::GetNextSongIndex(bool ignore_upcoming) {
 	if (_songs.size() < 1)
 		return -1;
-	if (!_upcoming_songs.empty()) {
+
+	if (!ignore_upcoming && !_upcoming_songs.empty()) {
 		if (_upcoming_songs.size() < 51)
 			PrepareUpcomingTracks(100);
 		long idx = _upcoming_songs.front();

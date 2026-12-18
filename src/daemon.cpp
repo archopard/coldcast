@@ -190,6 +190,7 @@ Daemon::~Daemon() {
 	std::cerr << "Destroying daemon..." << std::endl;
 	Stop();
 	delete _library;
+	delete _jingle_library;
 	sqlite3_close_v2(_db);
 }
 

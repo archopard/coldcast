@@ -173,6 +173,9 @@ class Daemon {
 		sqlite3* _db;
 		std::chrono::time_point<std::chrono::system_clock> _launchedAt;
 		bool _acknowledged_post_track_stop;
+
+		void CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer, bool is_jingle);
+		void CopyDatabaseToWriter(Song &song, SndfileHandle &writer, bool is_jingle);
 };
 
 #endif

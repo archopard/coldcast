@@ -369,7 +369,7 @@ sf_count_t _seek(sf_count_t, int, void*) {
 	return 0;
 }
 
-void CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer) {
+void Daemon::CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer, bool is_jingle) {
 	const char *acc;
 #define COPYSFILE(field) \
 	if ((acc = reader.getString(SF_STR_##field))) \
@@ -381,10 +381,23 @@ void CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHan
 	COPYSFILE(ARTIST);
 	COPYSFILE(DATE);
 	COPYSFILE(TRACKNUMBER);
-	writer.setString(SF_STR_COMMENT, mbTrack.empty() ? "" : ("https://musicbrainz.org/track/" + mbTrack).c_str());
+
+	std::string comment;
+	if (is_jingle) {
+		comment += "You're listening to " + quote(_stream_name);
+		if (_stream_url)
+			comment += " from " + quote(*_stream_url);
+		comment += ".";
+	}
+	if (!mbTrack.empty()) {
+		if (is_jingle)
+			comment += "\n";
+		comment += "https://musicbrainz.org/track/" + mbTrack;
+	}
+	writer.setString(SF_STR_COMMENT, comment.c_str());
 }
 
-void CopyDatabaseToWriter(Song &song, SndfileHandle &writer) {
+void Daemon::CopyDatabaseToWriter(Song &song, SndfileHandle &writer, bool is_jingle) {
 #define COPYDB(field, dst) \
 	if (song.field().empty()) \
 		writer.setString(SF_STR_##dst, ""); \
@@ -398,7 +411,20 @@ void CopyDatabaseToWriter(Song &song, SndfileHandle &writer) {
 	std::string track = std::to_string(song.track());
 	if (song.track() != 0)
 		writer.setString(SF_STR_TRACKNUMBER, track.c_str());
-	writer.setString(SF_STR_COMMENT, song.mbReleaseInnerTrack().empty() ? "" : ("https://musicbrainz.org/track/" + song.mbReleaseInnerTrack()).c_str());
+
+	std::string comment;
+	if (is_jingle) {
+		comment += "You're listening to " + quote(_stream_name);
+		if (_stream_url)
+			comment += " from " + quote(*_stream_url);
+		comment += ".";
+	}
+	if (!song.mbReleaseInnerTrack().empty()) {
+		if (is_jingle)
+			comment += "\n";
+		comment += "https://musicbrainz.org/track/" + song.mbReleaseInnerTrack();
+	}
+	writer.setString(SF_STR_COMMENT, comment.c_str());
 }
 
 #define MAX_FRAMES 16384
@@ -588,9 +614,9 @@ int Daemon::ServerLoop() {
 	int val = SF_BITRATE_MODE_CONSTANT; \
 	writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val)); \
 	if (_broadcast_database_metadata) { \
-		CopyDatabaseToWriter(song, writer); \
+		CopyDatabaseToWriter(song, writer, _playing_jingle); \
 	} else { \
-		CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer); \
+		CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer, _playing_jingle); \
 	}
 			START_WRITER;
 			double secondsToSkip = respect_main_start_ends ? song.mainStart() : (respect_real_start_ends ? song.realStart() : 0.0);

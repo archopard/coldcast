@@ -181,6 +181,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	}
 
 	_library->PreflightChecks();
+	_library->PrepareUpcomingTracks(100);
 
 	std::cerr << "Config successfully parsed." << std::endl;
 }

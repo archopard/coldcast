@@ -205,6 +205,11 @@ void Library::PreflightChecks() {
 	_preflight_checklist_checked = true;
 }
 
+void Library::PrepareUpcomingTracks(long number) {
+	for (long _ = 0; _ < number; _++)
+		_upcoming_songs.push_back(GetNextSongIndex());
+}
+
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
 	double weight_sum = from_list ? _precompiled_weight_values[last_played] : _total_weight_sum;
 	long unsigned max = from_list ? from_list->size() : _songs.size();
@@ -245,6 +250,8 @@ void Library::ManualRecordNextSong(long index) {
 long Library::GetNextSongIndex() {
 	if (_songs.size() < 1)
 		return -1;
+	if (!_upcoming_songs.empty())
+		return _upcoming_songs.pop_front();
 
 	if (!_preflight_checklist_checked)
 		PreflightChecks();

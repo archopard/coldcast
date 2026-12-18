@@ -49,6 +49,7 @@ class Library {
 		void Refresh(bool force_refresh = false);
 
 		void PreflightChecks();
+		void PrepareUpcomingTracks(long number);
 
 		long GetNextSongIndex();
 		void ManualRecordNextSong(long index);
@@ -72,6 +73,7 @@ class Library {
 
 		long _prevent_repeating_for;
 		std::deque<long> _last_played;
+		std::deque<long> _upcoming_songs;
 
 		std::unordered_map<long, long> _precompiled_unrepeat_values;
 		std::unordered_map<long, double> _precompiled_weight_values;

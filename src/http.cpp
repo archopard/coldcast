@@ -297,6 +297,22 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["last_played_count"] = 0;
 				args["more_present"] = false;
 			}
+
+			long unsigned upcoming = _library->upcoming_songs().size();
+			if (upcoming > 20)
+				upcoming = 20;
+			if (upcoming > 0) {
+				args["upcoming_present"] = true;
+				nlohmann::json upcoming_details;
+				for (long unsigned n = 0; n < upcoming; n++) {
+					long song_index = _library->upcoming_songs()[n];
+					const Song &song = _library->songs()[song_index];
+					upcoming_details.push_back(format_song(song_index, song));
+				}
+				args["upcoming"] = upcoming_details;
+			} else {
+				args["upcoming_present"] = false;
+			}
 		} else {
 			args["is_premature"] = true;
 		}

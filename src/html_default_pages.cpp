@@ -51,6 +51,8 @@ const char *MAIN_CSS =
 ".details_wanted_hover:nth-child(2n+3) { background-color: lightgray; } "
 ".details_wanted_hover:hover { background-color: #999; } "
 ".details_wanted_hover:target { background-color: aqua; } "
+"#upcoming_and_previously { display: flex; flex-direction: row; }"
+".upcoming_previously { margin: 0 0.5em; } "
 ;
 
 #define COMMON_HEAD(title) \
@@ -178,14 +180,27 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\" style=\"flex: 3\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"
 	"</p>"
 	"<br>"
+	"<div id=\"upcoming_and_previously\">"
+	"{% if upcoming_present %}"
+	"<div class=\"upcoming_previously\">"
+	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
+	"<table class=\"details\">"
+		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
+		FORMAT_SONGS_FROM_LIST("upcoming", "", "details_previous", "")
+	"</table>"
+	"</div>"
+	"{% endif %}"
 	"{% if more_present %}"
+	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
 		FORMAT_SONGS_FROM_LIST("last_played", "", "details_previous", "")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
+	"</div>"
 	"{% endif %}"
+	"</div>"
 	"{% endif %}"
 	COMMON_FOOTER
 	"</div>"

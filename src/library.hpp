@@ -59,6 +59,7 @@ class Library {
 		VPROTO(std::string, paths);
 		VPROTO(Song, songs);
 		PROTO(const std::deque<long>&, last_played)
+		PROTO(const std::deque<long>&, upcoming_songs)
 
 	private:
 		std::string _artist_splitters;

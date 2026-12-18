@@ -115,10 +115,10 @@ void Library::Refresh(bool force_refresh) {
 
 bool is_this_repeating(std::deque<long> &last_played, std::deque<long> &upcoming, long picked, long unsigned int prevent_repeating_for) {
 	bool repeat_detect_for_upcoming = std::any_of(
-		upcoming.cbegin(),
+		upcoming.crbegin(),
 		upcoming.size() > prevent_repeating_for
-			? (upcoming.cbegin() + prevent_repeating_for)
-			: upcoming.cend(),
+			? (upcoming.crbegin() + prevent_repeating_for)
+			: upcoming.crend(),
 		[&picked](int n) { return n == picked; }
 	);
 	if (repeat_detect_for_upcoming || prevent_repeating_for <= upcoming.size())
@@ -218,7 +218,6 @@ void Library::PreflightChecks() {
 void Library::PrepareUpcomingTracks(long number, bool wipe_queue) {
 	if (wipe_queue)
 		_upcoming_songs.clear();
-	return;
 	for (long _ = 0; _ < number; _++)
 		_upcoming_songs.push_back(GetNextSongIndex(true, false));
 }
@@ -284,7 +283,7 @@ long Library::GetNextSongIndex(bool ignore_upcoming, bool record_as_played) {
 		return picked;
 	}
 
-	long last_picked = _upcoming_songs.empty() ? _last_played[0] : _upcoming_songs[0];
+	long last_picked = _upcoming_songs.empty() ? _last_played.front() : _upcoming_songs.back();
 	Song &last_played = _songs[last_picked];
 	long no_repeating_for = _precompiled_unrepeat_values[last_picked];
 	std::optional<double> last_energetic_score = last_played.energeticScore();

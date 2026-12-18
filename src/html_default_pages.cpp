@@ -52,7 +52,7 @@ const char *MAIN_CSS =
 ".details_wanted_hover:hover { background-color: #999; } "
 ".details_wanted_hover:target { background-color: aqua; } "
 "#upcoming_and_previously { display: flex; flex-direction: row; }"
-".upcoming_previously { margin: 0 0.5em; } "
+".upcoming_previously { margin: 0 0.5em; flex: 1; } "
 ;
 
 #define COMMON_HEAD(title) \
@@ -88,6 +88,21 @@ const char *MAIN_CSS =
 			"<td>{{ song.album }}</td>" \
 		"{% endif %}" \
 		"<td>{{ song.duration }}</td>" \
+		extra \
+	"</tr>" \
+	"{% endfor %}"
+
+#define FORMAT_SONGS_FROM_LIST_SHORTER(list, extra, class, id) \
+	"{% for song in " list " %}" \
+	"<tr class=\"" class " details_wanted_hover\">" \
+		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
+		"{% if song.title == \"[no title]\" %}" \
+			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
+		"{% else %}" \
+			"<td>{{ song.title }}</td>" \
+			"<td>{{ song.artist }}</td>" \
+		"{% endif %}" \
+		"<td><a href=\"/tracklist#tracklist_song_{{ song." id " }}\">go</a></td>" \
 		extra \
 	"</tr>" \
 	"{% endfor %}"
@@ -185,8 +200,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
 	"<table class=\"details\">"
-		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
-		FORMAT_SONGS_FROM_LIST("upcoming", "", "details_previous", "")
+		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
+		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "", "details_previous", "library_index")
 	"</table>"
 	"</div>"
 	"{% endif %}"
@@ -194,8 +209,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
-		"<tr class=\"details_headers details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"
-		FORMAT_SONGS_FROM_LIST("last_played", "", "details_previous", "")
+		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
+		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "", "details_previous", "library_index")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"</div>"

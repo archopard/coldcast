@@ -81,16 +81,23 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	if (_stream_is_https)
 		throw "Linked libshout doesn't support HTTPS but config mandates an HTTPS stream. Please inspect your libshout installation.";
 #endif
+#define ENSUREFILL(s) if (_##s.empty()) throw "Config key " #s " is empty!"
 
 	_host = jsonfile["host"];
+	ENSUREFILL(host);
 	_port = jsonfile["port"];
+	if (_port < 1 || _port > 65535)
+		throw "Port is invalid!";
 	_user = GETJSONOPT("user");
 	_http_port = GETJSONOPT("http_port");
 	_http_admin_pass = GETJSONOPT("http_admin_pass");
 	_pass = jsonfile["pass"];
+	ENSUREFILL(pass);
 	_path = jsonfile["path"];
+	ENSUREFILL(path);
 	_pidfile = GETJSONOPT("pidfile");
 	_stream_name = jsonfile["stream_name"];
+	ENSUREFILL(stream_name);
 	_stream_desc = GETJSONOPT("stream_desc");
 	_stream_url = GETJSONOPT("stream_url");
 	_stream_genre = GETJSONOPT("stream_genre");

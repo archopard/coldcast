@@ -51,7 +51,7 @@ class Library {
 		void PreflightChecks();
 		void PrepareUpcomingTracks(long number);
 
-		long GetNextSongIndex(bool ignore_upcoming = false);
+		long GetNextSongIndex(bool ignore_upcoming = false, bool record_as_played = true);
 		void ManualRecordNextSong(long index);
 
 		PROTO(long, prevent_repeating_for);

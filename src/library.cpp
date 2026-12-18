@@ -207,7 +207,7 @@ void Library::PreflightChecks() {
 
 void Library::PrepareUpcomingTracks(long number) {
 	for (long _ = 0; _ < number; _++)
-		_upcoming_songs.push_back(GetNextSongIndex(true));
+		_upcoming_songs.push_back(GetNextSongIndex(true, false));
 }
 
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
@@ -247,16 +247,18 @@ void Library::ManualRecordNextSong(long index) {
 	_last_played.push_front(index);
 }
 
-long Library::GetNextSongIndex(bool ignore_upcoming) {
+long Library::GetNextSongIndex(bool ignore_upcoming, bool record_as_played) {
 	if (_songs.size() < 1)
 		return -1;
 
 	if (!ignore_upcoming && !_upcoming_songs.empty()) {
 		if (_upcoming_songs.size() < 51)
 			PrepareUpcomingTracks(100);
-		long idx = _upcoming_songs.front();
+		long picked = _upcoming_songs.front();
 		_upcoming_songs.pop_front();
-		return idx;
+		if (record_as_played)
+			_last_played.push_front(picked);
+		return picked;
 	}
 
 	if (!_preflight_checklist_checked)
@@ -264,7 +266,8 @@ long Library::GetNextSongIndex(bool ignore_upcoming) {
 
 	if (_last_played.empty()) {
 		long picked = _PickWeightedSongFromList(nullptr, -1);
-		_last_played.push_front(picked);
+		if (record_as_played)
+			_last_played.push_front(picked);
 		return picked;
 	}
 
@@ -298,14 +301,16 @@ long Library::GetNextSongIndex(bool ignore_upcoming) {
 	while (true) {
 		long picked = _PickWeightedSongFromList(&possible_songs, last_picked);
 		if (no_repeating_for == -1 || (possible_length <= (long unsigned int)no_repeating_for)) {
-			_last_played.push_front(picked);
+			if (record_as_played)
+				_last_played.push_front(picked);
 			return picked;
 		}
 
 		if (is_this_repeating(_last_played, picked, no_repeating_for))
 			continue;
 
-		_last_played.push_front(picked);
+		if (record_as_played)
+			_last_played.push_front(picked);
 		return picked;
 	}
 }

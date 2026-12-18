@@ -49,7 +49,7 @@ class Library {
 		void Refresh(bool force_refresh = false);
 
 		void PreflightChecks();
-		void PrepareUpcomingTracks(long number);
+		void PrepareUpcomingTracks(long number, bool wipe_queue = false);
 
 		long GetNextSongIndex(bool ignore_upcoming = false, bool record_as_played = true);
 		void ManualRecordNextSong(long index);

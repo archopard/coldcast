@@ -327,8 +327,10 @@ void Daemon::SignalRepeatCurrent() {
 void Daemon::SignalRepeatCurrentNow() {
 	_global_rewind_signalled = true;
 }
-void Daemon::RequestThisSong(long index) {
+void Daemon::RequestThisSong(long index, bool wipe_upcoming) {
 	_play_this_after_current_song = index;
+	if (wipe_upcoming)
+		_library->PrepareUpcomingTracks(100, true);
 }
 
 int Daemon::SendToIcecast(const void *audio, sf_count_t length) {

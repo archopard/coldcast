@@ -55,7 +55,7 @@ class Daemon {
 		void SignalStopPostTrack(bool dont_stop = false);
 		void SignalRepeatCurrent();
 		void SignalRepeatCurrentNow();
-		void RequestThisSong(long index);
+		void RequestThisSong(long index, bool wipe_upcoming = false);
 
 		PROTO(int, is_running);
 		PROTO(int, is_paused);

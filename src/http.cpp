@@ -195,7 +195,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			rettext = "invalid song index. can't process. refreshing in 10 seconds...";
 			retsecs = 10;
 		} else {
-			RequestThisSong(libidx);
+			RequestThisSong(libidx, req.get_param_value("wipe_queue") == "1");
 		}
 		std::string contents = httpenv.render(redirect_page, {
 			{"uptime", format_timestamp(getUptime().count())},

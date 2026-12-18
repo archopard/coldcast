@@ -205,7 +205,9 @@ void Library::PreflightChecks() {
 	_preflight_checklist_checked = true;
 }
 
-void Library::PrepareUpcomingTracks(long number) {
+void Library::PrepareUpcomingTracks(long number, bool wipe_queue) {
+	if (wipe_queue)
+		_upcoming_songs.clear();
 	for (long _ = 0; _ < number; _++)
 		_upcoming_songs.push_back(GetNextSongIndex(true, false));
 }

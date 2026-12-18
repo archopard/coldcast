@@ -573,22 +573,23 @@ int Daemon::ServerLoop() {
 					target_sample_rate = reader.samplerate();
 				}
 			}
-			writer = SndfileHandle(
-				virtualsound,
-				this,
-				SFM_WRITE,
-				_stream_fmt_sf,
-				monoToStereoNeeded ? 2 : reader.channels(),
-				target_sample_rate
-			);
-			int val = SF_BITRATE_MODE_CONSTANT;
-			writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
-			if (_broadcast_database_metadata) {
-				CopyDatabaseToWriter(song, writer);
-			} else {
-				CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
-			}
-
+#define START_WRITER \
+	writer = SndfileHandle( \
+		virtualsound,\
+		this, \
+		SFM_WRITE, \
+		_stream_fmt_sf, \
+		monoToStereoNeeded ? 2 : reader.channels(), \
+		target_sample_rate \
+	); \
+	int val = SF_BITRATE_MODE_CONSTANT; \
+	writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val)); \
+	if (_broadcast_database_metadata) { \
+		CopyDatabaseToWriter(song, writer); \
+	} else { \
+		CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer); \
+	}
+			START_WRITER;
 			double secondsToSkip = respect_main_start_ends ? song.mainStart() : (respect_real_start_ends ? song.realStart() : 0.0);
 			if (secondsToSkip > 0.0)
 				_framesToSkip = framesToSkip = secondsToSkip * source_sample_rate;
@@ -695,21 +696,7 @@ int Daemon::ServerLoop() {
 			ret = writer.writef(buffer.data() + (offset * sizeof(double) * (monoToStereoNeeded ? 2 : reader.channels())), remaining);
 			if (_writer_restart_needed) {
 				// underlying shout connection got refreshed so we need to force the rewrite of current data at hand
-				writer = SndfileHandle(
-					virtualsound,
-					this,
-					SFM_WRITE,
-					_stream_fmt_sf,
-					monoToStereoNeeded ? 2 : reader.channels(),
-					target_sample_rate
-				);
-				int val = SF_BITRATE_MODE_CONSTANT;
-				writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val));
-				if (_broadcast_database_metadata) {
-					CopyDatabaseToWriter(song, writer);
-				} else {
-					CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer);
-				}
+				START_WRITER;
 				_writer_restart_needed = false;
 				continue;
 			}

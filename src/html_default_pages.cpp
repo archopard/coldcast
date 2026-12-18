@@ -52,7 +52,7 @@ const char *MAIN_CSS =
 ".details_wanted_hover:hover { background-color: #999; } "
 ".details_wanted_hover:target { background-color: aqua; } "
 ".upcoming_previously { margin: 0 0.5em; } "
-"@media (min-width: 900px) { "
+"@media (min-width: 1000px) { "
 	"#upcoming_and_previously { display: flex; flex-direction: row; } "
 	".upcoming_previously { flex: 1; } "
 "} "

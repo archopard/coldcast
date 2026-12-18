@@ -15,6 +15,7 @@
 
 #include <string>
 #include <httplib.h>
+#include <algorithm>
 #include <inja/inja.hpp>
 
 #include "daemon.hpp"
@@ -272,16 +273,13 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			// 0-5: "lightgray 0%, white [n]%"
 			// 5-100: "lightgray [n - 5]%, white [n]%"
 			// 100-105: "lightgray [n - 5]%, white 100%"
-			double current = (_current_pos / current_song->duration()) * 105;
-			if (current < 0.0)
-				current = 0.0;
+			double current = std::clamp((_current_pos / current_song->duration()) * 105.0, 0.0, 105.0);
 			args["progress_bar_left"] = (current < 5.0) ? 0 : (current - 5.0);
 			args["progress_bar_right"] = (current < 100.0) ? current : 100.0;
 
 			long unsigned last_played = _library->last_played().size();
-			unsigned long jingle_factor = _playing_jingle ? 0 : 1;
-			if (last_played > 20 + jingle_factor)
-				last_played = 20 + jingle_factor;
+			long unsigned jingle_factor = _playing_jingle ? 0 : 1;
+			last_played = std::clamp(last_played, 0ul, 20ul + jingle_factor);
 			// this '1' here carefully skips the first entry in the deque being the current entry if it's not a jingle
 			if (last_played > 1) {
 				args["last_played_count"] = _library->last_played().size() - jingle_factor;
@@ -298,9 +296,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["more_present"] = false;
 			}
 
-			long unsigned upcoming = _library->upcoming_songs().size();
-			if (upcoming > 20)
-				upcoming = 20;
+			long unsigned upcoming = std::clamp(_library->upcoming_songs().size(), 0ul, 20ul);
 			if (upcoming > 0) {
 				args["upcoming_present"] = true;
 				nlohmann::json upcoming_details;

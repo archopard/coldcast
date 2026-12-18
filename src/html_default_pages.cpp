@@ -56,6 +56,7 @@ const char *MAIN_CSS =
 	"#upcoming_and_previously { display: flex; flex-direction: row; } "
 	".upcoming_previously { flex: 1; } "
 "} "
+"img[src=\"/musicbrainz.svg\"] { width: 1em; height: 1em; vertical-align: middle; } "
 ;
 
 #define COMMON_HEAD(title) \
@@ -81,7 +82,7 @@ const char *MAIN_CSS =
 #define FORMAT_SONGS_FROM_LIST(list, extra, class, id) \
 	"{% for song in " list " %}" \
 	"<tr class=\"" class " details_wanted_hover\" " id " >" \
-		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
+		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \
@@ -98,7 +99,7 @@ const char *MAIN_CSS =
 #define FORMAT_SONGS_FROM_LIST_SHORTER(list, extra, class, id) \
 	"{% for song in " list " %}" \
 	"<tr class=\"" class " details_wanted_hover\">" \
-		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
+		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \

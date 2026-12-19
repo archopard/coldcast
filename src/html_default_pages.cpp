@@ -33,7 +33,7 @@ const char *MAIN_JS =
 "}";
 
 const char *MAIN_CSS =
-"#page { margin: 0 auto; width: 60%; } "
+"#page { margin: 0 auto; width: 65%; } "
 "#page, #header { font-family: Arial, Helvetica, sans-serif; } "
 "#header { width: 55%; background-color: #333; padding: 0.4em 22.5%; color: white; } "
 "#navbar > a { color: white; } "

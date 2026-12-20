@@ -194,7 +194,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"{% if is_paused or stop_post_track or will_repeat or next_song > -1 or connfails > 10 %}"
 	"<p style=\"margin-bottom: 0\">active notices:</p>"
 	"<ul style=\"margin-top: 0\">"
-		"{% if next_song > -1 %}<li>the song <a href=\"/tracklist#tracklist_song_{{ next_song }}\" class=\"italic-serif\">{{ next_song_title_quoted }}</a> by artist(s) <span class=\"italic-serif\">{{ next_song_details.artist }}</span> from <span class=\"italic-serif\">{{ next_song_details.album }}</span> will play next.</li>{% endif %}"
+		"{% if next_song > -1 %}<li>the song <a href=\"/tracklist#tracklist_song_{{ next_song }}\" class=\"italic-serif\">{{ next_song_title_quoted }}</a> by artist(s) <span class=\"italic-serif\">{{ next_song_details.artist }}</span> from <span class=\"italic-serif\">{{ next_song_details.album }}</span> will play next. <a class=\"admin_link\" href=\"/clear_next_song\">click here to not play this.</a></li>{% endif %}"
 		"{% if will_repeat %}<li>the current song will repeat after it ends.</li>{% endif %}"
 		"{% if is_paused %}<li>the stream is currently paused.</li>{% endif %}"
 		"{% if stop_post_track %}<li>the stream will stop after the current track finishes without being switched. <a href=\"/stop?dont_stop=1\" class=\"admin_link\">click here to not stop.</a></li>{% endif %}"

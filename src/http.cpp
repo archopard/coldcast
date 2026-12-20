@@ -24,7 +24,7 @@
 
 #include "tobiaslocker_base64.hpp"
 
-const std::array<std::string, 6> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx"};
+const std::array<std::string, 7> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx", "/clear_next_song"};
 
 nlohmann::json format_song(long index, const Song &song, unsigned long queue_index = -1) {
 	return {
@@ -206,6 +206,27 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["affected_song"] = false;
 		} else {
 			args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
+		}
+		std::string contents = httpenv.render(redirect_page, args);
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
+	});
+	srv.Get("/clear_next_song", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
+		long requested = _play_this_after_current_song;
+		_play_this_after_current_song = -1;
+
+		nlohmann::json args = {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", 2},
+			{"redirect_target", "/"},
+			{"redirect_status", requested == -1 ? "the next song slot was empty so nothing is done. refreshing in 2 seconds..." : "the next song slot is emptied. stream will continue from the queue. refreshing in 2 seconds..."},
+			{"affected_song", false},
+		};
+		if (requested != -1) {
+			args["affected_song"] = { format_song(requested, _library->songs()[requested]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");

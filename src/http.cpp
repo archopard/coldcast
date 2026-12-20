@@ -221,21 +221,24 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		}
 		std::string rettext = "that song will play after current song. refreshing in 2 seconds...";
 		long retsecs = 2;
-		if (libidx < 0 || (unsigned long)libidx > _library->songs().size() - 1) {
-			res.status = httplib::StatusCode::BadRequest_400;
-			rettext = "invalid song index. can't process. refreshing in 10 seconds...";
-			retsecs = 10;
-		} else {
-			RequestThisSong(libidx, req.get_param_value("wipe_queue") == "1");
-		}
-		std::string contents = httpenv.render(redirect_page, {
+		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", retsecs},
 			{"redirect_target", "/"},
 			{"redirect_status", rettext}
-		});
+		};
+		if (libidx < 0 || (unsigned long)libidx > _library->songs().size() - 1) {
+			res.status = httplib::StatusCode::BadRequest_400;
+			args["redirect_status"] = "invalid song index. can't process. refreshing in 10 seconds...";
+			args["redirect_seconds"] = 10;
+			args["affected_song"] = false;
+		} else {
+			RequestThisSong(libidx, req.get_param_value("wipe_queue") == "1");
+			args["affected_song"] = { format_song(libidx, _library->songs()[libidx]) };
+		}
+		std::string contents = httpenv.render(redirect_page, args);
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
 		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
 		res.set_content(contents, "text/html");

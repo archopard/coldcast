@@ -298,18 +298,6 @@ int Daemon::Stop() {
 	return 1;
 }
 
-int Daemon::Pause() {
-	_is_paused = 1;
-	std::cerr << "Stream paused." << std::endl;
-	return 1;
-}
-
-int Daemon::Resume() {
-	_is_paused = 0;
-	std::cerr << "Stream resumed." << std::endl;
-	return 1;
-}
-
 int Daemon::TogglePause() {
 	_is_paused = !_is_paused;
 	std::cerr << (_is_paused ? "Stream paused." : "Stream resumed.") << std::endl;

@@ -44,9 +44,7 @@ class Daemon {
 		int Reconnect();
 
 		int Start();
-		int Pause();
 		int TogglePause();
-		int Resume();
 		int Stop();
 
 		int SendToIcecast(const void *audio, sf_count_t length);

@@ -5,7 +5,7 @@
 
 cmake_minimum_required(VERSION 3.10)
 
-project(coldcast VERSION 0.0.5 LANGUAGES C CXX)
+project(coldcast VERSION 0.0.6 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED On)

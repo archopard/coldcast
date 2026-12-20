@@ -138,7 +138,7 @@ const char *REDIRECT_TEMPLATE =
 	COMMON_HEADER("<a href=\"/\">index</a> | <a href=\"/tracklist\">tracklist</a>")
 	"<div id=\"page\">"
 	"<p style=\"font-weight: bold; font-size: 1.25em\">{{ redirect_status }} <a href=\"{{ redirect_target }}\">[click if impatient]</a></p>"
-	"{% if affected_song %}"
+	"{% if exists(\"affected_song\") and affected_song %}"
 	"<p style=\"font-size: 1.25em\">the song's details were:"
 	"<table class=\"details\">"
 		"<tr id=\"details_headers\" class=\"details_bottom_border\"><th title=\"MusicBrainz\">MB*</th><th>track#</th><th style=\"width: 30%\">title</th><th style=\"width: 20%\">artist(s)</th><th style=\"width: 22.5%\">album</th><th>duration</th></tr>"

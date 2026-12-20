@@ -74,12 +74,12 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		});
 	}
 
-	srv.set_exception_handler([&httpenv, &failure_page, &tagline](const httplib::Request&, httplib::Response& res, std::exception_ptr pex) {
+	srv.set_exception_handler([this, &httpenv, &failure_page, &tagline](const httplib::Request&, httplib::Response& res, std::exception_ptr pex) {
 		res.status = httplib::StatusCode::InternalServerError_500;
 		try {
 			nlohmann::json args = {
-				{"uptime", format_timestamp(0)},
-				{"launch_date", "1970-01-01 00:00:00 UTC"},
+				{"uptime", format_timestamp(getUptime().count())},
+				{"launch_date", format_date_time(launchedAt())},
 				{"tagline", tagline}
 			};
 			try {

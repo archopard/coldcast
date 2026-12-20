@@ -33,6 +33,7 @@ class Daemon {
 	static bool _global_pause_signalled;
 	static bool _global_repeat_signalled;
 	static bool _global_rewind_signalled;
+	static bool _global_dont_stop_signalled;
 	static int _pending_stop_signals;
 
 	public:

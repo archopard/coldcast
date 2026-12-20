@@ -25,6 +25,7 @@ bool Daemon::_global_pause_signalled = false;
 bool Daemon::_global_switch_signalled = false;
 bool Daemon::_global_repeat_signalled = false;
 bool Daemon::_global_rewind_signalled = false;
+bool Daemon::_global_dont_stop_signalled = false;
 int Daemon::_pending_stop_signals = 0;
 
 void Daemon::SignalHandler(int signumber) {
@@ -326,8 +327,10 @@ void Daemon::SignalStop() {
 }
 void Daemon::SignalStopPostTrack(bool dont_stop) {
 	_global_post_track_stop_signalled = !dont_stop;
-	if (dont_stop)
+	if (dont_stop) {
 		_acknowledged_post_track_stop = false;
+		_global_dont_stop_signalled = true;
+	}
 }
 void Daemon::SignalRepeatCurrent() {
 	_global_repeat_signalled = true;
@@ -562,6 +565,11 @@ int Daemon::ServerLoop() {
 					START_WRITER;
 				}
 			}
+		}
+		if (_global_dont_stop_signalled && _current_song_index != -1) {
+			_global_dont_stop_signalled = false;
+			// SignalStopPostTrack set acknowledged_post_track_stop to false, so just call the macro
+			START_WRITER;
 		}
 		if (_global_pause_signalled) {
 			TogglePause();

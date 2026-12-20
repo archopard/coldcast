@@ -198,7 +198,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"{% if will_repeat %}<li>the current song will repeat after it ends.</li>{% endif %}"
 		"{% if is_paused %}<li>the stream is currently paused.</li>{% endif %}"
 		"{% if stop_post_track %}<li>the stream will stop after the current track finishes without being switched. <a href=\"/stop?dont_stop=1\" class=\"admin_link\">click here to not stop.</a></li>{% endif %}"
-		"{% if connfails > 10 %}<li>connection to upstream Icecast is lost and {{ connfails }} attempts so far have failed. please inspect is Icecast is running.</li>{% endif %}"
+		"{% if connfails > 10 %}<li>connection to upstream Icecast is lost and {{ connfails }} attempts so far have failed. please inspect if Icecast is running.</li>{% endif %}"
 	"</ul>"
 	"{% endif %}"
 	"<p style=\"display: flex; flex-flow: row wrap\">"

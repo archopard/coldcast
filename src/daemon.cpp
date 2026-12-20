@@ -398,9 +398,14 @@ void Daemon::CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, Sn
 		comment += ".";
 	}
 	if (!mbTrack.empty()) {
-		if (is_jingle)
+		if (!comment.empty())
 			comment += "\n";
 		comment += "https://musicbrainz.org/track/" + mbTrack;
+	}
+	if (_acknowledged_post_track_stop) {
+		if (!comment.empty())
+			comment += "\n\n";
+		comment += "Warning: The stream will be ending after this track.";
 	}
 	writer.setString(SF_STR_COMMENT, comment.c_str());
 }
@@ -428,9 +433,14 @@ void Daemon::CopyDatabaseToWriter(Song &song, SndfileHandle &writer, bool is_jin
 		comment += ".";
 	}
 	if (!song.mbReleaseInnerTrack().empty()) {
-		if (is_jingle)
+		if (!comment.empty())
 			comment += "\n";
 		comment += "https://musicbrainz.org/track/" + song.mbReleaseInnerTrack();
+	}
+	if (_acknowledged_post_track_stop) {
+		if (!comment.empty())
+			comment += "\n\n";
+		comment += "Warning: The stream will be ending after this track.";
 	}
 	writer.setString(SF_STR_COMMENT, comment.c_str());
 }
@@ -524,13 +534,34 @@ int Daemon::ServerLoop() {
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
 
+#define START_WRITER \
+	writer = SndfileHandle( \
+		virtualsound,\
+		this, \
+		SFM_WRITE, \
+		_stream_fmt_sf, \
+		monoToStereoNeeded ? 2 : reader.channels(), \
+		target_sample_rate \
+	); \
+	int val = SF_BITRATE_MODE_CONSTANT; \
+	writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val)); \
+	if (_broadcast_database_metadata) { \
+		CopyDatabaseToWriter(song, writer, _playing_jingle); \
+	} else { \
+		CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer, _playing_jingle); \
+	}
+
 	while (!_global_stop_signalled) {
 		if (_acknowledged_post_track_stop && _current_song_index == -1)
 			break;
 		if (_global_post_track_stop_signalled) {
-			if (!_acknowledged_post_track_stop)
+			if (!_acknowledged_post_track_stop) {
+				_acknowledged_post_track_stop = true;
 				std::cout << "Requested stream stop after current track. Send a signal again to stop now." << std::endl;
-			_acknowledged_post_track_stop = true;
+				if (_current_song_index != -1) {
+					START_WRITER;
+				}
+			}
 		}
 		if (_global_pause_signalled) {
 			TogglePause();
@@ -610,22 +641,6 @@ int Daemon::ServerLoop() {
 					target_sample_rate = reader.samplerate();
 				}
 			}
-#define START_WRITER \
-	writer = SndfileHandle( \
-		virtualsound,\
-		this, \
-		SFM_WRITE, \
-		_stream_fmt_sf, \
-		monoToStereoNeeded ? 2 : reader.channels(), \
-		target_sample_rate \
-	); \
-	int val = SF_BITRATE_MODE_CONSTANT; \
-	writer.command(SFC_SET_BITRATE_MODE, &val, sizeof(val)); \
-	if (_broadcast_database_metadata) { \
-		CopyDatabaseToWriter(song, writer, _playing_jingle); \
-	} else { \
-		CopyMetadataToWriter(song.mbReleaseInnerTrack(), reader, writer, _playing_jingle); \
-	}
 			START_WRITER;
 			double secondsToSkip = respect_main_start_ends ? song.mainStart() : (respect_real_start_ends ? song.realStart() : 0.0);
 			if (secondsToSkip > 0.0)

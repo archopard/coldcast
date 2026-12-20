@@ -26,8 +26,9 @@
 
 const std::array<std::string, 6> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx"};
 
-nlohmann::json format_song(long index, const Song &song) {
+nlohmann::json format_song(long index, const Song &song, unsigned long queue_index = -1) {
 	return {
+		{"queue_index", queue_index},
 		{"library_index", index},
 		{"path", song.path()},
 		{"track", song.track()},
@@ -329,7 +330,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				for (long unsigned n = 0; n < upcoming; n++) {
 					long song_index = _library->upcoming_songs()[n];
 					const Song &song = _library->songs()[song_index];
-					upcoming_details.push_back(format_song(song_index, song));
+					upcoming_details.push_back(format_song(song_index, song, n));
 				}
 				args["upcoming"] = upcoming_details;
 			} else {

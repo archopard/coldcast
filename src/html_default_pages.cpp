@@ -194,7 +194,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"</ul>"
 	"{% endif %}"
 	"<p style=\"display: flex; flex-flow: row wrap\">"
-		"<span style=\"flex: 1\">listen to the stream right here{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"></span></span>"
+		"<span style=\"flex: 1\">listen to the stream right here{% if not stream_link %} (might be unreachable){% endif %}:<span id=\"warn_disabled_refresh\" style=\"color: gray\"><noscript> (won't auto refresh)</noscript></span></span>"
 		"<audio id=\"icecast_link\" controls=\"controls\" preload=\"none\" style=\"flex: 3\"><source src=\"{% if stream_link %}{{ stream_link }}{% else %}{{ proto }}://{{ host }}:{{ port }}{{ stream_path }}{% endif %}\" type=\"audio/{{ stream_format }}\"></audio>"
 	"</p>"
 	"<br>"

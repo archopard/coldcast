@@ -88,7 +88,7 @@ const char *MAIN_CSS =
 			"<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \
 			"<td>{{ song.track }}</td>" \
-			"<td>{{ song.title }}</td>" \
+			"<td style=\"text-decoration: underline dotted\" title=\"Full path on server: {{ song.path }}\">{{ song.title }}</td>" \
 			"<td>{{ song.artist }}</td>" \
 			"<td>{{ song.album }}</td>" \
 		"{% endif %}" \
@@ -104,7 +104,7 @@ const char *MAIN_CSS =
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \
-			"<td>{{ song.title }}</td>" \
+			"<td style=\"text-decoration: underline dotted\" title=\"Full path on server: {{ song.path }}\">{{ song.title }}</td>" \
 			"<td>{{ song.artist }}</td>" \
 		"{% endif %}" \
 		"<td><a href=\"/tracklist#tracklist_song_{{ song." id " }}\">go</a></td>" \
@@ -189,7 +189,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 4%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 5.5%\">track#</th><th style=\"width: 30%\">title</th><th style=\"width: 25%\">artist(s)</th><th style=\"width: 20%\">album</th><th style=\"width: 15.5%\">position</th></tr>"
-		"<tr class=\"details_current\" style=\"background: linear-gradient(90deg, lightgray {{ progress_bar_left }}%, white {{ progress_bar_right }}%)\"><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ path }}</code></td>{% else %}<td>{{ track }}</td><td>{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td>{% endif %}<td>{{ position }} / {{ duration }}</td></tr>"
+		"<tr class=\"details_current\" style=\"background: linear-gradient(90deg, lightgray {{ progress_bar_left }}%, white {{ progress_bar_right }}%)\"><td>{% if mb_track %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ mb_track }}\"><img style=\"width: 1em; height: 1em; vertical-align: middle\" src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>{% if title == \"[no title]\" %}<td colspan=\"4\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ path }}</code></td>{% else %}<td>{{ track }}</td><td style=\"text-decoration: underline dotted\" title=\"Full path on server: {{ path }}\">{{ title }}</td><td>{{ artist }}</td><td>{{ album }}</td>{% endif %}<td>{{ position }} / {{ duration }}</td></tr>"
 	"</table>"
 	"{% if is_paused or stop_post_track or will_repeat or next_song > -1 or connfails > 10 %}"
 	"<p style=\"margin-bottom: 0\">active notices:</p>"

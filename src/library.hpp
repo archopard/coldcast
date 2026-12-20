@@ -51,7 +51,7 @@ class Library {
 		void PreflightChecks();
 		void PrepareUpcomingTracks(long number, bool wipe_queue = false);
 
-		bool DropUpcomingTrack(long index);
+		long DropUpcomingTrack(long index);
 
 		long GetNextSongIndex(bool ignore_upcoming = false, bool record_as_played = true);
 		void ManualRecordNextSong(long index);

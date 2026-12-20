@@ -96,10 +96,10 @@ const char *MAIN_CSS =
 	"</tr>" \
 	"{% endfor %}"
 
-#define FORMAT_SONGS_FROM_LIST_SHORTER(list, extra, class, id) \
+#define FORMAT_SONGS_FROM_LIST_SHORTER(list, firstlink, class, id) \
 	"{% for song in " list " %}" \
 	"<tr class=\"" class " details_wanted_hover\">" \
-		"<td>{% if song.mb_track != \"\" %}<a target=\"_blank\" href=\"https://musicbrainz.org/track/{{ song.mb_track }}\"><img src=\"/musicbrainz.svg\" alt=\"MB logo\"></a>{% endif %}</td>" \
+		"<td><a href=\"" firstlink "/{{ song." id " }}\">go</a></td>" \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \
@@ -107,7 +107,6 @@ const char *MAIN_CSS =
 			"<td>{{ song.artist }}</td>" \
 		"{% endif %}" \
 		"<td><a href=\"/tracklist#tracklist_song_{{ song." id " }}\">go</a></td>" \
-		extra \
 	"</tr>" \
 	"{% endfor %}"
 
@@ -204,8 +203,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
 	"<table class=\"details\">"
-		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "", "details_previous", "library_index")
+		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
+		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "details_previous", "library_index")
 	"</table>"
 	"</div>"
 	"{% endif %}"
@@ -213,8 +212,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
-		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "", "details_previous", "library_index")
+		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">replay</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
+		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "details_previous", "library_index")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"</div>"

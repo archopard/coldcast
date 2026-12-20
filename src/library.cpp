@@ -223,10 +223,10 @@ void Library::PrepareUpcomingTracks(long number, bool wipe_queue) {
 }
 
 bool Library::DropUpcomingTrack(long index) {
-	if (index < 0 || index >= _upcoming_songs.size())
+	if (index < 0 || (unsigned long)index >= _upcoming_songs.size())
 		return false;
 	_upcoming_songs.erase(_upcoming_songs.begin() + index);
-	true
+	return true;
 }
 
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {

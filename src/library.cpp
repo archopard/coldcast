@@ -222,6 +222,13 @@ void Library::PrepareUpcomingTracks(long number, bool wipe_queue) {
 		_upcoming_songs.push_back(GetNextSongIndex(true, false));
 }
 
+bool Library::DropUpcomingTrack(long index) {
+	if (index < 0 || index >= _upcoming_songs.size())
+		return false;
+	_upcoming_songs.erase(_upcoming_songs.begin() + index);
+	true
+}
+
 long Library::_PickWeightedSongFromList(std::vector<long> *from_list, long last_played) {
 	double weight_sum = from_list ? _precompiled_weight_values[last_played] : _total_weight_sum;
 	long unsigned max = from_list ? from_list->size() : _songs.size();

@@ -24,7 +24,7 @@
 
 #include "tobiaslocker_base64.hpp"
 
-const std::array<std::string, 5> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx"};
+const std::array<std::string, 6> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx"};
 
 nlohmann::json format_song(long index, const Song &song) {
 	return {
@@ -181,6 +181,32 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
 		res.set_header("Cache-Control", "public, max-age=86400");
 		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
+	});
+	srv.Get("/drop_upcoming/:quidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		long quidx = -1;
+		try {
+			quidx = std::stol(req.path_params.at("quidx"));
+		} catch (...) {
+			quidx = -1;
+		}
+		std::string rettext = "song is dropped from the upcoming queue. refreshing in 2 seconds...";
+		long retsecs = 2;
+		if (!_library->DropUpcomingTrack(quidx)) {
+			res.status = httplib::StatusCode::BadRequest_400;
+			rettext = "queue invalid song index. can't process. refreshing in 10 seconds...";
+			retsecs = 10;
+		}
+		std::string contents = httpenv.render(redirect_page, {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", retsecs},
+			{"redirect_target", "/"},
+			{"redirect_status", rettext}
+		});
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
 	});
 	srv.Get("/next_song/:libidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		long libidx = -1;

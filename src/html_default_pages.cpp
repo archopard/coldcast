@@ -15,6 +15,7 @@ const char *MUSICBRAINZ_LOGO =
 
 const char *MAIN_JS =
 "if (window.location.pathname === '/') {\n"
+"	document.getElementById(\"refresh_toggler\").style.display = \"\";\n"
 "	var can_refresh = true;\n"
 "	function toggle_refresh(before) {\n"
 "		if (before !== null) { can_refresh = before; }\n"
@@ -177,7 +178,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"{% else %}"
 	"<p style=\"display: flex; justify-content: space-between; margin-bottom: 0.5em\">"
 		"<span style=\"font-weight: bold; font-size: 1.25em\">now streaming (<a href=\"/tracklist{% if library_index > -1 %}#tracklist_song_{{ library_index }}{% endif %}\">out of {{ songs_length }} tracks</a>):</span>"
-		"<span><a href=\"#\" onclick=\"toggle_refresh(null)\">toggle page auto refresh</a></span>"
+		"<span><a href=\"#\" id=\"refresh_toggler\" style=\"display: none\" onclick=\"toggle_refresh(null)\">toggle page auto refresh</a></span>"
 	"</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 4%\" title=\"MusicBrainz\">MB*</th><th style=\"width: 5.5%\">track#</th><th style=\"width: 30%\">title</th><th style=\"width: 25%\">artist(s)</th><th style=\"width: 20%\">album</th><th style=\"width: 15.5%\">position</th></tr>"

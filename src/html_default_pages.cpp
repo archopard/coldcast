@@ -99,7 +99,7 @@ const char *MAIN_CSS =
 #define FORMAT_SONGS_FROM_LIST_SHORTER(list, firstlink, class, id, qid) \
 	"{% for song in " list " %}" \
 	"<tr class=\"" class " details_wanted_hover\">" \
-		"<td><a href=\"" firstlink "/{{ song." qid " }}\">go</a></td>" \
+		"<td><a class=\"admin_link\" href=\"" firstlink "/{{ song." qid " }}\">go</a></td>" \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \

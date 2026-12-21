@@ -234,8 +234,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["redirect_seconds"] = 10;
 			args["affected_song"] = false;
 		} else {
-			if (req.get_param_value("delayed") == "1") {
-				_jump_is_delayed_until_ending = true;
+			_jump_is_delayed_until_ending = req.get_param_value("delayed") == "1";
+			if (_jump_is_delayed_until_ending) {
 				args["redirect_status"] = "will jump to given point in queue. refreshing in 2 seconds...";
 			}
 			_jump_at_this_queue = quidx;

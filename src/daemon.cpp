@@ -509,7 +509,7 @@ int Daemon::ServerLoop() {
 	bool respect_main_start_ends;
 	bool respect_real_start_ends;
 
-	bool wait_for_specific_request_to_end = false;
+	_jump_is_delayed_until_ending = false;
 
 	int rate_error;
 	SRC_STATE *rate_engine = NULL;
@@ -559,7 +559,7 @@ int Daemon::ServerLoop() {
 			_current_song_index = -1;
 			_global_switch_signalled = false;
 		}
-		if (_current_song_index == -1 || _global_rewind_signalled || (_jump_at_this_queue > -1 && !wait_for_specific_request_to_end)) {
+		if (_current_song_index == -1 || _global_rewind_signalled || (_jump_at_this_queue > -1 && !_jump_is_delayed_until_ending)) {
 			long jump_point = _jump_at_this_queue + 1;
 			if (rate_engine) {
 				src_delete(rate_engine);
@@ -581,17 +581,17 @@ int Daemon::ServerLoop() {
 					_current_song_index = _current_song_index > -1 ? _current_song_index : thislib->last_played()[0];
 				} else if (_global_repeat_signalled) {
 					if (jump_point > 0)
-						wait_for_specific_request_to_end = true;
+						_jump_is_delayed_until_ending = true;
 					_current_song_index = thislib->last_played()[0];
 				} else if (!_playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);
 					_current_song_index = _play_this_after_current_song;
 					_play_this_after_current_song = -1;
 					if (jump_point > 0)
-						wait_for_specific_request_to_end = true;
+						_jump_is_delayed_until_ending = true;
 				} else {
 					if (jump_point > 0)
-						wait_for_specific_request_to_end = false;
+						_jump_is_delayed_until_ending = false;
 					do {
 						_current_song_index = thislib->GetNextSongIndex();
 						jump_point--;

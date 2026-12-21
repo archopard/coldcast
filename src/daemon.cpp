@@ -580,6 +580,8 @@ int Daemon::ServerLoop() {
 					std::cout << "Song rewind signalled." << std::endl;
 					_current_song_index = _current_song_index > -1 ? _current_song_index : thislib->last_played()[0];
 				} else if (_global_repeat_signalled) {
+					if (jump_point > 0)
+						wait_for_specific_request_to_end = true;
 					_current_song_index = thislib->last_played()[0];
 				} else if (!_playing_jingle && _play_this_after_current_song > -1) {
 					_library->ManualRecordNextSong(_play_this_after_current_song);

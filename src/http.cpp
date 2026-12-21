@@ -33,6 +33,7 @@ nlohmann::json format_song(long index, const Song &song, unsigned long queue_ind
 		{"path", song.path()},
 		{"track", song.track()},
 		{"title", song.title()},
+		{"title_quoted", quote(song.title())},
 		{"artist", song.commaSepArtists()},
 		{"album", song.album()},
 		{"duration", format_timestamp(song.duration())},
@@ -234,8 +235,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["affected_song"] = false;
 		} else {
 			_jump_at_this_queue = quidx;
-			long song_details = _library->upcoming_songs()[quidx];
-			args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
+			_song_representation_of_queue_jump = _library->upcoming_songs()[quidx];
+			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
@@ -351,6 +352,12 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["mb_track"] = (current_song->mbReleaseInnerTrack());
 			} else {
 				args["mb_track"] = NULL;
+			}
+
+			args["about_to_jump"] = _jump_at_this_queue > -1;
+			if (args["about_to_jump"]) {
+				args["jump_index"] = _jump_at_this_queue;
+				args["jump_details"] = format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]);
 			}
 
 			// for the progress bar we first need to map current position to n/105

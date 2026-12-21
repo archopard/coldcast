@@ -158,6 +158,7 @@ class Daemon {
 
 		long _play_this_after_current_song;
 		long _jump_at_this_queue;
+		long _song_representation_of_queue_jump;
 
 		std::optional<std::string> _stream_public_link;
 		std::string _tagline;

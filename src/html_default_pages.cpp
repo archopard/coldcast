@@ -97,10 +97,11 @@ const char *MAIN_CSS =
 	"</tr>" \
 	"{% endfor %}"
 
-#define FORMAT_SONGS_FROM_LIST_SHORTER(list, firstlink, class, id, qid) \
+#define FORMAT_SONGS_FROM_LIST_SHORTER(list, firstlink, secondfield, class, id, qid) \
 	"{% for song in " list " %}" \
 	"<tr class=\"" class " details_wanted_hover\">" \
 		"<td><a class=\"admin_link\" href=\"" firstlink "/{{ song." qid " }}\">go</a></td>" \
+		secondfield \
 		"{% if song.title == \"[no title]\" %}" \
 			"<td colspan=\"2\" style=\"text-align: left; padding-left: 0.75em\"><code>{{ song.path }}</code></td>" \
 		"{% else %}" \
@@ -211,8 +212,8 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<div class=\"upcoming_previously\">"
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
 	"<table class=\"details\">"
-		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "details_previous", "library_index", "queue_index")
+		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th title=\"tracklist\">tl*</th></tr>"
+		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "", "details_previous", "library_index", "queue_index")
 	"</table>"
 	"</div>"
 	"{% endif %}"
@@ -221,7 +222,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">replay</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "details_previous", "library_index", "library_index")
+		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "", "details_previous", "library_index", "library_index")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"</div>"

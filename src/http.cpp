@@ -24,7 +24,7 @@
 
 #include "tobiaslocker_base64.hpp"
 
-const std::array<std::string, 8> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx", "/clear_next_song", "/jump_here/:quidx"};
+const std::array<std::string, 9> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx", "/clear_next_song", "/jump_here/:quidx", "/clear_queue_jump"};
 
 nlohmann::json format_song(long index, const Song &song, unsigned long queue_index = -1) {
 	return {
@@ -240,6 +240,28 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			}
 			_jump_at_this_queue = quidx;
 			_song_representation_of_queue_jump = _library->upcoming_songs()[quidx];
+			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
+		}
+		std::string contents = httpenv.render(redirect_page, args);
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
+	});
+	srv.Get("/clear_queue_jump", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
+		long requested = _jump_at_this_queue;
+		_jump_at_this_queue = -1;
+
+		nlohmann::json args = {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", 2},
+			{"redirect_target", "/"},
+			{"redirect_status", requested == -1 ? "a jump was not planned so nothing is done. refreshing in 2 seconds..." : "planned queue jump is cancelled. stream will continue from the top of the queue. refreshing in 2 seconds..."},
+			{"affected_song", false},
+		};
+		if (requested != -1) {
+			_song_representation_of_queue_jump = _library->upcoming_songs()[requested];
 			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);

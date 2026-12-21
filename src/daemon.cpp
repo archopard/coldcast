@@ -543,10 +543,13 @@ int Daemon::ServerLoop() {
 				}
 			}
 		}
-		if (_global_dont_stop_signalled && _current_song_index != -1) {
+		if (_global_dont_stop_signalled) {
+			// SignalStopPostTrack set acknowledged_post_track_stop to false, so just report and call the macro
 			_global_dont_stop_signalled = false;
-			// SignalStopPostTrack set acknowledged_post_track_stop to false, so just call the macro
-			START_WRITER;
+			std::cout << "Scheduled stream stop is invalidated. The stream will go on." << std::endl;
+			if (_current_song_index != -1) {
+				START_WRITER;
+			}
 		}
 		if (_global_pause_signalled) {
 			TogglePause();

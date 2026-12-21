@@ -214,7 +214,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 5%\">jump</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th title=\"tracklist\">tl*</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a></td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% endif %}", "library_index", "queue_index")
+		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a> (<a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}?delayed=1\" title=\"delayed\">d</a>)</td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% endif %}", "library_index", "queue_index")
 	"</table>"
 	"</div>"
 	"{% endif %}"

@@ -219,22 +219,23 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		} catch (...) {
 			quidx = -1;
 		}
-		long song_details = 0; // _library->DropUpcomingTrack(quidx);
 		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
-			{"redirect_seconds", 10},
+			{"redirect_seconds", 2},
 			{"redirect_target", "/"},
-			{"redirect_status", "page not implemented yet. refreshing in 10 seconds..."}
+			{"redirect_status", "jumping to given point in queue. refreshing in 2 seconds..."}
 		};
-		if (song_details < 0) {
+		if (quidx < 0 || (unsigned long)quidx > _library->upcoming_songs().size() - 1) {
 			res.status = httplib::StatusCode::BadRequest_400;
 			args["redirect_status"] = "queue invalid song index. can't process. refreshing in 10 seconds...";
 			args["redirect_seconds"] = 10;
-			// args["affected_song"] = false;
+			args["affected_song"] = false;
 		} else {
-			// args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
+			_jump_at_this_queue = quidx;
+			long song_details = _library->upcoming_songs()[quidx];
+			args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");

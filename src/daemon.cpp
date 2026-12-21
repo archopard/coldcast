@@ -46,6 +46,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_acknowledged_post_track_stop(false),
 	_http_thread(std::nullopt),
 	_play_this_after_current_song(-1),
+	_jump_at_this_queue(-1),
 	_tracks_since_last_jingle(0),
 	_playing_jingle(false),
 	_icy(nullptr),
@@ -556,14 +557,18 @@ int Daemon::ServerLoop() {
 			_current_song_index = -1;
 			_global_switch_signalled = false;
 		}
-		if (_current_song_index == -1 || _global_rewind_signalled) {
+		if (_current_song_index == -1 || _global_rewind_signalled || _jump_at_this_queue > -1) {
+			long jump_point = _jump_at_this_queue + 1;
 			if (rate_engine) {
 				src_delete(rate_engine);
 				rate_engine = NULL;
 			}
+			if (jump_point > 0) {
+				_playing_jingle = false;
+			}
 			if (_playing_jingle) {
 				_playing_jingle = _global_repeat_signalled || _global_rewind_signalled;
-			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
+			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle && jump_point < 1) {
 				_playing_jingle = (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
 			}
 			while (true) {
@@ -579,7 +584,11 @@ int Daemon::ServerLoop() {
 					_current_song_index = _play_this_after_current_song;
 					_play_this_after_current_song = -1;
 				} else {
-					_current_song_index = thislib->GetNextSongIndex();
+					do {
+						_current_song_index = thislib->GetNextSongIndex();
+						jump_point--;
+					} while (jump_point > 0);
+					_jump_at_this_queue = -1;
 				}
 
 				_global_repeat_signalled = false;

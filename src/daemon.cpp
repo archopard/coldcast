@@ -368,6 +368,26 @@ sf_count_t _seek(sf_count_t, int, void*) {
 	return 0;
 }
 
+#define COMMON_METADATA_FIELDS(mbTrackField) \
+	std::string comment; \
+	if (is_jingle) { \
+		comment += "You're listening to " + quote(_stream_name); \
+		if (_stream_url) \
+			comment += " from " + quote(*_stream_url); \
+		comment += "."; \
+	} \
+	if (!mbTrackField.empty()) { \
+		if (!comment.empty()) \
+			comment += "\n"; \
+		comment += "https://musicbrainz.org/track/" + mbTrackField; \
+	} \
+	if (_acknowledged_post_track_stop) { \
+		if (!comment.empty()) \
+			comment += "\n\n"; \
+		comment += "Warning: The stream will be ending after this track."; \
+	} \
+	writer.setString(SF_STR_COMMENT, comment.c_str())
+
 void Daemon::CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, SndfileHandle &writer, bool is_jingle) {
 	const char *acc;
 #define COPYSFILE(field) \
@@ -381,24 +401,7 @@ void Daemon::CopyMetadataToWriter(std::string mbTrack, SndfileHandle &reader, Sn
 	COPYSFILE(DATE);
 	COPYSFILE(TRACKNUMBER);
 
-	std::string comment;
-	if (is_jingle) {
-		comment += "You're listening to " + quote(_stream_name);
-		if (_stream_url)
-			comment += " from " + quote(*_stream_url);
-		comment += ".";
-	}
-	if (!mbTrack.empty()) {
-		if (!comment.empty())
-			comment += "\n";
-		comment += "https://musicbrainz.org/track/" + mbTrack;
-	}
-	if (_acknowledged_post_track_stop) {
-		if (!comment.empty())
-			comment += "\n\n";
-		comment += "Warning: The stream will be ending after this track.";
-	}
-	writer.setString(SF_STR_COMMENT, comment.c_str());
+	COMMON_METADATA_FIELDS(mbTrack);
 }
 
 void Daemon::CopyDatabaseToWriter(Song &song, SndfileHandle &writer, bool is_jingle) {
@@ -416,24 +419,7 @@ void Daemon::CopyDatabaseToWriter(Song &song, SndfileHandle &writer, bool is_jin
 	if (song.track() != 0)
 		writer.setString(SF_STR_TRACKNUMBER, track.c_str());
 
-	std::string comment;
-	if (is_jingle) {
-		comment += "You're listening to " + quote(_stream_name);
-		if (_stream_url)
-			comment += " from " + quote(*_stream_url);
-		comment += ".";
-	}
-	if (!song.mbReleaseInnerTrack().empty()) {
-		if (!comment.empty())
-			comment += "\n";
-		comment += "https://musicbrainz.org/track/" + song.mbReleaseInnerTrack();
-	}
-	if (_acknowledged_post_track_stop) {
-		if (!comment.empty())
-			comment += "\n\n";
-		comment += "Warning: The stream will be ending after this track.";
-	}
-	writer.setString(SF_STR_COMMENT, comment.c_str());
+	COMMON_METADATA_FIELDS(song.mbReleaseInnerTrack());
 }
 
 #define MAX_FRAMES 16384

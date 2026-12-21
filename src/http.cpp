@@ -24,7 +24,7 @@
 
 #include "tobiaslocker_base64.hpp"
 
-const std::array<std::string, 7> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx", "/clear_next_song"};
+const std::array<std::string, 8> PROTECTED_PAGES = {"/stop", "/switch", "/pause", "/repeat_current", "/next_song/:libidx", "/drop_upcoming/:quidx", "/clear_next_song", "/jump_here/:quidx"};
 
 nlohmann::json format_song(long index, const Song &song, unsigned long queue_index = -1) {
 	return {
@@ -206,6 +206,35 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			args["affected_song"] = false;
 		} else {
 			args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
+		}
+		std::string contents = httpenv.render(redirect_page, args);
+		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
+		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+		res.set_content(contents, "text/html");
+	});
+	srv.Get("/jump_here/:quidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
+		long quidx = -1;
+		try {
+			quidx = std::stol(req.path_params.at("quidx"));
+		} catch (...) {
+			quidx = -1;
+		}
+		long song_details = 0; // _library->DropUpcomingTrack(quidx);
+		nlohmann::json args = {
+			{"uptime", format_timestamp(getUptime().count())},
+			{"launch_date", format_date_time(launchedAt())},
+			{"tagline", tagline},
+			{"redirect_seconds", 10},
+			{"redirect_target", "/"},
+			{"redirect_status", "page not implemented yet. refreshing in 10 seconds..."}
+		};
+		if (song_details < 0) {
+			res.status = httplib::StatusCode::BadRequest_400;
+			args["redirect_status"] = "queue invalid song index. can't process. refreshing in 10 seconds...";
+			args["redirect_seconds"] = 10;
+			// args["affected_song"] = false;
+		} else {
+			// args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);
 		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");

@@ -612,7 +612,7 @@ int Daemon::ServerLoop() {
 					if (jump_point > 0)
 						_jump_is_delayed_until_ending = false;
 					do {
-						_current_song_index = thislib->GetNextSongIndex();
+						_current_song_index = thislib->GetNextSongIndex(false, jump_point < 2);
 						jump_point--;
 					} while (jump_point > 0);
 					_jump_at_this_queue = -1;

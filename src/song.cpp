@@ -58,20 +58,18 @@ void Song::LoadDetails() {
 		val = (*value).to8Bit(true); \
 	}
 	TagLib::PropertyMap tags = fileref.properties();
-	if(!tags.isEmpty()) {
-		for (auto tag = tags.cbegin(); tag != tags.cend(); ++tag) {
-			auto values = tag->second;
-			for (auto value = values.begin(); value != values.end(); ++value) {
-				TAGPUSH("MUSICBRAINZ_ALBUMARTISTID", _mbAlbumArtists);
-				TAGCHECK("MUSICBRAINZ_ALBUMID", _mbAlbum);
-				TAGPUSH("MUSICBRAINZ_ARTISTID", _mbArtists);
-				TAGCHECK("MUSICBRAINZ_RELEASEGROUPID", _mbReleaseGroup);
-				TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _mbReleaseInnerTrack);
-				TAGCHECK("MUSICBRAINZ_TRACKID", _mbRecording);
-				TAGCHECK("MUSICBRAINZ_WORKID", _mbWork);
-				if (tag->first == "DATE")
-					_date = (*value).to8Bit(true);
-			}
+	for (auto tag = tags.cbegin(); tag != tags.cend(); ++tag) {
+		auto values = tag->second;
+		for (auto value = values.begin(); value != values.end(); ++value) {
+			TAGPUSH("MUSICBRAINZ_ALBUMARTISTID", _mbAlbumArtists);
+			TAGCHECK("MUSICBRAINZ_ALBUMID", _mbAlbum);
+			TAGPUSH("MUSICBRAINZ_ARTISTID", _mbArtists);
+			TAGCHECK("MUSICBRAINZ_RELEASEGROUPID", _mbReleaseGroup);
+			TAGCHECK("MUSICBRAINZ_RELEASETRACKID", _mbReleaseInnerTrack);
+			TAGCHECK("MUSICBRAINZ_TRACKID", _mbRecording);
+			TAGCHECK("MUSICBRAINZ_WORKID", _mbWork);
+			if (tag->first == "DATE")
+				_date = (*value).to8Bit(true);
 		}
 	}
 

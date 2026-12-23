@@ -14,6 +14,13 @@ const char *MUSICBRAINZ_LOGO =
 "</svg>";
 
 const char *MAIN_JS =
+"const params = new URLSearchParams(window.location.search);\n"
+"if (params.get(\"full_previous_list\") === \"1\") {\n"
+"	document.getElementById(\"see_entire_upcoming_list\").href += \"&full_previous_list=1\";\n"
+"}"
+"if (params.get(\"full_upcoming_list\") === \"1\") {\n"
+"	document.getElementById(\"see_entire_previous_list\").href += \"&full_upcoming_list=1\";\n"
+"}\n"
 "if (window.location.pathname === '/') {\n"
 "	document.getElementById(\"refresh_toggler\").style.display = \"\";\n"
 "	var can_refresh = true;\n"
@@ -217,7 +224,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 5%\">jump</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th title=\"tracklist\">tl*</th></tr>"
 		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a> (<a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}?delayed=1\" title=\"delayed\">d</a>)</td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% else %}details_wanted_hover{% endif %}", "library_index", "queue_index")
 	"</table>"
-	"{% if trimmed_upcoming %}<div style=\"margin-top: 0.2em; text-align: right\"><a style=\"color: gray\" href=\"?full_upcoming_list=1\">...click here to see the entire list.</a></div>{% endif %}"
+	"{% if trimmed_upcoming %}<div style=\"margin-top: 0.2em; text-align: right\"><a id=\"see_entire_upcoming_list\" style=\"color: gray\" href=\"?full_upcoming_list=1\">...click here to see the entire list.</a></div>{% endif %}"
 	"</div>"
 	"{% endif %}"
 	"{% if more_present %}"
@@ -227,7 +234,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">replay</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
 		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "", "details_previous details_wanted_hover", "library_index", "library_index")
 	"</table>"
-	"{% if trimmed_previous %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more. <a style=\"color: gray\" href=\"?full_previous_list=1\">click here to see the entire list.</a></div>{% endif %}"
+	"{% if trimmed_previous %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more. <a id=\"see_entire_previous_list\" style=\"color: gray\" href=\"?full_previous_list=1\">click here to see the entire list.</a></div>{% endif %}"
 	"</div>"
 	"{% endif %}"
 	"</div>"

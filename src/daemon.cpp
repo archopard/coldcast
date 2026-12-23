@@ -194,6 +194,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 		} else {
 			_jingle_library->PreflightChecks();
 			_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;
+			_max_tracks_before_jingle = jsonfile.count("max_tracks_before_jingle") ? std::abs((long)jsonfile["max_tracks_before_jingle"]) : 8;
 		}
 	}
 
@@ -581,8 +582,11 @@ int Daemon::ServerLoop() {
 			}
 			if (_playing_jingle) {
 				_playing_jingle = _global_repeat_signalled || _global_rewind_signalled;
-			} else if (_jingle_library != NULL && _tracks_since_last_jingle >= _min_tracks_before_jingle && jump_point < 1) {
-				_playing_jingle = (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
+			} else if (_jingle_library != NULL && jump_point < 1) {
+				_playing_jingle = _tracks_since_last_jingle >= _max_tracks_before_jingle;
+				if (!_playing_jingle && _tracks_since_last_jingle >= _min_tracks_before_jingle) {
+					_playing_jingle = (do_a_jingle(_randeng) < (30 + ((_tracks_since_last_jingle - _min_tracks_before_jingle) * 10)));
+				}
 			}
 			while (true) {
 				Library *thislib = _playing_jingle ? _jingle_library : _library;

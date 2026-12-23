@@ -198,7 +198,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 			if (_min_tracks_before_jingle > _max_tracks_before_jingle)
 				throw "Minimum tracks before jingles is higher than maximum tracks. Did you set something clashing with the defaults (min:3, max:8)?";
 			if (_max_tracks_before_jingle < 1)
-				throw "Maximum tracks before jingles is less than one."
+				throw "Maximum tracks before jingles is less than one.";
 		}
 	}
 
@@ -685,7 +685,7 @@ int Daemon::ServerLoop() {
 				remainingRuntime = song.realEnd() - _current_pos;
 			}
 
-			std::cout << "Now streaming: [D" << song.dbRowid() << ", L" << _current_song_index;
+			std::cout << "[" << format_date_time(std::chrono::system_clock::now()) << "] Now streaming: [D" << song.dbRowid() << ", L" << _current_song_index;
 			if (_playing_jingle)
 				std::cout << "!jingle";
 			std::cout << "] ";

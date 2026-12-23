@@ -30,7 +30,7 @@ const char *MAIN_JS =
 "	for (elem_a of document.querySelectorAll(\"a.admin_link\")) {\n"
 "		elem_a.addEventListener(\"click\", function() { toggle_refresh(true); });\n"
 "	}\n"
-"	setInterval(function() { if (can_refresh) { window.location = \"/\"; } }, 5000);\n"
+"	setInterval(function() { if (can_refresh) { window.location.reload(); } }, 5000);\n"
 "}";
 
 const char *MAIN_CSS =

@@ -396,7 +396,10 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 
 			long unsigned last_played = _library->last_played().size();
 			long unsigned jingle_factor = _playing_jingle ? 0 : 1;
-			last_played = std::clamp(last_played, 0ul, 20ul + jingle_factor);
+			bool dont_trim_previous = req.get_param_value("full_previous_list") == "1";
+			args["trimmed_previous"] = !dont_trim_previous && last_played > 20ul + jingle_factor;
+			if (args["trimmed_previous"])
+				last_played = 20ul + jingle_factor;
 			// this '1' here carefully skips the first entry in the deque being the current entry if it's not a jingle
 			if (last_played > 1) {
 				args["last_played_count"] = _library->last_played().size() - jingle_factor;

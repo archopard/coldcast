@@ -283,7 +283,6 @@ int Daemon::Stop() {
 		return 1;
 
 	if (_pidfile) {
-		// std::filesystem::path pidfile{*_pidfile};
 		std::filesystem::remove(*_pidfile);
 	}
 

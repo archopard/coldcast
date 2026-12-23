@@ -178,16 +178,12 @@ void Library::PreflightChecks() {
 			std::optional<double> rhs_energetic_score = rhs.energeticScore();
 			if (!rhs_energetic_score && _treat_null_energy_as_0)
 				rhs_energetic_score = std::optional{0.0};
-			if (lhs_energetic_score && rhs_energetic_score) {
-				double delta = std::abs(*lhs.energeticScore() - *rhs.energeticScore());
-				if (delta < _max_energy_delta) {
-					_precompiled_weight_values[n] += rhs.selectionScore();
-					reachable++;
-				}
-			} else if (lhs_energetic_score && !rhs_energetic_score && !_only_energy_configured_songs) {
-				_precompiled_weight_values[n] += rhs.selectionScore();
-				reachable++;
-			} else if (!lhs_energetic_score) {
+			bool applicable = lhs_energetic_score && rhs_energetic_score && (std::abs(*lhs.energeticScore() - *rhs.energeticScore()) < _max_energy_delta);
+			if (!applicable)
+				applicable = lhs_energetic_score && !rhs_energetic_score && !_only_energy_configured_songs;
+			if (!applicable)
+				applicable = !lhs_energetic_score;
+			if (applicable) {
 				_precompiled_weight_values[n] += rhs.selectionScore();
 				reachable++;
 			}

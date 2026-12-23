@@ -49,6 +49,7 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_jump_at_this_queue(-1),
 	_tracks_since_last_jingle(0),
 	_playing_jingle(false),
+	_jingle_library(nullptr),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)

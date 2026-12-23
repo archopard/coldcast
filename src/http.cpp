@@ -238,8 +238,8 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			if (_jump_is_delayed_until_ending) {
 				args["redirect_status"] = "will jump to given point in queue. refreshing in 2 seconds...";
 			}
-			_jump_at_this_queue = quidx;
 			_song_representation_of_queue_jump = _library->upcoming_songs()[quidx];
+			_jump_at_this_queue = quidx;
 			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
 		}
 		std::string contents = httpenv.render(redirect_page, args);

@@ -37,7 +37,6 @@ class Daemon {
 	static int _pending_stop_signals;
 
 	public:
-		Daemon() : _icy(nullptr), _is_paused(0), _http_thread(std::nullopt), _is_running(0) {}
 		Daemon(std::string config_path, bool force_refresh = false);
 		~Daemon();
 

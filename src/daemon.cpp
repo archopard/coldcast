@@ -50,6 +50,13 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 	_tracks_since_last_jingle(0),
 	_playing_jingle(false),
 	_jingle_library(nullptr),
+	_jump_is_delayed_until_ending(false),
+	_current_song_index(-1),
+	_current_song(NULL),
+	_current_pos(0.0),
+	_song_representation_of_queue_jump(0),
+	_writer_restart_needed(false),
+	_connection_failures(0),
 	_icy(nullptr),
 	_is_running(0),
 	_is_paused(0)
@@ -200,7 +207,8 @@ Daemon::~Daemon() {
 	std::cerr << "Destroying daemon..." << std::endl;
 	Stop();
 	delete _library;
-	delete _jingle_library;
+	if (_jingle_library)
+		delete _jingle_library;
 	sqlite3_close_v2(_db);
 }
 

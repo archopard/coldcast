@@ -19,7 +19,7 @@ const char *MAIN_JS =
 "const previously_link = document.getElementById(\"see_entire_previous_list\");\n"
 "if (params.get(\"full_previous_list\") === \"1\" && nextup_link !== null) {\n"
 "	nextup_link.href += \"&full_previous_list=1\";\n"
-"}"
+"}\n"
 "if (params.get(\"full_upcoming_list\") === \"1\" && previously_link !== null) {\n"
 "	previously_link.href += \"&full_upcoming_list=1\";\n"
 "}\n"
@@ -74,7 +74,8 @@ const char *MAIN_CSS =
 	"<title>" title "</title>" \
 	"<meta charset=\"UTF-8\">" \
 	"<link rel=\"stylesheet\" href=\"/main.css\">" \
-	"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
+	"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" \
+	"<link rel=\"preload\" href=\"/musicbrainz.svg\" as=\"image\" type=\"image/svg+xml\">"
 
 #define COMMON_HEADER(navbar) \
 	"<div id=\"header\">" \

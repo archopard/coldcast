@@ -15,11 +15,13 @@ const char *MUSICBRAINZ_LOGO =
 
 const char *MAIN_JS =
 "const params = new URLSearchParams(window.location.search);\n"
-"if (params.get(\"full_previous_list\") === \"1\") {\n"
-"	document.getElementById(\"see_entire_upcoming_list\").href += \"&full_previous_list=1\";\n"
+"const nextup_link = document.getElementById(\"see_entire_upcoming_list\");\n"
+"const previously_link = document.getElementById(\"see_entire_previous_list\");\n"
+"if (params.get(\"full_previous_list\") === \"1\" && nextup_link !== null) {\n"
+"	nextup_link.href += \"&full_previous_list=1\";\n"
 "}"
-"if (params.get(\"full_upcoming_list\") === \"1\") {\n"
-"	document.getElementById(\"see_entire_previous_list\").href += \"&full_upcoming_list=1\";\n"
+"if (params.get(\"full_upcoming_list\") === \"1\" && previously_link !== null) {\n"
+"	previously_link.href += \"&full_upcoming_list=1\";\n"
 "}\n"
 "if (window.location.pathname === '/') {\n"
 "	document.getElementById(\"refresh_toggler\").style.display = \"\";\n"

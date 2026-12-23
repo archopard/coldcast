@@ -49,9 +49,9 @@ const char *MAIN_CSS =
 ".details { width: 100%; text-align: center; border: 2px solid black; border-radius: 1em; } "
 ".details_bottom_border > th, .details_bottom_border > td { border-bottom: 2px dotted black; } "
 ".details_previous { font-size: 0.75em; } "
-".details_wanted_hover:target, .details_wanted_aqua { background-color: aqua; } "
-"tr.details_wanted_hover:nth-child(2n+3):not(.details_wanted_aqua) { background-color: lightgray; } "
+".details_wanted_hover:nth-child(2n+3) { background-color: lightgray; } "
 ".details_wanted_hover:hover { background-color: #999; } "
+".details_wanted_hover:target, .details_wanted_aqua { background-color: aqua; } "
 ".upcoming_previously { margin: 0 0.5em; } "
 "@media (min-width: 1000px) { "
 	"#upcoming_and_previously { display: flex; flex-direction: row; } "
@@ -99,7 +99,7 @@ const char *MAIN_CSS =
 
 #define FORMAT_SONGS_FROM_LIST_SHORTER(list, firstlink, secondfield, class, id, qid) \
 	"{% for song in " list " %}" \
-	"<tr class=\"" class " details_wanted_hover\">" \
+	"<tr class=\"" class "\">" \
 		"<td><a class=\"admin_link\" href=\"" firstlink "/{{ song." qid " }}\">go</a></td>" \
 		secondfield \
 		"{% if song.title == \"[no title]\" %}" \
@@ -214,7 +214,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">next up:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 5%\">jump</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th title=\"tracklist\">tl*</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a> (<a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}?delayed=1\" title=\"delayed\">d</a>)</td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% endif %}", "library_index", "queue_index")
+		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a> (<a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}?delayed=1\" title=\"delayed\">d</a>)</td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% else %}details_wanted_hover{% endif %}", "library_index", "queue_index")
 	"</table>"
 	"</div>"
 	"{% endif %}"
@@ -223,7 +223,7 @@ const char *INDEX_PAGE_TEMPLATE =
 	"<p style=\"margin-bottom: 0.5em; font-style: italic\">so far these tracks played here on coldcast:</p>"
 	"<table class=\"details\">"
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">replay</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th>tracklist</th></tr>"
-		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "", "details_previous", "library_index", "library_index")
+		FORMAT_SONGS_FROM_LIST_SHORTER("last_played", "/next_song", "", "details_previous details_wanted_hover", "library_index", "library_index")
 	"</table>"
 	"{% if last_played_count > 20 %}<div style=\"margin-top: 0.2em; text-align: right; color: gray\">...plus {{ last_played_count - 20 }} more.</div>{% endif %}"
 	"</div>"

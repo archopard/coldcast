@@ -195,6 +195,8 @@ Daemon::Daemon(std::string config_path, bool force_refresh) :
 			_jingle_library->PreflightChecks();
 			_min_tracks_before_jingle = jsonfile.count("min_tracks_before_jingle") ? std::abs((long)jsonfile["min_tracks_before_jingle"]) : 3;
 			_max_tracks_before_jingle = jsonfile.count("max_tracks_before_jingle") ? std::abs((long)jsonfile["max_tracks_before_jingle"]) : 8;
+			if (_min_tracks_before_jingle > _max_tracks_before_jingle)
+				throw "Minimum tracks before jingles is higher than maximum tracks. Did you set something clashing with the defaults (min:3, max:8)?";
 		}
 	}
 

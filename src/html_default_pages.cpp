@@ -217,6 +217,7 @@ const char *INDEX_PAGE_TEMPLATE =
 		"<tr class=\"details_headers details_bottom_border\"><th style=\"width: 5%\">drop</th><th style=\"width: 5%\">jump</th><th style=\"width: 45%\">title</th><th style=\"width: 40%\">artist(s)</th><th title=\"tracklist\">tl*</th></tr>"
 		FORMAT_SONGS_FROM_LIST_SHORTER("upcoming", "/drop_upcoming", "<td><a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}\">go</a> (<a class=\"admin_link\" href=\"/jump_here/{{ song.queue_index }}?delayed=1\" title=\"delayed\">d</a>)</td>", "details_previous {% if about_to_jump and song.queue_index == jump_index %}details_wanted_aqua{% else %}details_wanted_hover{% endif %}", "library_index", "queue_index")
 	"</table>"
+	"{% if trimmed_upcoming %}<div style=\"margin-top: 0.2em; text-align: right\"><a style=\"color: gray\" href=\"?full_upcoming_list=1\">...click here to see the entire list.</a></div>{% endif %}"
 	"</div>"
 	"{% endif %}"
 	"{% if more_present %}"

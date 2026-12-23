@@ -335,7 +335,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		std::string contents = httpenv.render(tracklist_page, args);
 		res.set_content(contents, "text/html");
 	});
-	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request&, httplib::Response& res) {
+	srv.Get("/", [this, &httpenv, &index_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		Song *current_song = _current_song;
 		nlohmann::json args;
 		args["status"] = "";
@@ -413,7 +413,11 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 				args["more_present"] = false;
 			}
 
-			long unsigned upcoming = std::clamp(_library->upcoming_songs().size(), 0ul, 20ul);
+			long unsigned upcoming = _library->upcoming_songs().size();
+			bool dont_trim_upcoming = req.get_param_value("full_upcoming_list") == "1";
+			args["trimmed_upcoming"] = !dont_trim_upcoming && upcoming > 20;
+			if (args["trimmed_upcoming"])
+				upcoming = 20;
 			if (upcoming > 0) {
 				args["upcoming_present"] = true;
 				nlohmann::json upcoming_details;

@@ -121,7 +121,8 @@ target_link_options(coldcast-manager
 )
 target_sources(coldcast-manager
 	PRIVATE
-	src/manager_main.cpp
+	src/manager/main.cpp
+	src/manager/ranksongs.cpp
 	src/library.cpp
 	src/song.cpp
 	src/util.cpp

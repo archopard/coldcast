@@ -6,7 +6,8 @@
 #include <iostream>
 #include <argparse/argparse.hpp>
 
-#include "song.hpp"
+#include "ranksongs.hpp"
+#include "../song.hpp"
 
 void print_license_info() {
 	std::cout
@@ -75,5 +76,9 @@ int main(int argc, char *argv[]) {
 		std::cerr << "[err] Failed to parse arguments: " << err.what()
 			<< std::endl << std::endl << argparser;
 		return 1;
+	}
+
+	if (argparser.is_subcommand_used("ranksongs")) {
+		return command_ranksongs(argparser.get("database"), argparser.get<std::vector<std::string>>("songs"));
 	}
 }

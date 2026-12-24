@@ -99,34 +99,47 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			res.set_content("An exception was hit while rendering this page and another exception was hit while trying to describe the first exception. This seems very bad.", "text/plain");
 		}
 	});
+	srv.Get("/main.js", [](const httplib::Request&, httplib::Response& res) {
+		res.set_header("Cache-Control", "public, max-age=3600");
+		res.set_content(MAIN_JS, "text/javascript");
+	});
+	srv.Get("/main.css", [](const httplib::Request&, httplib::Response& res) {
+		res.set_header("Cache-Control", "public, max-age=3600");
+		res.set_content(MAIN_CSS, "text/css");
+	});
+	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
+		res.set_header("Cache-Control", "public, max-age=86400");
+		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
+	});
 
+#define SEND_OFF_REDIRECT { \
+	res.set_header("Cache-Control", "must-understand, no-store, max-age=0"); \
+	res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT"); \
+	res.set_content(httpenv.render(redirect_page, args), "text/html"); \
+}
 	srv.Get("/switch", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalSwitch();
-		std::string contents = httpenv.render(redirect_page, {
+		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", "2"},
 			{"redirect_target", "/"},
 			{"redirect_status", "song switching is signalled. refreshing in 2 seconds..."}
-		});
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		};
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/pause", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		SignalPause();
-		std::string contents = httpenv.render(redirect_page, {
+		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", "2"},
 			{"redirect_target", "/"},
 			{"redirect_status", "stream pause toggling is signalled. refreshing in 2 seconds..."}
-		});
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		};
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/repeat_current", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		bool act_now = req.get_param_value("now") == "1";
@@ -134,17 +147,15 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			SignalRepeatCurrentNow();
 		else
 			SignalRepeatCurrent();
-		std::string contents = httpenv.render(redirect_page, {
+		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", "2"},
 			{"redirect_target", "/"},
 			{"redirect_status", act_now ? "current song will repeat now. refreshing in 2 seconds..." : "current song will repeat after it ends. refreshing in 2 seconds..."}
-		});
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		};
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/stop", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		bool post_track = req.get_param_value("post_track") == "1";
@@ -160,29 +171,15 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			retmsg = "server stop is signalled. refreshing to a blank page in 5 seconds...";
 			SignalStop();
 		}
-		std::string contents = httpenv.render(redirect_page, {
+		nlohmann::json args = {
 			{"uptime", format_timestamp(getUptime().count())},
 			{"launch_date", format_date_time(launchedAt())},
 			{"tagline", tagline},
 			{"redirect_seconds", (post_track || dont_stop) ? "2" : "5"},
 			{"redirect_target", "/"},
 			{"redirect_status", retmsg}
-		});
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
-	});
-	srv.Get("/main.js", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "public, max-age=3600");
-		res.set_content(MAIN_JS, "text/javascript");
-	});
-	srv.Get("/main.css", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "public, max-age=3600");
-		res.set_content(MAIN_CSS, "text/css");
-	});
-	srv.Get("/musicbrainz.svg", [](const httplib::Request&, httplib::Response& res) {
-		res.set_header("Cache-Control", "public, max-age=86400");
-		res.set_content(MUSICBRAINZ_LOGO, "image/svg+xml");
+		};
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/drop_upcoming/:quidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		long quidx = -1;
@@ -208,10 +205,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		} else {
 			args["affected_song"] = { format_song(song_details, _library->songs()[song_details]) };
 		}
-		std::string contents = httpenv.render(redirect_page, args);
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/jump_here/:quidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		long quidx = -1;
@@ -242,10 +236,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			_jump_at_this_queue = quidx;
 			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
 		}
-		std::string contents = httpenv.render(redirect_page, args);
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/clear_queue_jump", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		long requested = _jump_at_this_queue;
@@ -264,10 +255,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			_song_representation_of_queue_jump = _library->upcoming_songs()[requested];
 			args["affected_song"] = { format_song(_song_representation_of_queue_jump, _library->songs()[_song_representation_of_queue_jump]) };
 		}
-		std::string contents = httpenv.render(redirect_page, args);
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/clear_next_song", [this, &httpenv, &redirect_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		long requested = _play_this_after_current_song;
@@ -285,10 +273,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 		if (requested != -1) {
 			args["affected_song"] = { format_song(requested, _library->songs()[requested]) };
 		}
-		std::string contents = httpenv.render(redirect_page, args);
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/next_song/:libidx", [this, &httpenv, &redirect_page, &tagline](const httplib::Request& req, httplib::Response& res) {
 		long libidx = -1;
@@ -316,10 +301,7 @@ void Daemon::HTTPServerLoop(std::string tagline) {
 			RequestThisSong(libidx, req.get_param_value("wipe_queue") == "1");
 			args["affected_song"] = { format_song(libidx, _library->songs()[libidx]) };
 		}
-		std::string contents = httpenv.render(redirect_page, args);
-		res.set_header("Cache-Control", "must-understand, no-store, max-age=0");
-		res.set_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
-		res.set_content(contents, "text/html");
+		SEND_OFF_REDIRECT;
 	});
 	srv.Get("/tracklist", [this, &httpenv, &tracklist_page, &tagline](const httplib::Request&, httplib::Response& res) {
 		nlohmann::json args;

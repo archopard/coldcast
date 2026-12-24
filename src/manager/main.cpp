@@ -79,6 +79,6 @@ int main(int argc, char *argv[]) {
 	}
 
 	if (argparser.is_subcommand_used("ranksongs")) {
-		return command_ranksongs(argparser.get("database"), argparser.get<std::vector<std::string>>("songs"));
+		return command_ranksongs(ranksongs.get("database"), ranksongs.get<std::vector<std::string>>("songs"));
 	}
 }

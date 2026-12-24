@@ -100,3 +100,38 @@ target_link_libraries(coldcast
 )
 
 install(TARGETS coldcast DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
+
+add_executable(coldcast-manager)
+target_compile_options(coldcast-manager
+	PRIVATE
+	-Wall -Wextra -Wpedantic -Wno-reorder
+	-DVERSION="${CMAKE_PROJECT_VERSION}"
+	-D_FORTIFY_SOURCE=3
+	-D_GLIBCXX_ASSERTIONS
+	-fstack-protector-strong
+	-fPIC -fPIE
+	-fstack-clash-protection
+	${COMPRESSOR_MACROS}
+)
+target_link_options(coldcast-manager
+	PRIVATE
+	-fstack-protector-strong
+	-fPIC -fPIE
+	-fstack-clash-protection
+)
+target_sources(coldcast-manager
+	PRIVATE
+	src/manager_main.cpp
+	src/library.cpp
+	src/song.cpp
+	src/util.cpp
+)
+target_link_libraries(coldcast-manager
+	PRIVATE
+	nlohmann_json::nlohmann_json
+	argparse::argparse
+	TagLib::TagLib
+	PkgConfig::SQLite3
+	PkgConfig::SndFile
+)
+install(TARGETS coldcast-manager DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
